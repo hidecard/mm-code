@@ -69,6 +69,11 @@ jobs:
           flutter-version: 3.35.7
           cache: true
       - run: flutter pub get
+      - name: Repair CocoaPods on runner
+        run: |
+          sudo gem uninstall cocoapods -a -x || true
+          sudo gem install cocoapods --no-document
+          pod --version
       - run: flutter build macos --release
       - name: Zip app bundle
         run: ditto -c -k --keepParent "build/macos/Build/Products/Release/Mm Code.app" mm-code-macos.zip
