@@ -53,6 +53,8 @@ jobs:
           channel: stable
           flutter-version: 3.35.7
           cache: true
+      - name: Regenerate Windows platform template
+        run: flutter create --platforms=windows --project-name mm_code --org com.hidecard .
       - run: flutter pub get
       - run: flutter build windows --release
       - name: Zip release build
@@ -65,7 +67,7 @@ jobs:
 
   build-macos:
     needs: analyze-test
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -73,6 +75,8 @@ jobs:
           channel: stable
           flutter-version: 3.35.7
           cache: true
+      - name: Regenerate macOS platform template
+        run: flutter create --platforms=macos --project-name mm_code --org com.hidecard .
       - run: flutter pub get
       - name: Repair CocoaPods on runner
         run: |
