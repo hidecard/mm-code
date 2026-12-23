@@ -56,6 +56,14 @@ jobs:
       - name: Regenerate Windows platform template
         run: flutter create --platforms=windows --project-name mm_code --org com.hidecard .
       - run: flutter pub get
+      - name: Restore cpp_client_wrapper into engine artifacts
+        shell: pwsh
+        run: |
+          $dst = "$env:FLUTTER_ROOT\bin\cache\artifacts\engine\windows-x64\cpp_client_wrapper"
+          if (-not (Test-Path $dst)) {
+            Copy-Item -Recurse windows\flutter\ephemeral\cpp_client_wrapper $dst
+          }
+          Get-ChildItem $dst
       - run: flutter build windows --release
         env:
           CMAKE_GENERATOR: Visual Studio 17 2022
@@ -80,6 +88,23 @@ jobs:
       - name: Regenerate macOS platform template
         run: flutter create --platforms=macos --project-name mm_code --org com.hidecard .
       - run: flutter pub get
+      - name: Write Flutter-Generated.xcconfig
+        run: |
+          mkdir -p macos/Flutter
+          {
+            echo "FLUTTER_ROOT=$FLUTTER_ROOT"
+            echo "FLUTTER_APPLICATION_PATH=$PWD"
+            echo "FLUTTER_TARGET=lib/main.dart"
+            echo "FLUTTER_BUILD_DIR=build"
+            echo "FLUTTER_BUILD_NAME=1.0.0"
+            echo "FLUTTER_BUILD_NUMBER=1"
+            echo "DART_DEFINES="
+            echo "DART_OBFUSCATION=false"
+            echo "TRACK_WIDGET_CREATION=true"
+            echo "TREE_SHAKE_ICONS=false"
+            echo "PACKAGE_CONFIG=$PWD/.dart_tool/package_config.json"
+          } > macos/Flutter/Flutter-Generated.xcconfig
+          cat macos/Flutter/Flutter-Generated.xcconfig
       - name: Repair CocoaPods on runner
         run: |
           sudo gem uninstall cocoapods -a -x || true
