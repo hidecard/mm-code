@@ -1,0 +1,1755 @@
+{
+ "packId": "sql-basics",
+ "language": "sql",
+ "titleMm": "SQL အခြေခံ",
+ "titleEn": "SQL Basics",
+ "version": 1,
+ "chapters": [
+  {
+   "id": "sql-01-select-where",
+   "titleMm": "SELECT နှင့် WHERE အခြေခံ",
+   "titleEn": "01-select-where",
+   "exercises": [
+    {
+     "id": "sql-001",
+     "type": "fill",
+     "titleMm": "အဖျော်ယမကာများ စာရင်း",
+     "titleEn": "",
+     "promptMm": "ဆိုင်ရှိ အဖျော်ယမကာ အမျိုးအစား ပစ္စည်းများ၏ အမည် (name_my) နှင့် ဈေးနှုန်း (price_mmk) ကို ပြပါ။ ကွက်လပ်တွင် အမျိုးအစားကော်လံအမည်ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, price_mmk FROM products WHERE ____ = 'အဖျော်ယမကာ';",
+     "solutionCode": "SELECT name_my, price_mmk FROM products WHERE category = 'အဖျော်ယမကာ';",
+     "expectedOutput": "name_my|price_mmk\nနို့ဆီ (၁ ဘူး)|2200\nလက်ဖက်ခြောက် (၁ ထုပ်)|1500\nကော်ဖီမစ် (၁ ထုပ်)|500\nအချိုရည် (၁ ဘူး)|1200",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "products table တွင် အမျိုးအစားကို category ကော်လံ၌ သိမ်းထားသည်။",
+      "စာသားတန်ဖိုးကို တစ်ကိုးကိုးအမှတ် '...' ဖြင့် ဝိုင်းရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-002",
+     "type": "fix",
+     "titleMm": "လက်ကျန်နည်းသော ပစ္စည်းများ",
+     "titleEn": "",
+     "promptMm": "လက်ကျန် (stock) ၁၀ ခုအောက် နည်းနေသော ပစ္စည်းများ၏ name_my နှင့် stock ကို ပြရမည်။ အောက်ပါ query သည် ဆန့်ကျင်ဘက် ပစ္စည်းများကို ပြနေသည်။ နှိုင်းယှဉ်သင်္ကေတကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, stock FROM products WHERE stock > 10;",
+     "solutionCode": "SELECT name_my, stock FROM products WHERE stock < 10;",
+     "expectedOutput": "name_my|stock\nလက်ဖက်ခြောက် (၁ ထုပ်)|8\nအချိုရည် (၁ ဘူး)|0\nမီးခြစ် (၁ လုံး)|5",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "'၁၀ အောက် နည်း' ဆိုသည်မှာ stock တန်ဖိုး ၁၀ ထက် ငယ်ခြင်းဖြစ်သည်။",
+      "ငယ်သည်ကို ပြသော သင်္ကေတမှာ < ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "db": "shop"
+    },
+    {
+     "id": "sql-003",
+     "type": "project",
+     "titleMm": "Grade 12 ကျောင်းသားများ",
+     "titleEn": "",
+     "promptMm": "Grade 12 ကျောင်းသားများ၏ အမည် (name_my) နှင့် မြို့နယ် (township) ကို students table မှ ထုတ်ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT name_my, township FROM students WHERE grade = 12;",
+     "expectedOutput": "name_my|township\nမောင်အောင်ခန့်|လှိုင်\nမသင်းသင်း|မရမ်းကုန်း\nမအေးအေးမော်|လှိုင်\nမောင်ရဲရင့်|အင်းစိန်\nမမေမြတ်နိုး|ကမာရွတ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "students table မှ ကော်လံနှစ်ခုကို SELECT လုပ်ပါ။",
+      "အတန်းကို စစ်ရန် WHERE grade = 12 ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-004",
+     "type": "fill",
+     "titleMm": "ဂုဏ်ထူးအမှတ်များ",
+     "titleEn": "",
+     "promptMm": "အမှတ် ၈၀ နှင့် အထက် ရထားသော မှတ်တမ်းများ၏ student_id၊ subject_id နှင့် score ကို marks table မှ ပြပါ။ ကွက်လပ်တွင် သင့်လျော်သော နှိုင်းယှဉ်သင်္ကေတကို ဖြည့်ပါ (၈၀ အတိအကျ ရသူလည်း ပါရမည်)။",
+     "promptEn": "",
+     "starterCode": "SELECT student_id, subject_id, score FROM marks WHERE score ____ 80;",
+     "solutionCode": "SELECT student_id, subject_id, score FROM marks WHERE score >= 80;",
+     "expectedOutput": "student_id|subject_id|score\n1|2|85\n1|3|92\n1|4|88\n2|1|88\n2|4|82\n2|5|90\n6|1|92\n6|2|95\n6|3|98\n6|4|94\n6|5|91\n8|1|80\n8|2|84\n8|4|85\n9|3|81\n12|1|85\n12|2|88\n12|3|90\n12|4|86\n12|5|84",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "'၈၀ နှင့် အထက်' တွင် ၈၀ ကိုယ်တိုင်လည်း ပါဝင်သည်။",
+      "ကြီးသည် သို့မဟုတ် တူညီသည်ကို >= ဖြင့် ရေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "db": "students"
+    },
+    {
+     "id": "sql-005",
+     "type": "predict",
+     "titleMm": "ကုန်နေသော ပစ္စည်း ခန့်မှန်းရန်",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ query ကို run လျှင် ထွက်လာမည့် row များကို ခန့်မှန်းပါ။ ကော်လံများမှာ name_my နှင့် stock ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, stock FROM products WHERE stock = 0;",
+     "solutionCode": "SELECT name_my, stock FROM products WHERE stock = 0;",
+     "expectedOutput": "name_my|stock\nအချိုရည် (၁ ဘူး)|0",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "stock = 0 ဖြစ်သော ပစ္စည်းကိုသာ ရှာပါ။",
+      "products စာရင်းတွင် လက်ကျန် သုညဖြစ်နေသည်မှာ တစ်မျိုးတည်းသာ ရှိသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "db": "shop"
+    },
+    {
+     "id": "sql-006",
+     "type": "project",
+     "titleMm": "လှိုင်မြို့နယ် ဖောက်သည်များ",
+     "titleEn": "",
+     "promptMm": "လှိုင်မြို့နယ်မှ ဖောက်သည်များ၏ အမည် (name_my) နှင့် ဖုန်းနံပါတ် (phone) ကို customers table မှ ထုတ်ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT name_my, phone FROM customers WHERE township = 'လှိုင်';",
+     "expectedOutput": "name_my|phone\nဒေါ်မေမေ|09-123-456-701\nမသီတာ|09-123-456-703",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "customers table မှ name_my နှင့် phone ကို ရွေးပါ။",
+      "မြို့နယ်စာသားကို 'လှိုင်' ဟု တစ်ကိုးကိုးဖြင့် ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-007",
+     "type": "fix",
+     "titleMm": "လှိုင်မှ Grade 12 များ",
+     "titleEn": "",
+     "promptMm": "လှိုင်မြို့နယ်တွင် နေသော Grade 12 ကျောင်းသားများ၏ name_my ကိုသာ ပြရမည်။ အောက်ပါ query သည် လူပိုများ ပြနေသည်။ အခြေအနေနှစ်ခုလုံး မှန်မှ ရွေးရန် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my FROM students WHERE township = 'လှိုင်' OR grade = 12;",
+     "solutionCode": "SELECT name_my FROM students WHERE township = 'လှိုင်' AND grade = 12;",
+     "expectedOutput": "name_my\nမောင်အောင်ခန့်\nမအေးအေးမော်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "OR သည် အခြေအနေတစ်ခုခု မှန်လျှင် ရွေးသည်။",
+      "နှစ်ခုလုံး မှန်ရမည်ဆိုလျှင် AND ကို သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "students"
+    },
+    {
+     "id": "sql-008",
+     "type": "fill",
+     "titleMm": "ဈေးနှုန်း အလယ်အလတ် ပစ္စည်းများ",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်း ၁,၀၀၀ ကျပ်မှ ၃,၀၀၀ ကျပ်အတွင်း (နှစ်ဖက်စလုံး အပါအဝင်) ရှိသော ပစ္စည်းများ၏ name_my နှင့် price_mmk ကို ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, price_mmk FROM products WHERE price_mmk BETWEEN ____ AND ____;",
+     "solutionCode": "SELECT name_my, price_mmk FROM products WHERE price_mmk BETWEEN 1000 AND 3000;",
+     "expectedOutput": "name_my|price_mmk\nကြက်ဥ (၁၀ လုံး)|2800\nနို့ဆီ (၁ ဘူး)|2200\nလက်ဖက်ခြောက် (၁ ထုပ်)|1500\nအချိုရည် (၁ ဘူး)|1200\nဆပ်ပြာ (၁ တုံး)|1000\nဖယောင်းတိုင် (၁ ထုပ်)|1800",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "BETWEEN သည် အောက်ခြေတန်ဖိုးနှင့် အထက်ခြေတန်ဖိုး နှစ်ခုလုံးကို အပါအဝင် စစ်သည်။",
+      "ပထမကွက်လပ်မှာ 1000၊ ဒုတိယကွက်လပ်မှာ 3000 ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-009",
+     "type": "project",
+     "titleMm": "သက်တမ်းကုန်တော့မည့် ပစ္စည်းများ",
+     "titleEn": "",
+     "promptMm": "သက်တမ်းကုန်ရက် (expiry) သည် 2027-01-01 မတိုင်မီ ဖြစ်သော ပစ္စည်းများ၏ name_my နှင့် expiry ကို ပြပါ။ ရက်စွဲကို စာသားအဖြစ် '2027-01-01' ဟု ရေးနိုင်သည်။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT name_my, expiry FROM products WHERE expiry < '2027-01-01';",
+     "expectedOutput": "name_my|expiry\nကြက်ဥ (၁၀ လုံး)|2026-12-25\nအချိုရည် (၁ ဘူး)|2026-11-30",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ရက်စွဲများကို ISO ပုံစံ (YYYY-MM-DD) ရေးထားသောကြောင့် စာသားနှိုင်းယှဉ်ခြင်းဖြင့် အလုပ်လုပ်သည်။",
+      "'မတိုင်မီ' ဆိုသည်မှာ < သင်္ကေတ ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-010",
+     "type": "fix",
+     "titleMm": "'မောင်' ဖြင့် စသော အမည်များ",
+     "titleEn": "",
+     "promptMm": "အမည်သည် 'မောင်' ဟူသော စာသားဖြင့် စတင်သော ကျောင်းသားများ၏ name_my နှင့် grade ကို ပြရမည်။ အောက်ပါ query သည် row တစ်ကြောင်းမျှ မပြပါ။ ပုံစံတူရှာဖွေခြင်းကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, grade FROM students WHERE name_my = 'မောင်%';",
+     "solutionCode": "SELECT name_my, grade FROM students WHERE name_my LIKE 'မောင်%';",
+     "expectedOutput": "name_my|grade\nမောင်အောင်ခန့်|12\nမောင်ဇင်မိုး|11\nမောင်ကောင်းထက်|10\nမောင်ထွန်းထွန်း|10\nမောင်ရဲရင့်|12\nမောင်သက်ပိုင်|11",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "= သည် အတိအကျ တူညီမှုကိုသာ စစ်ပြီး % ကို သာမန်စာလုံးအဖြစ် မြင်သည်။",
+      "ပုံစံဖြင့် ရှာရန် LIKE ကို သုံးပြီး % သည် စာလုံးမည်မျှမဆို ကိုယ်စားပြုသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "students"
+    }
+   ]
+  },
+  {
+   "id": "sql-02-order-limit",
+   "titleMm": "ORDER BY၊ LIMIT နှင့် DISTINCT",
+   "titleEn": "02-order-limit",
+   "exercises": [
+    {
+     "id": "sql-011",
+     "type": "fill",
+     "titleMm": "ဈေးအကြီးဆုံး ပစ္စည်း ၅ မျိုး",
+     "titleEn": "",
+     "promptMm": "ဈေးအကြီးဆုံး ပစ္စည်း ၅ မျိုး၏ name_my နှင့် price_mmk ကို ဈေးနှုန်း ကြီးရာမှ ငယ်ရာသို့ စီပြီး ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, price_mmk FROM products ORDER BY price_mmk ____ LIMIT ____;",
+     "solutionCode": "SELECT name_my, price_mmk FROM products ORDER BY price_mmk DESC LIMIT 5;",
+     "expectedOutput": "name_my|price_mmk\nဆီ (၁ လီတာ)|8500\nခေါင်းလျှော်ရည် (၁ ဘူး)|6500\nငါးသေတ္တာ (၁ ဘူး)|4200\nဆန် (၁ ပြည်)|3500\nသွားတိုက်ဆေး (၁ ဘူး)|3500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကြီးရာမှ ငယ်ရာသို့ စီရန် DESC ကို သုံးသည်။",
+      "row အရေအတွက် ကန့်သတ်ရန် LIMIT 5 ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-012",
+     "type": "project",
+     "titleMm": "အတန်းအလိုက် စီထားသော ကျောင်းသားစာရင်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသားအားလုံး၏ name_my နှင့် grade ကို grade ကြီးရာမှ ငယ်ရာသို့ စီပြီး၊ grade တူလျှင် id ငယ်ရာမှ ကြီးရာသို့ စီကာ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT name_my, grade FROM students ORDER BY grade DESC, id ASC;",
+     "expectedOutput": "name_my|grade\nမောင်အောင်ခန့်|12\nမသင်းသင်း|12\nမအေးအေးမော်|12\nမောင်ရဲရင့်|12\nမမေမြတ်နိုး|12\nမောင်ဇင်မိုး|11\nမဖြိုးဖြိုး|11\nမစုစုလှိုင်|11\nမောင်သက်ပိုင်|11\nမောင်ကောင်းထက်|10\nမောင်ထွန်းထွန်း|10\nမနှင်းဝတ်ရည်|10",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ORDER BY တွင် ကော်လံနှစ်ခုကို ကော်မာခံ၍ ရေးနိုင်သည်။",
+      "ပထမကော်လံအတွက် DESC၊ ဒုတိယကော်လံအတွက် ASC သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-013",
+     "type": "fix",
+     "titleMm": "ဈေးအပေါဆုံး ပစ္စည်း ၃ မျိုး",
+     "titleEn": "",
+     "promptMm": "ဈေးအပေါဆုံး ပစ္စည်း ၃ မျိုး၏ name_my နှင့် price_mmk ကို ပြရမည်။ အောက်ပါ query သည် ဈေးအကြီးဆုံးများကို ပြနေသည်။ စီစဉ်ပုံကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, price_mmk FROM products ORDER BY price_mmk DESC LIMIT 3;",
+     "solutionCode": "SELECT name_my, price_mmk FROM products ORDER BY price_mmk ASC LIMIT 3;",
+     "expectedOutput": "name_my|price_mmk\nမီးခြစ် (၁ လုံး)|300\nကော်ဖီမစ် (၁ ထုပ်)|500\nတစ်ရှူး (၁ ထုပ်)|800",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "DESC သည် ကြီးရာမှ ငယ်ရာသို့ စီသည်။",
+      "ဈေးအပေါဆုံးကို အရင်လိုချင်လျှင် ASC (ငယ်ရာမှ ကြီးရာ) သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "db": "shop"
+    },
+    {
+     "id": "sql-014",
+     "type": "predict",
+     "titleMm": "ကျောင်းသားများ၏ မြို့နယ်များ",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ query ကို run လျှင် ထွက်လာမည့် မြို့နယ်စာရင်းကို အစီအစဉ်အတိုင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT DISTINCT township FROM students ORDER BY township;",
+     "solutionCode": "SELECT DISTINCT township FROM students ORDER BY township;",
+     "expectedOutput": "township\nကမာရွတ်\nမရမ်းကုန်း\nလှိုင်\nအင်းစိန်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "DISTINCT သည် ထပ်နေသော တန်ဖိုးများကို ဖယ်ရှားသည်။",
+      "ကျောင်းသား ၁၂ ယောက်ရှိသော်လည်း မြို့နယ်မှာ ၄ ခုတည်းသာ ရှိသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "db": "students"
+    },
+    {
+     "id": "sql-015",
+     "type": "fill",
+     "titleMm": "ပစ္စည်းအမျိုးအစားများ",
+     "titleEn": "",
+     "promptMm": "ဆိုင်တွင် ရှိသော ပစ္စည်းအမျိုးအစား (category) များကို ထပ်မနေစေဘဲ အက္ခရာစဉ်အတိုင်း ပြပါ။ ကွက်လပ်ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT ____ category FROM products ORDER BY category;",
+     "solutionCode": "SELECT DISTINCT category FROM products ORDER BY category;",
+     "expectedOutput": "category\nကိုယ်ရေးသန့်ရှင်းရေး\nအစားအသောက်\nအဖျော်ယမကာ\nအိမ်သုံးပစ္စည်း",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ထပ်နေသော တန်ဖိုးများကို ဖယ်ရန် SELECT နောက်တွင် keyword တစ်ခု ထည့်ရသည်။",
+      "ထို keyword မှာ DISTINCT ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-016",
+     "type": "project",
+     "titleMm": "နောက်ဆုံး အရောင်း ၅ ကြောင်း",
+     "titleEn": "",
+     "promptMm": "နောက်ဆုံးရောင်းခဲ့သော အရောင်း ၅ ကြောင်း၏ sale_date နှင့် total_mmk ကို ရက်စွဲ နောက်ဆုံးမှ အစောဆုံးသို့ စီပြီး (ရက်စွဲတူလျှင် id ကြီးသည်ကို အရင်) ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT sale_date, total_mmk FROM sales ORDER BY sale_date DESC, id DESC LIMIT 5;",
+     "expectedOutput": "sale_date|total_mmk\n2026-12-03|16800\n2026-12-01|8400\n2026-11-18|7000\n2026-11-15|3000\n2026-11-12|10500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ရက်စွဲကို DESC စီလျှင် နောက်ဆုံးရက်က အရင်လာသည်။",
+      "၅ ကြောင်းတည်းလိုလျှင် LIMIT 5 ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-017",
+     "type": "fix",
+     "titleMm": "အမြင့်ဆုံးအမှတ် တစ်ခု",
+     "titleEn": "",
+     "promptMm": "အမြင့်ဆုံး အမှတ်တစ်ခုတည်း၏ student_id နှင့် score ကို marks table မှ ပြရမည်။ အောက်ပါ query သည် အနိမ့်ဆုံးအမှတ်ကို ပြနေသည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT student_id, score FROM marks ORDER BY score ASC LIMIT 1;",
+     "solutionCode": "SELECT student_id, score FROM marks ORDER BY score DESC LIMIT 1;",
+     "expectedOutput": "student_id|score\n6|98",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "LIMIT 1 မတိုင်မီ စီစဉ်ပုံက မည်သည့် row ကျန်မည်ကို ဆုံးဖြတ်သည်။",
+      "အမြင့်ဆုံးကို အရင်လိုလျှင် DESC သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "students"
+    },
+    {
+     "id": "sql-018",
+     "type": "fill",
+     "titleMm": "Grade 11 စာရင်း အမည်စဉ်",
+     "titleEn": "",
+     "promptMm": "Grade 11 ကျောင်းသားများ၏ name_my နှင့် township ကို အမည်အက္ခရာစဉ်အတိုင်း စီ၍ ပြပါ။ ကွက်လပ်တွင် စီစဉ်မည့် ကော်လံကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, township FROM students WHERE grade = 11 ORDER BY ____;",
+     "solutionCode": "SELECT name_my, township FROM students WHERE grade = 11 ORDER BY name_my;",
+     "expectedOutput": "name_my|township\nမစုစုလှိုင်|ကမာရွတ်\nမဖြိုးဖြိုး|အင်းစိန်\nမောင်ဇင်မိုး|လှိုင်\nမောင်သက်ပိုင်|မရမ်းကုန်း",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမည်အလိုက် စီရမည်ဖြစ်သောကြောင့် ORDER BY နောက်တွင် အမည်ကော်လံ ထည့်ပါ။",
+      "ပုံမှန်အားဖြင့် ASC (ငယ်ရာမှ ကြီးရာ) ဖြင့် စီသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "students"
+    },
+    {
+     "id": "sql-019",
+     "type": "project",
+     "titleMm": "မြို့နယ်အလိုက် ဖောက်သည်စာရင်း",
+     "titleEn": "",
+     "promptMm": "ဖောက်သည်အားလုံး၏ name_my နှင့် township ကို township အက္ခရာစဉ်အတိုင်း၊ မြို့နယ်တူလျှင် name_my အက္ခရာစဉ်အတိုင်း စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT name_my, township FROM customers ORDER BY township ASC, name_my ASC;",
+     "expectedOutput": "name_my|township\nမောင်ထက်မြတ်|ကမာရွတ်\nဒေါ်ခင်စန်း|မန္တလေး\nမအိအိဖြိုး|မရမ်းကုန်း\nဦးအောင်ကျော်|မရမ်းကုန်း\nဒေါ်မေမေ|လှိုင်\nမသီတာ|လှိုင်\nဦးစိုးဝင်း|သင်္ဃန်းကျွန်း\nကိုဇော်လင်း|အင်းစိန်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ORDER BY တွင် township ကို အရင်၊ name_my ကို နောက်မှ ရေးပါ။",
+      "နှစ်ခုလုံးအတွက် ASC သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-020",
+     "type": "fix",
+     "titleMm": "လက်ကျန်အနည်းဆုံး ပစ္စည်း ၄ မျိုး",
+     "titleEn": "",
+     "promptMm": "လက်ကျန်အနည်းဆုံး ပစ္စည်း ၄ မျိုး၏ name_my နှင့် stock ကို stock ငယ်ရာမှ ကြီးရာသို့ စီ၍ ပြရမည်။ အောက်ပါ query သည် syntax အမှားဖြင့် run မရပါ။ clause အစီအစဉ်ကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, stock FROM products LIMIT 4 ORDER BY stock ASC;",
+     "solutionCode": "SELECT name_my, stock FROM products ORDER BY stock ASC LIMIT 4;",
+     "expectedOutput": "name_my|stock\nအချိုရည် (၁ ဘူး)|0\nမီးခြစ် (၁ လုံး)|5\nလက်ဖက်ခြောက် (၁ ထုပ်)|8\nသွားတိုက်ဆေး (၁ ဘူး)|12",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "SQL တွင် ORDER BY ကို LIMIT မတိုင်မီ ရေးရသည်။",
+      "အရင်စီပြီးမှ အရေအတွက် ကန့်သတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "shop"
+    }
+   ]
+  },
+  {
+   "id": "sql-03-aggregates",
+   "titleMm": "ပေါင်းချုပ်တွက်ချက်မှုများ (Aggregates)",
+   "titleEn": "03-aggregates",
+   "exercises": [
+    {
+     "id": "sql-021",
+     "type": "fill",
+     "titleMm": "ပစ္စည်းအမျိုးအစား စုစုပေါင်း",
+     "titleEn": "",
+     "promptMm": "ဆိုင်တွင် ပစ္စည်းအမျိုးအစား စုစုပေါင်း မည်မျှရှိသည်ကို တစ်တန်ဖိုးတည်း ပြပါ။ ကွက်လပ်တွင် ရေတွက်သော function ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT ____( * ) FROM products;",
+     "solutionCode": "SELECT COUNT(*) FROM products;",
+     "expectedOutput": "COUNT(*)\n15",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "row အရေအတွက်ကို ရေတွက်သော function မှာ COUNT ဖြစ်သည်။",
+      "COUNT(*) ဟု ရေးလျှင် table ရှိ row အားလုံးကို ရေတွက်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-022",
+     "type": "project",
+     "titleMm": "သင်္ချာ ပျမ်းမျှအမှတ်",
+     "titleEn": "",
+     "promptMm": "သင်္ချာဘာသာ (subject_id = 3) ၏ ပျမ်းမျှအမှတ်ကို ဒသမ ၂ နေရာအထိ အဝိုင်းချ၍ (ROUND) တစ်တန်ဖိုးတည်း ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT ROUND(AVG(score), 2) FROM marks WHERE subject_id = 3;",
+     "expectedOutput": "ROUND(AVG(score), 2)\n71.17",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပျမ်းမျှအတွက် AVG(score) ကို သုံးပါ။",
+      "ဒသမ ၂ နေရာအတွက် ROUND(..., 2) ဖြင့် ဝိုင်းပါ၊ သင်္ချာကိုသာ WHERE ဖြင့် စစ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-023",
+     "type": "fix",
+     "titleMm": "စုစုပေါင်း ရောင်းရငွေ",
+     "titleEn": "",
+     "promptMm": "အရောင်းအားလုံး၏ စုစုပေါင်းဝင်ငွေ (total_mmk များ၏ ပေါင်းလဒ်) ကို ပြရမည်။ အောက်ပါ query သည် အရောင်းအကြိမ်ရေကိုသာ ပြနေသည်။ function ကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT COUNT(total_mmk) FROM sales;",
+     "solutionCode": "SELECT SUM(total_mmk) FROM sales;",
+     "expectedOutput": "SUM(total_mmk)\n169300",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "COUNT သည် row အရေအတွက်ကိုသာ ရေတွက်သည်။",
+      "ငွေပမာဏများကို ပေါင်းရန် SUM ကို သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "db": "shop"
+    },
+    {
+     "id": "sql-024",
+     "type": "predict",
+     "titleMm": "အမြင့်ဆုံးနှင့် အနိမ့်ဆုံး အမှတ်",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ query ကို run လျှင် ထွက်လာမည့် row တစ်ခုကို ခန့်မှန်းပါ။ ကော်လံများမှာ အမြင့်ဆုံးအမှတ်နှင့် အနိမ့်ဆုံးအမှတ် ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "SELECT MAX(score), MIN(score) FROM marks;",
+     "solutionCode": "SELECT MAX(score), MIN(score) FROM marks;",
+     "expectedOutput": "MAX(score)|MIN(score)\n98|35",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "MAX သည် marks ထဲမှ အကြီးဆုံး score ကို ပေးသည်။",
+      "MIN သည် အငယ်ဆုံး score ကို ပေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "db": "students"
+    },
+    {
+     "id": "sql-025",
+     "type": "fill",
+     "titleMm": "ပျမ်းမျှ ဈေးနှုန်း",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းအားလုံး၏ ပျမ်းမျှဈေးနှုန်းကို ဒသမ ၂ နေရာအထိ အဝိုင်းချ၍ ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT ____(AVG(price_mmk), ____) FROM products;",
+     "solutionCode": "SELECT ROUND(AVG(price_mmk), 2) FROM products;",
+     "expectedOutput": "ROUND(AVG(price_mmk), 2)\n2766.67",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဒသမ နေရာအရေအတွက်ကို ကန့်သတ်သော function မှာ ROUND ဖြစ်သည်။",
+      "ROUND ၏ ဒုတိယ argument မှာ ဒသမ ၂ နေရာအတွက် 2 ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-026",
+     "type": "project",
+     "titleMm": "Grade 12 ကျောင်းသား အရေအတွက်",
+     "titleEn": "",
+     "promptMm": "Grade 12 ကျောင်းသား မည်မျှရှိသည်ကို တစ်တန်ဖိုးတည်း ရေတွက်ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT COUNT(*) FROM students WHERE grade = 12;",
+     "expectedOutput": "COUNT(*)\n5",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "COUNT(*) ဖြင့် ရေတွက်ပါ။",
+      "Grade 12 ကိုသာ ရေတွက်ရန် WHERE grade = 12 ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-027",
+     "type": "fix",
+     "titleMm": "ပေးပြီးသော လစဉ်ကြေး စုစုပေါင်း",
+     "titleEn": "",
+     "promptMm": "ပေးချေပြီးသော (paid = 1) လစဉ်ကြေးများ၏ စုစုပေါင်းပမာဏကို ပြရမည်။ အောက်ပါ query သည် မပေးရသေးသော ကြေးများကို ပေါင်းနေသည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT SUM(amount_mmk) FROM fees WHERE paid = 0;",
+     "solutionCode": "SELECT SUM(amount_mmk) FROM fees WHERE paid = 1;",
+     "expectedOutput": "SUM(amount_mmk)\n315000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "fees table တွင် paid = 1 ဆိုသည်မှာ ပေးပြီးခြင်း ဖြစ်သည်။",
+      "WHERE အခြေအနေကို paid = 1 ဟု ပြောင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "students"
+    },
+    {
+     "id": "sql-028",
+     "type": "fill",
+     "titleMm": "လက်ကျန် အနည်းဆုံးနှင့် အများဆုံး",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းများ၏ လက်ကျန် (stock) အနည်းဆုံးတန်ဖိုးနှင့် အများဆုံးတန်ဖိုးကို ကော်လံနှစ်ခုအဖြစ် ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT ____(stock), ____(stock) FROM products;",
+     "solutionCode": "SELECT MIN(stock), MAX(stock) FROM products;",
+     "expectedOutput": "MIN(stock)|MAX(stock)\n0|200",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အငယ်ဆုံးတန်ဖိုးအတွက် MIN ကို သုံးသည်။",
+      "အကြီးဆုံးတန်ဖိုးအတွက် MAX ကို သုံးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-029",
+     "type": "project",
+     "titleMm": "လက်ကျန်ပစ္စည်း စုစုပေါင်းတန်ဖိုး",
+     "titleEn": "",
+     "promptMm": "ဆိုင်လက်ကျန်ပစ္စည်းအားလုံး၏ စုစုပေါင်းတန်ဖိုးကို ပြပါ။ ပစ္စည်းတစ်မျိုးချင်းစီ၏ တန်ဖိုးမှာ price_mmk × stock ဖြစ်ပြီး အားလုံးကို ပေါင်းရမည်။ တစ်တန်ဖိုးတည်း ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT SUM(price_mmk * stock) FROM products;",
+     "expectedOutput": "SUM(price_mmk * stock)\n1859000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "SUM အတွင်းတွင် မြှောက်ခြင်းကို ရေးနိုင်သည်။",
+      "SUM(price_mmk * stock) ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-030",
+     "type": "fix",
+     "titleMm": "မြို့နယ် မည်မျှရှိသနည်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသားများ နေထိုင်သော မြို့နယ် မည်မျှရှိသည်ကို (ထပ်နေသည်များကို တစ်ခါတည်းသာ ရေတွက်၍) ပြရမည်။ အောက်ပါ query သည် ကျောင်းသားအရေအတွက်ကို ပြနေသည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT COUNT(township) FROM students;",
+     "solutionCode": "SELECT COUNT(DISTINCT township) FROM students;",
+     "expectedOutput": "COUNT(DISTINCT township)\n4",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "COUNT(township) သည် row တိုင်းကို ရေတွက်သည်။",
+      "ထပ်မနေသော တန်ဖိုးများကိုသာ ရေတွက်ရန် COUNT အတွင်းတွင် DISTINCT ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "students"
+    }
+   ]
+  },
+  {
+   "id": "sql-04-group-having",
+   "titleMm": "GROUP BY နှင့် HAVING",
+   "titleEn": "04-group-having",
+   "exercises": [
+    {
+     "id": "sql-031",
+     "type": "fill",
+     "titleMm": "အမျိုးအစားအလိုက် ပစ္စည်းအရေအတွက်",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းအမျိုးအစား (category) တစ်ခုချင်းစီအတွက် category နှင့် ထိုအမျိုးအစားရှိ ပစ္စည်းအရေအတွက်ကို ပြပါ။ ကွက်လပ်တွင် အုပ်စုဖွဲ့သော clause ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT category, COUNT(*) FROM products ____ category;",
+     "solutionCode": "SELECT category, COUNT(*) FROM products GROUP BY category;",
+     "expectedOutput": "category|COUNT(*)\nကိုယ်ရေးသန့်ရှင်းရေး|3\nအစားအသောက်|5\nအဖျော်ယမကာ|4\nအိမ်သုံးပစ္စည်း|3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမျိုးအစားတူသော row များကို အုပ်စုတစ်ခုအဖြစ် စုရန် clause တစ်ခု လိုသည်။",
+      "ထို clause မှာ GROUP BY ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-032",
+     "type": "project",
+     "titleMm": "အတန်းအလိုက် ကျောင်းသားအရေအတွက်",
+     "titleEn": "",
+     "promptMm": "အတန်း (grade) တစ်ခုချင်းစီအတွက် grade နှင့် ကျောင်းသားအရေအတွက်ကို grade ငယ်ရာမှ ကြီးရာသို့ စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT grade, COUNT(*) FROM students GROUP BY grade ORDER BY grade;",
+     "expectedOutput": "grade|COUNT(*)\n10|3\n11|4\n12|5",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "grade အလိုက် GROUP BY လုပ်ပြီး COUNT(*) ရေတွက်ပါ။",
+      "အစီအစဉ်အတွက် ORDER BY grade ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-033",
+     "type": "fix",
+     "titleMm": "အမျိုးအစားအလိုက် လက်ကျန်စုစုပေါင်း",
+     "titleEn": "",
+     "promptMm": "အမျိုးအစား (category) တစ်ခုချင်းစီအတွက် category နှင့် လက်ကျန် (stock) စုစုပေါင်းကို ပြရမည်။ အောက်ပါ query သည် ပစ္စည်းတစ်မျိုးချင်းစီအတွက် row တစ်ကြောင်းစီ ပြနေသည်။ အုပ်စုဖွဲ့ပုံကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT category, SUM(stock) FROM products GROUP BY name_my;",
+     "solutionCode": "SELECT category, SUM(stock) FROM products GROUP BY category;",
+     "expectedOutput": "category|SUM(stock)\nကိုယ်ရေးသန့်ရှင်းရေး|85\nအစားအသောက်|285\nအဖျော်ယမကာ|288\nအိမ်သုံးပစ္စည်း|135",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "GROUP BY နောက်တွင် ရေးသော ကော်လံအလိုက် အုပ်စုဖွဲ့သည်။",
+      "အမျိုးအစားအလိုက် စုလိုလျှင် GROUP BY category ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "shop"
+    },
+    {
+     "id": "sql-034",
+     "type": "fill",
+     "titleMm": "ဘာသာရပ်အလိုက် ပျမ်းမျှအမှတ်",
+     "titleEn": "",
+     "promptMm": "ဘာသာရပ် (subject_id) တစ်ခုချင်းစီအတွက် subject_id နှင့် ပျမ်းမျှအမှတ် (ဒသမ ၂ နေရာအထိ အဝိုင်းချ) ကို subject_id အစဉ်အတိုင်း ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT subject_id, ROUND(____(score), 2) FROM marks GROUP BY ____ ORDER BY subject_id;",
+     "solutionCode": "SELECT subject_id, ROUND(AVG(score), 2) FROM marks GROUP BY subject_id ORDER BY subject_id;",
+     "expectedOutput": "subject_id|ROUND(AVG(score), 2)\n1|71.25\n2|71.08\n3|71.17\n4|71.55\n5|71.18",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပျမ်းမျှအတွက် AVG ကို သုံးပါ။",
+      "ဘာသာရပ်အလိုက် စုရန် GROUP BY subject_id ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "students"
+    },
+    {
+     "id": "sql-035",
+     "type": "project",
+     "titleMm": "ဖောက်သည်အလိုက် ဝယ်ယူမှုစုစုပေါင်း",
+     "titleEn": "",
+     "promptMm": "ဝယ်ယူဖူးသော ဖောက်သည်တစ်ဦးချင်းစီအတွက် customer_id နှင့် ဝယ်ယူမှုစုစုပေါင်း (total_mmk ပေါင်းလဒ်) ကို စုစုပေါင်း ကြီးရာမှ ငယ်ရာသို့ (တူလျှင် customer_id ငယ်သည်ကို အရင်) စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT customer_id, SUM(total_mmk) FROM sales GROUP BY customer_id ORDER BY SUM(total_mmk) DESC, customer_id ASC;",
+     "expectedOutput": "customer_id|SUM(total_mmk)\n5|43900\n1|37400\n6|24200\n2|22000\n3|17000\n7|15300\n4|9500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sales ကို customer_id အလိုက် GROUP BY လုပ်ပါ။",
+      "ORDER BY တွင် SUM(total_mmk) DESC ဟု ရေးနိုင်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-036",
+     "type": "fix",
+     "titleMm": "အမှတ် ၉၀ အထက် ရသော ဘာသာရပ်များ",
+     "titleEn": "",
+     "promptMm": "အမြင့်ဆုံးအမှတ် ၉၀ နှင့် အထက် ရှိသော ဘာသာရပ်များအတွက် subject_id နှင့် ထိုအမြင့်ဆုံးအမှတ်ကို ပြရမည်။ အောက်ပါ query သည် row တစ်ကြောင်းမျှ မပြပါ။ အခြေအနေကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT subject_id, MAX(score) FROM marks GROUP BY subject_id HAVING MAX(score) > 100;",
+     "solutionCode": "SELECT subject_id, MAX(score) FROM marks GROUP BY subject_id HAVING MAX(score) >= 90;",
+     "expectedOutput": "subject_id|MAX(score)\n1|92\n2|95\n3|98\n4|94\n5|91",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမှတ်များသည် ၁၀၀ အထိသာ ရှိသောကြောင့် > 100 သည် မည်သည့်အခါမျှ မမှန်ပါ။",
+      "'၉၀ နှင့် အထက်' ကို HAVING MAX(score) >= 90 ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "students"
+    },
+    {
+     "id": "sql-037",
+     "type": "fill",
+     "titleMm": "ပစ္စည်း ၃ မျိုးထက် ပိုသော အမျိုးအစားများ",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်း ၃ မျိုးထက် ပိုများသော အမျိုးအစားများအတွက်သာ category နှင့် ပျမ်းမျှဈေးနှုန်း (ဒသမ ၂ နေရာအထိ အဝိုင်းချ) ကို ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT category, ROUND(AVG(price_mmk), 2) FROM products GROUP BY category ____ COUNT(*) > ____;",
+     "solutionCode": "SELECT category, ROUND(AVG(price_mmk), 2) FROM products GROUP BY category HAVING COUNT(*) > 3;",
+     "expectedOutput": "category|ROUND(AVG(price_mmk), 2)\nအစားအသောက်|4440.0\nအဖျော်ယမကာ|1350.0",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အုပ်စုများကို စစ်ထုတ်ရန် WHERE အစား HAVING ကို သုံးသည်။",
+      "'၃ မျိုးထက် ပို' ကို COUNT(*) > 3 ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-038",
+     "type": "project",
+     "titleMm": "ပျမ်းမျှ ၈၀ အထက် ကျောင်းသားများ",
+     "titleEn": "",
+     "promptMm": "ပျမ်းမျှအမှတ် ၈၀ နှင့် အထက် ရသော ကျောင်းသားများအတွက် student_id နှင့် ပျမ်းမျှအမှတ် (ဒသမ ၂ နေရာအထိ အဝိုင်းချ) ကို ပျမ်းမျှ ကြီးရာမှ ငယ်ရာသို့ (တူလျှင် student_id ငယ်သည်ကို အရင်) စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT student_id, ROUND(AVG(score), 2) FROM marks GROUP BY student_id HAVING AVG(score) >= 80 ORDER BY AVG(score) DESC, student_id ASC;",
+     "expectedOutput": "student_id|ROUND(AVG(score), 2)\n6|94.0\n12|86.6\n1|83.4\n2|83.0\n8|80.8",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "student_id အလိုက် GROUP BY လုပ်ပါ။",
+      "ပျမ်းမျှအပေါ် အခြေအနေကို HAVING AVG(score) >= 80 ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-039",
+     "type": "fix",
+     "titleMm": "ဖောက်သည် ၂ ဦးအထက် ရှိသော မြို့နယ်များ",
+     "titleEn": "",
+     "promptMm": "ဖောက်သည် ၂ ဦး နှင့် အထက် ရှိသော မြို့နယ်များအတွက် township နှင့် ဖောက်သည်အရေအတွက်ကို ပြရမည်။ အောက်ပါ query သည် error တက်သည်။ အုပ်စုအခြေအနေကို မှန်ကန်သော clause သို့ ရွှေ့ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT township, COUNT(*) FROM customers WHERE COUNT(*) >= 2 GROUP BY township;",
+     "solutionCode": "SELECT township, COUNT(*) FROM customers GROUP BY township HAVING COUNT(*) >= 2;",
+     "expectedOutput": "township|COUNT(*)\nမရမ်းကုန်း|2\nလှိုင်|2",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "WHERE သည် အုပ်စုမဖွဲ့မီ row များကို စစ်သောကြောင့် COUNT(*) ကို သုံး၍မရပါ။",
+      "အုပ်စုဖွဲ့ပြီးမှ စစ်ရန် HAVING ကို သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "shop"
+    },
+    {
+     "id": "sql-040",
+     "type": "project",
+     "titleMm": "ပေးပြီး/မပေးရသေး လစဉ်ကြေး အနှစ်ချုပ်",
+     "titleEn": "",
+     "promptMm": "လစဉ်ကြေးများကို paid တန်ဖိုးအလိုက် စုပြီး paid၊ မှတ်တမ်းအရေအတွက်နှင့် ပမာဏစုစုပေါင်း (amount_mmk ပေါင်းလဒ်) ကို paid ငယ်ရာမှ ကြီးရာသို့ စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT paid, COUNT(*), SUM(amount_mmk) FROM fees GROUP BY paid ORDER BY paid;",
+     "expectedOutput": "paid|COUNT(*)|SUM(amount_mmk)\n0|4|100000\n1|12|315000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "fees ကို paid အလိုက် GROUP BY လုပ်ပါ။",
+      "COUNT(*) နှင့် SUM(amount_mmk) နှစ်ခုလုံးကို SELECT လုပ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "students"
+    }
+   ]
+  },
+  {
+   "id": "sql-05-joins",
+   "titleMm": "Table များ ဆက်စပ်ခြင်း (JOIN)",
+   "titleEn": "05-joins",
+   "exercises": [
+    {
+     "id": "sql-041",
+     "type": "fill",
+     "titleMm": "အရောင်းတိုင်းတွင် ဖောက်သည်အမည်",
+     "titleEn": "",
+     "promptMm": "အရောင်းမှတ်တမ်းတိုင်းအတွက် ဖောက်သည်အမည် (customers.name_my)၊ total_mmk နှင့် sale_date ကို sales.id အစဉ်အတိုင်း ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT customers.name_my, sales.total_mmk, sales.sale_date FROM sales ____ customers ON sales.customer_id = customers.____ ORDER BY sales.id;",
+     "solutionCode": "SELECT customers.name_my, sales.total_mmk, sales.sale_date FROM sales JOIN customers ON sales.customer_id = customers.id ORDER BY sales.id;",
+     "expectedOutput": "name_my|total_mmk|sale_date\nဒေါ်မေမေ|7000|2026-10-02\nဦးအောင်ကျော်|8500|2026-10-03\nဒေါ်မေမေ|5000|2026-10-05\nမသီတာ|5600|2026-10-07\nကိုဇော်လင်း|1500|2026-10-10\nဒေါ်ခင်စန်း|17500|2026-10-12\nဦးအောင်ကျော်|3000|2026-10-15\nမောင်ထက်မြတ်|7200|2026-10-18\nမအိအိဖြိုး|8800|2026-10-20\nမသီတာ|8400|2026-10-22\nဒေါ်မေမေ|17000|2026-11-01\nကိုဇော်လင်း|8000|2026-11-03\nမောင်ထက်မြတ်|10000|2026-11-05\nဒေါ်ခင်စန်း|9600|2026-11-08\nမအိအိဖြိုး|6500|2026-11-10\nဦးအောင်ကျော်|10500|2026-11-12\nမသီတာ|3000|2026-11-15\nမောင်ထက်မြတ်|7000|2026-11-18\nဒေါ်မေမေ|8400|2026-12-01\nဒေါ်ခင်စန်း|16800|2026-12-03",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "table နှစ်ခုကို ဆက်ရန် JOIN ကို သုံးသည်။",
+      "sales.customer_id သည် customers ၏ id နှင့် တူညီရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-042",
+     "type": "project",
+     "titleMm": "အမှတ် ၉၀ အထက် ရသူများ၏ အမည်များ",
+     "titleEn": "",
+     "promptMm": "အမှတ် ၉၀ နှင့် အထက် ရထားသော မှတ်တမ်းများအတွက် ကျောင်းသားအမည် (students.name_my)၊ subject_id နှင့် score ကို score ကြီးရာမှ ငယ်ရာသို့ (တူလျှင် students.id ငယ်သည်ကို အရင်) စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT students.name_my, marks.subject_id, marks.score FROM marks JOIN students ON marks.student_id = students.id WHERE marks.score >= 90 ORDER BY marks.score DESC, students.id ASC;",
+     "expectedOutput": "name_my|subject_id|score\nမအေးအေးမော်|3|98\nမအေးအေးမော်|2|95\nမအေးအေးမော်|4|94\nမောင်အောင်ခန့်|3|92\nမအေးအေးမော်|1|92\nမအေးအေးမော်|5|91\nမသင်းသင်း|5|90\nမမေမြတ်နိုး|3|90",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "marks နှင့် students ကို student_id = id ဖြင့် JOIN လုပ်ပါ။",
+      "အမှတ်အခြေအနေကို WHERE တွင် ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-043",
+     "type": "fix",
+     "titleMm": "ပစ္စည်းတိုင်း၏ ရောင်းရအကြိမ်ရေ",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းတိုင်း (တစ်ခါမျှ မရောင်းရသေးသော ပစ္စည်း အပါအဝင်) အတွက် name_my နှင့် ရောင်းရအကြိမ်ရေကို products.id အစဉ်အတိုင်း ပြရမည်။ အောက်ပါ query တွင် မရောင်းရသေးသော ပစ္စည်း ပျောက်နေသည်။ JOIN အမျိုးအစားကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT products.name_my, COUNT(sales.id) FROM products JOIN sales ON sales.product_id = products.id GROUP BY products.id, products.name_my ORDER BY products.id;",
+     "solutionCode": "SELECT products.name_my, COUNT(sales.id) FROM products LEFT JOIN sales ON sales.product_id = products.id GROUP BY products.id, products.name_my ORDER BY products.id;",
+     "expectedOutput": "name_my|COUNT(sales.id)\nဆန် (၁ ပြည်)|3\nဆီ (၁ လီတာ)|2\nသကြား (၁ ပိဿာ)|1\nကြက်ဥ (၁၀ လုံး)|2\nနို့ဆီ (၁ ဘူး)|1\nလက်ဖက်ခြောက် (၁ ထုပ်)|1\nကော်ဖီမစ် (၁ ထုပ်)|2\nအချိုရည် (၁ ဘူး)|1\nဆပ်ပြာ (၁ တုံး)|1\nသွားတိုက်ဆေး (၁ ဘူး)|1\nခေါင်းလျှော်ရည် (၁ ဘူး)|1\nတစ်ရှူး (၁ ထုပ်)|1\nမီးခြစ် (၁ လုံး)|1\nဖယောင်းတိုင် (၁ ထုပ်)|0\nငါးသေတ္တာ (၁ ဘူး)|2",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "သာမန် JOIN သည် နှစ်ဖက်စလုံးတွင် ကိုက်ညီသော row များကိုသာ ထားသည်။",
+      "ဘယ်ဘက် table မှ row အားလုံးကို ထားရန် LEFT JOIN သုံးပြီး COUNT(sales.id) ဖြင့် ရေတွက်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "shop"
+    },
+    {
+     "id": "sql-044",
+     "type": "fill",
+     "titleMm": "မပေးရသေးသော လစဉ်ကြေးများ",
+     "titleEn": "",
+     "promptMm": "မပေးရသေးသော (paid = 0) လစဉ်ကြေးများအတွက် ကျောင်းသားအမည် (students.name_my)၊ month နှင့် amount_mmk ကို fees.id အစဉ်အတိုင်း ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT students.name_my, fees.month, fees.amount_mmk FROM fees JOIN students ON fees.____ = students.id WHERE fees.paid = ____ ORDER BY fees.id;",
+     "solutionCode": "SELECT students.name_my, fees.month, fees.amount_mmk FROM fees JOIN students ON fees.student_id = students.id WHERE fees.paid = 0 ORDER BY fees.id;",
+     "expectedOutput": "name_my|month|amount_mmk\nမဖြိုးဖြိုး|2026-10|25000\nမောင်ထွန်းထွန်း|2026-10|20000\nမောင်ရဲရင့်|2026-10|30000\nမဖြိုးဖြိုး|2026-11|25000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "fees table တွင် ကျောင်းသားကို student_id ကော်လံဖြင့် ချိတ်ထားသည်။",
+      "မပေးရသေးသည်မှာ paid = 0 ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "students"
+    },
+    {
+     "id": "sql-045",
+     "type": "project",
+     "titleMm": "ဝယ်ယူမှု အများဆုံး ဖောက်သည် ၃ ဦး",
+     "titleEn": "",
+     "promptMm": "ဝယ်ယူမှုစုစုပေါင်း အများဆုံး ဖောက်သည် ၃ ဦး၏ အမည် (customers.name_my) နှင့် စုစုပေါင်း (sales.total_mmk ပေါင်းလဒ်) ကို စုစုပေါင်း ကြီးရာမှ ငယ်ရာသို့ စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT customers.name_my, SUM(sales.total_mmk) FROM sales JOIN customers ON sales.customer_id = customers.id GROUP BY customers.id, customers.name_my ORDER BY SUM(sales.total_mmk) DESC LIMIT 3;",
+     "expectedOutput": "name_my|SUM(sales.total_mmk)\nဒေါ်ခင်စန်း|43900\nဒေါ်မေမေ|37400\nမောင်ထက်မြတ်|24200",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sales နှင့် customers ကို JOIN လုပ်ပြီး ဖောက်သည်အလိုက် GROUP BY လုပ်ပါ။",
+      "စုစုပေါင်း DESC စီပြီး LIMIT 3 ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-046",
+     "type": "fix",
+     "titleMm": "ဘာသာရပ်အမည် နှင့် ပျမ်းမျှအမှတ်",
+     "titleEn": "",
+     "promptMm": "ဘာသာရပ်တစ်ခုချင်းစီအတွက် ဘာသာရပ်အမည် (subjects.name_my) နှင့် ပျမ်းမျှအမှတ် (ဒသမ ၂ နေရာအထိ အဝိုင်းချ) ကို subjects.id အစဉ်အတိုင်း ပြရမည်။ အောက်ပါ query သည် မှားယွင်းသော ကော်လံဖြင့် ချိတ်ထားသည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT subjects.name_my, ROUND(AVG(marks.score), 2) FROM marks JOIN subjects ON marks.student_id = subjects.id GROUP BY subjects.id, subjects.name_my ORDER BY subjects.id;",
+     "solutionCode": "SELECT subjects.name_my, ROUND(AVG(marks.score), 2) FROM marks JOIN subjects ON marks.subject_id = subjects.id GROUP BY subjects.id, subjects.name_my ORDER BY subjects.id;",
+     "expectedOutput": "name_my|ROUND(AVG(marks.score), 2)\nမြန်မာစာ|71.25\nအင်္ဂလိပ်စာ|71.08\nသင်္ချာ|71.17\nသိပ္ပံ|71.55\nလူမှုရေး|71.18",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "marks တွင် ဘာသာရပ်ကို ပြသော ကော်လံမှာ subject_id ဖြစ်သည်။",
+      "ON marks.subject_id = subjects.id ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "students"
+    },
+    {
+     "id": "sql-047",
+     "type": "predict",
+     "titleMm": "မဝယ်ဖူးသော ဖောက်သည်၏ အရောင်းအရေအတွက်",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ query ကို run လျှင် ထွက်လာမည့် row တစ်ခုကို ခန့်မှန်းပါ။ ကော်လံများမှာ ဖောက်သည်အမည်နှင့် အရောင်းအကြိမ်ရေ ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "SELECT customers.name_my, COUNT(sales.id) FROM customers LEFT JOIN sales ON sales.customer_id = customers.id WHERE customers.id = 8 GROUP BY customers.name_my;",
+     "solutionCode": "SELECT customers.name_my, COUNT(sales.id) FROM customers LEFT JOIN sales ON sales.customer_id = customers.id WHERE customers.id = 8 GROUP BY customers.name_my;",
+     "expectedOutput": "name_my|COUNT(sales.id)\nဦးစိုးဝင်း|0",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဖောက်သည် ၈ သည် တစ်ခါမျှ မဝယ်ဖူးပါ။",
+      "LEFT JOIN ကြောင့် row ကျန်ပြီး COUNT(sales.id) သည် 0 ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "predict-output",
+     "db": "shop"
+    },
+    {
+     "id": "sql-048",
+     "type": "fill",
+     "titleMm": "ကျောင်းသားတစ်ဦး၏ အမှတ်စာရင်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသား id = 6 ၏ အမှတ်စာရင်းအတွက် ကျောင်းသားအမည် (students.name_my)၊ ဘာသာရပ်အမည် (subjects.name_my) နှင့် score ကို subjects.id အစဉ်အတိုင်း ပြပါ။ table သုံးခုကို ဆက်ရမည်။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT students.name_my, subjects.name_my, marks.score FROM marks JOIN students ON marks.student_id = students.id ____ subjects ON marks.____ = subjects.id WHERE students.id = 6 ORDER BY subjects.id;",
+     "solutionCode": "SELECT students.name_my, subjects.name_my, marks.score FROM marks JOIN students ON marks.student_id = students.id JOIN subjects ON marks.subject_id = subjects.id WHERE students.id = 6 ORDER BY subjects.id;",
+     "expectedOutput": "name_my|name_my|score\nမအေးအေးမော်|မြန်မာစာ|92\nမအေးအေးမော်|အင်္ဂလိပ်စာ|95\nမအေးအေးမော်|သင်္ချာ|98\nမအေးအေးမော်|သိပ္ပံ|94\nမအေးအေးမော်|လူမှုရေး|91",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဒုတိယ table ကိုလည်း JOIN ဖြင့်ပင် ဆက်ရသည်။",
+      "ဘာသာရပ်အတွက် marks.subject_id ကို subjects.id နှင့် ချိတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "db": "students"
+    },
+    {
+     "id": "sql-049",
+     "type": "project",
+     "titleMm": "ပစ္စည်းအလိုက် ရောင်းရအရေအတွက်",
+     "titleEn": "",
+     "promptMm": "ရောင်းခဲ့ဖူးသော ပစ္စည်းတစ်ခုချင်းစီအတွက် name_my နှင့် ရောင်းရသော စုစုပေါင်းအရေအတွက် (sales.qty ပေါင်းလဒ်) ကို အရေအတွက် ကြီးရာမှ ငယ်ရာသို့ (တူလျှင် products.id ငယ်သည်ကို အရင်) စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT products.name_my, SUM(sales.qty) FROM sales JOIN products ON sales.product_id = products.id GROUP BY products.id, products.name_my ORDER BY SUM(sales.qty) DESC, products.id ASC;",
+     "expectedOutput": "name_my|SUM(sales.qty)\nကော်ဖီမစ် (၁ ထုပ်)|30\nဆန် (၁ ပြည်)|10\nတစ်ရှူး (၁ ထုပ်)|10\nအချိုရည် (၁ ဘူး)|6\nငါးသေတ္တာ (၁ ဘူး)|6\nကြက်ဥ (၁၀ လုံး)|5\nမီးခြစ် (၁ လုံး)|5\nနို့ဆီ (၁ ဘူး)|4\nဆီ (၁ လီတာ)|3\nသကြား (၁ ပိဿာ)|3\nဆပ်ပြာ (၁ တုံး)|3\nလက်ဖက်ခြောက် (၁ ထုပ်)|2\nသွားတိုက်ဆေး (၁ ဘူး)|2\nခေါင်းလျှော်ရည် (၁ ဘူး)|1",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sales နှင့် products ကို product_id ဖြင့် JOIN လုပ်ပါ။",
+      "qty ကို SUM လုပ်ပြီး ပစ္စည်းအလိုက် GROUP BY လုပ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-050",
+     "type": "fix",
+     "titleMm": "နိုဝင်ဘာလ လစဉ်ကြေး စာရင်း",
+     "titleEn": "",
+     "promptMm": "2026-11 လအတွက် ကျောင်းသားအမည် (students.name_my)၊ amount_mmk နှင့် paid ကို students.id အစဉ်အတိုင်း ပြရမည်။ အောက်ပါ query သည် ကျောင်းသားများကို မှားယွင်းစွာ ချိတ်ထားသည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT students.name_my, fees.amount_mmk, fees.paid FROM fees JOIN students ON fees.id = students.id WHERE fees.month = '2026-11' ORDER BY students.id;",
+     "solutionCode": "SELECT students.name_my, fees.amount_mmk, fees.paid FROM fees JOIN students ON fees.student_id = students.id WHERE fees.month = '2026-11' ORDER BY students.id;",
+     "expectedOutput": "name_my|amount_mmk|paid\nမောင်အောင်ခန့်|30000|1\nမဖြိုးဖြိုး|25000|0\nမောင်ထွန်းထွန်း|20000|1\nမောင်ရဲရင့်|30000|1",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "fees.id သည် ကြေးမှတ်တမ်း၏ ကိုယ်ပိုင်နံပါတ်သာ ဖြစ်သည်။",
+      "ကျောင်းသားနှင့် ချိတ်ရန် fees.student_id ကို သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "students"
+    }
+   ]
+  },
+  {
+   "id": "sql-06-case-subquery",
+   "titleMm": "CASE နှင့် Subquery",
+   "titleEn": "06-case-subquery",
+   "exercises": [
+    {
+     "id": "sql-051",
+     "type": "fill",
+     "titleMm": "လက်ကျန်အခြေအနေ စာသား",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းတိုင်းအတွက် name_my နှင့် လက်ကျန်အခြေအနေစာသားကို ပြပါ။ stock = 0 ဆိုလျှင် 'ကုန်ပြီ'၊ stock ၁၀ အောက်ဆိုလျှင် 'နည်းနေပြီ'၊ ကျန်သည်များမှာ 'လုံလောက်သည်' ဟု ပြရမည်။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, CASE ____ stock = 0 THEN 'ကုန်ပြီ' WHEN stock < 10 ____ 'နည်းနေပြီ' ELSE 'လုံလောက်သည်' END FROM products;",
+     "solutionCode": "SELECT name_my, CASE WHEN stock = 0 THEN 'ကုန်ပြီ' WHEN stock < 10 THEN 'နည်းနေပြီ' ELSE 'လုံလောက်သည်' END FROM products;",
+     "expectedOutput": "name_my|CASE WHEN stock = 0 THEN 'ကုန်ပြီ' WHEN stock < 10 THEN 'နည်းနေပြီ' ELSE 'လုံလောက်သည်' END\nဆန် (၁ ပြည်)|လုံလောက်သည်\nဆီ (၁ လီတာ)|လုံလောက်သည်\nသကြား (၁ ပိဿာ)|လုံလောက်သည်\nကြက်ဥ (၁၀ လုံး)|လုံလောက်သည်\nနို့ဆီ (၁ ဘူး)|လုံလောက်သည်\nလက်ဖက်ခြောက် (၁ ထုပ်)|နည်းနေပြီ\nကော်ဖီမစ် (၁ ထုပ်)|လုံလောက်သည်\nအချိုရည် (၁ ဘူး)|ကုန်ပြီ\nဆပ်ပြာ (၁ တုံး)|လုံလောက်သည်\nသွားတိုက်ဆေး (၁ ဘူး)|လုံလောက်သည်\nခေါင်းလျှော်ရည် (၁ ဘူး)|လုံလောက်သည်\nတစ်ရှူး (၁ ထုပ်)|လုံလောက်သည်\nမီးခြစ် (၁ လုံး)|နည်းနေပြီ\nဖယောင်းတိုင် (၁ ထုပ်)|လုံလောက်သည်\nငါးသေတ္တာ (၁ ဘူး)|လုံလောက်သည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "CASE တွင် အခြေအနေတိုင်းကို WHEN ဖြင့် စတင်သည်။",
+      "အခြေအနေမှန်လျှင် ပြမည့်တန်ဖိုးကို THEN နောက်တွင် ရေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-052",
+     "type": "project",
+     "titleMm": "သင်္ချာ အောင်/ကျ/ဂုဏ်ထူး",
+     "titleEn": "",
+     "promptMm": "သင်္ချာဘာသာ (subject_id = 3) အတွက် ကျောင်းသားအမည် (students.name_my)၊ score နှင့် ရလဒ်စာသားကို students.id အစဉ်အတိုင်း ပြပါ။ score ၈၀ နှင့်အထက်ဆိုလျှင် 'ဂုဏ်ထူး'၊ ၄၀ နှင့်အထက်ဆိုလျှင် 'အောင်'၊ ကျန်သည်မှာ 'ကျ' ဟု ပြရမည်။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT students.name_my, marks.score, CASE WHEN marks.score >= 80 THEN 'ဂုဏ်ထူး' WHEN marks.score >= 40 THEN 'အောင်' ELSE 'ကျ' END FROM marks JOIN students ON marks.student_id = students.id WHERE marks.subject_id = 3 ORDER BY students.id;",
+     "expectedOutput": "name_my|score|CASE WHEN marks.score >= 80 THEN 'ဂုဏ်ထူး' WHEN marks.score >= 40 THEN 'အောင်' ELSE 'ကျ' END\nမောင်အောင်ခန့်|92|ဂုဏ်ထူး\nမသင်းသင်း|76|အောင်\nမောင်ဇင်မိုး|70|အောင်\nမဖြိုးဖြိုး|55|အောင်\nမောင်ကောင်းထက်|62|အောင်\nမအေးအေးမော်|98|ဂုဏ်ထူး\nမောင်ထွန်းထွန်း|35|ကျ\nမစုစုလှိုင်|78|အောင်\nမောင်ရဲရင့်|81|ဂုဏ်ထူး\nမနှင်းဝတ်ရည်|49|အောင်\nမောင်သက်ပိုင်|68|အောင်\nမမေမြတ်နိုး|90|ဂုဏ်ထူး",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "marks နှင့် students ကို JOIN လုပ်ပြီး subject_id = 3 ဖြင့် စစ်ပါ။",
+      "CASE တွင် အမြင့်ဆုံးအခြေအနေ (>= 80) ကို အရင် စစ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-053",
+     "type": "fix",
+     "titleMm": "ပျမ်းမျှဈေးထက် ကြီးသော ပစ္စည်းများ",
+     "titleEn": "",
+     "promptMm": "ပျမ်းမျှဈေးနှုန်းထက် ဈေးကြီးသော ပစ္စည်းများ၏ name_my နှင့် price_mmk ကို ပြရမည်။ အောက်ပါ query သည် error တက်သည်။ subquery ကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, price_mmk FROM products WHERE price_mmk > SELECT AVG(price_mmk) FROM products;",
+     "solutionCode": "SELECT name_my, price_mmk FROM products WHERE price_mmk > (SELECT AVG(price_mmk) FROM products);",
+     "expectedOutput": "name_my|price_mmk\nဆန် (၁ ပြည်)|3500\nဆီ (၁ လီတာ)|8500\nသကြား (၁ ပိဿာ)|3200\nကြက်ဥ (၁၀ လုံး)|2800\nသွားတိုက်ဆေး (၁ ဘူး)|3500\nခေါင်းလျှော်ရည် (၁ ဘူး)|6500\nငါးသေတ္တာ (၁ ဘူး)|4200",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အတွင်း query (subquery) ကို ကွင်းစကွင်းပိတ် (...) ဖြင့် ဝိုင်းရသည်။",
+      "subquery သည် ပျမ်းမျှဈေးနှုန်း တစ်တန်ဖိုးတည်းကို ပြန်ပေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "shop"
+    },
+    {
+     "id": "sql-054",
+     "type": "fill",
+     "titleMm": "အမှတ် ၉၅ အထက် ရဖူးသူများ",
+     "titleEn": "",
+     "promptMm": "ဘာသာရပ်တစ်ခုခုတွင် အမှတ် ၉၅ နှင့် အထက် ရဖူးသော ကျောင်းသားများ၏ name_my ကို ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my FROM students WHERE id ____ (SELECT ____ FROM marks WHERE score >= 95);",
+     "solutionCode": "SELECT name_my FROM students WHERE id IN (SELECT student_id FROM marks WHERE score >= 95);",
+     "expectedOutput": "name_my\nမအေးအေးမော်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာရင်းအတွင်း ပါဝင်မှုကို စစ်ရန် IN ကို သုံးသည်။",
+      "subquery သည် student_id များကို ပြန်ပေးရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "db": "students"
+    },
+    {
+     "id": "sql-055",
+     "type": "project",
+     "titleMm": "တစ်ခါမျှ မဝယ်ဖူးသော ဖောက်သည်များ",
+     "titleEn": "",
+     "promptMm": "တစ်ခါမျှ မဝယ်ဖူးသော ဖောက်သည်များ၏ name_my နှင့် township ကို ပြပါ။ sales table တွင် မပါဝင်သော ဖောက်သည်များကို ရှာရမည်။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT name_my, township FROM customers WHERE id NOT IN (SELECT customer_id FROM sales);",
+     "expectedOutput": "name_my|township\nဦးစိုးဝင်း|သင်္ဃန်းကျွန်း",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဝယ်ဖူးသူများ၏ id စာရင်းကို subquery ဖြင့် ရယူပါ။",
+      "ထိုစာရင်းတွင် မပါသူကို NOT IN ဖြင့် စစ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-056",
+     "type": "fix",
+     "titleMm": "အမြင့်ဆုံးအမှတ် ရသူ",
+     "titleEn": "",
+     "promptMm": "အမြင့်ဆုံးအမှတ်နှင့် တူညီသော အမှတ်ရထားသည့် မှတ်တမ်း၏ student_id နှင့် score ကို ပြရမည်။ အောက်ပါ query သည် row တစ်ကြောင်းမျှ မပြပါ။ နှိုင်းယှဉ်ပုံကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT student_id, score FROM marks WHERE score > (SELECT MAX(score) FROM marks);",
+     "solutionCode": "SELECT student_id, score FROM marks WHERE score = (SELECT MAX(score) FROM marks);",
+     "expectedOutput": "student_id|score\n6|98",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမြင့်ဆုံးအမှတ်ထက် ကြီးသော အမှတ် မရှိနိုင်ပါ။",
+      "အမြင့်ဆုံးနှင့် တူညီသည်ကို = ဖြင့် စစ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "students"
+    },
+    {
+     "id": "sql-057",
+     "type": "predict",
+     "titleMm": "ဈေးကြီး/ပုံမှန် ခွဲခြားခြင်း",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ query ကို run လျှင် ထွက်လာမည့် row များကို အစီအစဉ်အတိုင်း ခန့်မှန်းပါ။ ကော်လံများမှာ name_my နှင့် ဈေးအမျိုးအစားစာသား ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my, CASE WHEN price_mmk >= 5000 THEN 'ဈေးကြီး' ELSE 'ပုံမှန်' END FROM products WHERE id IN (2, 7, 13) ORDER BY id;",
+     "solutionCode": "SELECT name_my, CASE WHEN price_mmk >= 5000 THEN 'ဈေးကြီး' ELSE 'ပုံမှန်' END FROM products WHERE id IN (2, 7, 13) ORDER BY id;",
+     "expectedOutput": "name_my|CASE WHEN price_mmk >= 5000 THEN 'ဈေးကြီး' ELSE 'ပုံမှန်' END\nဆီ (၁ လီတာ)|ဈေးကြီး\nကော်ဖီမစ် (၁ ထုပ်)|ပုံမှန်\nမီးခြစ် (၁ လုံး)|ပုံမှန်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပစ္စည်း id 2၊ 7၊ 13 တို့၏ ဈေးနှုန်းများကို ကြည့်ပါ။",
+      "၅,၀၀၀ နှင့်အထက်ဆိုလျှင် 'ဈေးကြီး'၊ မဟုတ်လျှင် 'ပုံမှန်' ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "db": "shop"
+    },
+    {
+     "id": "sql-058",
+     "type": "fill",
+     "titleMm": "ပျမ်းမျှအထက် ဘာသာရပ်များ",
+     "titleEn": "",
+     "promptMm": "ဘာသာရပ်အားလုံး၏ စုစုပေါင်းပျမ်းမျှအမှတ်ထက် ပျမ်းမျှပိုမြင့်သော ဘာသာရပ်များအတွက် subject_id နှင့် ပျမ်းမျှအမှတ် (ဒသမ ၂ နေရာအထိ အဝိုင်းချ) ကို ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT subject_id, ROUND(AVG(score), 2) FROM marks GROUP BY subject_id HAVING AVG(score) > (SELECT ____(score) FROM ____);",
+     "solutionCode": "SELECT subject_id, ROUND(AVG(score), 2) FROM marks GROUP BY subject_id HAVING AVG(score) > (SELECT AVG(score) FROM marks);",
+     "expectedOutput": "subject_id|ROUND(AVG(score), 2)\n1|71.25\n4|71.55",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "subquery သည် marks အားလုံး၏ ပျမ်းမျှကို တွက်ရမည်။",
+      "ထို့ကြောင့် AVG(score) နှင့် FROM marks ဟု ဖြည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "db": "students"
+    },
+    {
+     "id": "sql-059",
+     "type": "project",
+     "titleMm": "ပျမ်းမျှထက် ကြီးသော အရောင်းများ",
+     "titleEn": "",
+     "promptMm": "ပျမ်းမျှအရောင်းပမာဏထက် ကြီးသော အရောင်းများအတွက် id၊ customer_id နှင့် total_mmk ကို total_mmk ကြီးရာမှ ငယ်ရာသို့ စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT id, customer_id, total_mmk FROM sales WHERE total_mmk > (SELECT AVG(total_mmk) FROM sales) ORDER BY total_mmk DESC;",
+     "expectedOutput": "id|customer_id|total_mmk\n6|5|17500\n11|1|17000\n20|5|16800\n16|2|10500\n13|6|10000\n14|5|9600\n9|7|8800\n2|2|8500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပျမ်းမျှအရောင်းပမာဏကို subquery ဖြင့် တွက်ပါ။",
+      "total_mmk ကို ထိုတန်ဖိုးထက် ကြီးသည်ဟု စစ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-060",
+     "type": "fix",
+     "titleMm": "ကြေးမပေးရသေးသူ ရှိမရှိ စစ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "မပေးရသေးသော လစဉ်ကြေး အနည်းဆုံး တစ်ကြောင်း ရှိသော ကျောင်းသားများ၏ name_my ကို ပြရမည်။ အောက်ပါ query သည် မှားယွင်းသော ကျောင်းသားများကို ပြနေသည်။ subquery အတွင်းရှိ အခြေအနေကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT name_my FROM students WHERE EXISTS (SELECT 1 FROM fees WHERE fees.student_id = students.id AND fees.paid = 1);",
+     "solutionCode": "SELECT name_my FROM students WHERE EXISTS (SELECT 1 FROM fees WHERE fees.student_id = students.id AND fees.paid = 0);",
+     "expectedOutput": "name_my\nမဖြိုးဖြိုး\nမောင်ထွန်းထွန်း\nမောင်ရဲရင့်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "EXISTS သည် ကိုက်ညီသော row ရှိမရှိကိုသာ စစ်သည်။",
+      "မပေးရသေးသည်မှာ paid = 0 ဖြစ်ပြီး paid = 1 မှာ ပေးပြီးခြင်း ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "students"
+    }
+   ]
+  },
+  {
+   "id": "sql-07-dml",
+   "titleMm": "ဒေတာထည့်ခြင်း၊ ပြင်ခြင်း၊ ဖျက်ခြင်း (DML)",
+   "titleEn": "07-dml",
+   "exercises": [
+    {
+     "id": "sql-061",
+     "type": "project",
+     "titleMm": "ပစ္စည်းအသစ် ထည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "products table သို့ ပစ္စည်းအသစ်တစ်မျိုး ထည့်ပါ။ id = 16၊ name_my = 'ခေါက်ဆွဲခြောက် (၁ ထုပ်)'၊ category = 'အစားအသောက်'၊ price_mmk = 900၊ stock = 70၊ expiry = '2027-10-31' ဖြစ်သည်။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "____ INTO products (id, name_my, category, price_mmk, stock, expiry) ____ (16, 'ခေါက်ဆွဲခြောက် (၁ ထုပ်)', 'အစားအသောက်', 900, 70, '2027-10-31');",
+     "solutionCode": "INSERT INTO products (id, name_my, category, price_mmk, stock, expiry) VALUES (16, 'ခေါက်ဆွဲခြောက် (၁ ထုပ်)', 'အစားအသောက်', 900, 70, '2027-10-31');",
+     "expectedOutput": "id|name_my|category|price_mmk|stock|expiry\n16|ခေါက်ဆွဲခြောက် (၁ ထုပ်)|အစားအသောက်|900|70|2027-10-31",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "row အသစ်ထည့်ရန် INSERT INTO ကို သုံးသည်။",
+      "တန်ဖိုးများကို VALUES နောက်တွင် ကော်လံအစီအစဉ်အတိုင်း ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop",
+     "verifySql": "SELECT id, name_my, category, price_mmk, stock, expiry FROM products WHERE id = 16;"
+    },
+    {
+     "id": "sql-062",
+     "type": "project",
+     "titleMm": "ကျောင်းသားအသစ် စာရင်းသွင်းခြင်း",
+     "titleEn": "",
+     "promptMm": "students table သို့ ကျောင်းသားအသစ်တစ်ဦး ထည့်ပါ။ id = 13၊ name_my = 'မောင်လင်းထက်'၊ grade = 10၊ township = 'လှိုင်' ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "INSERT INTO students (id, name_my, grade, township) VALUES (13, 'မောင်လင်းထက်', 10, 'လှိုင်');",
+     "expectedOutput": "id|name_my|grade|township\n13|မောင်လင်းထက်|10|လှိုင်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "INSERT INTO students (...) VALUES (...) ပုံစံကို သုံးပါ။",
+      "စာသားတန်ဖိုးများကို တစ်ကိုးကိုးဖြင့် ဝိုင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "students",
+     "verifySql": "SELECT id, name_my, grade, township FROM students WHERE id = 13;"
+    },
+    {
+     "id": "sql-063",
+     "type": "project",
+     "titleMm": "လက်ဖက်ခြောက် ထပ်ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "လက်ဖက်ခြောက် (products.id = 6) ၏ လက်ကျန်ကို လက်ရှိအရေအတွက်အပေါ် ၂၀ ထပ်ဖြည့်ရမည် (အစားထိုးခြင်း မဟုတ်ပါ)။ အောက်ပါ query သည် လက်ကျန်ကို ၂၀ အဖြစ် သတ်မှတ်လိုက်သည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "UPDATE products SET stock = 20 WHERE id = 6;",
+     "solutionCode": "UPDATE products SET stock = stock + 20 WHERE id = 6;",
+     "expectedOutput": "id|stock\n6|28",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လက်ရှိတန်ဖိုးကို သုံးလိုလျှင် SET ၏ ညာဘက်တွင် stock ကို ပြန်ရေးပါ။",
+      "stock = stock + 20 ဟု ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "shop",
+     "verifySql": "SELECT id, stock FROM products WHERE id = 6;"
+    },
+    {
+     "id": "sql-064",
+     "type": "project",
+     "titleMm": "အမှတ် ပြန်လည်ပြင်ဆင်ခြင်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသား id = 7 ၏ သင်္ချာအမှတ် (subject_id = 3) ကို ပြန်စစ်ပြီးနောက် 65 အဖြစ် ပြင်ပါ။ ထိုမှတ်တမ်းတစ်ခုတည်းကိုသာ ပြင်ရမည်။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "UPDATE marks SET score = ____ WHERE student_id = 7 ____ subject_id = 3;",
+     "solutionCode": "UPDATE marks SET score = 65 WHERE student_id = 7 AND subject_id = 3;",
+     "expectedOutput": "student_id|subject_id|score\n7|3|65",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမှတ်အသစ်မှာ 65 ဖြစ်သည်။",
+      "အခြေအနေနှစ်ခုလုံး ကိုက်ညီရမည်ဖြစ်သောကြောင့် AND သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "students",
+     "verifySql": "SELECT student_id, subject_id, score FROM marks WHERE student_id = 7 AND subject_id = 3;"
+    },
+    {
+     "id": "sql-065",
+     "type": "project",
+     "titleMm": "သက်တမ်းကုန်ပစ္စည်း ဖျက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "သက်တမ်းကုန်ရက် (expiry) သည် 2026-12-01 မတိုင်မီ ဖြစ်သော ပစ္စည်းများကို products table မှ ဖျက်ပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "DELETE FROM products WHERE expiry < '2026-12-01';",
+     "expectedOutput": "COUNT(*)\n14",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "DELETE FROM products ဟု စတင်ပါ။",
+      "ဖျက်မည့် row များကို WHERE expiry < '2026-12-01' ဖြင့် ကန့်သတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "shop",
+     "verifySql": "SELECT COUNT(*) FROM products;"
+    },
+    {
+     "id": "sql-066",
+     "type": "project",
+     "titleMm": "ပေးပြီးသော အောက်တိုဘာကြေးများ ရှင်းခြင်း",
+     "titleEn": "",
+     "promptMm": "2026-10 လအတွက် ပေးပြီးသော (paid = 1) လစဉ်ကြေးမှတ်တမ်းများကိုသာ ဖျက်ရမည်။ အောက်ပါ query သည် မှတ်တမ်းများ ပိုဖျက်မိမည်။ အခြေအနေကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "DELETE FROM fees WHERE month = '2026-10' OR paid = 1;",
+     "solutionCode": "DELETE FROM fees WHERE month = '2026-10' AND paid = 1;",
+     "expectedOutput": "COUNT(*)\n3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "OR ဆိုလျှင် အောက်တိုဘာမှတ်တမ်းအားလုံးနှင့် ပေးပြီးသမျှ အားလုံး ဖျက်မိမည်။",
+      "နှစ်ခုလုံး ကိုက်ညီမှသာ ဖျက်ရန် AND သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "students",
+     "verifySql": "SELECT COUNT(*) FROM fees WHERE month = '2026-10';"
+    },
+    {
+     "id": "sql-067",
+     "type": "project",
+     "titleMm": "ဖောက်သည်ဖုန်းနံပါတ် ပြောင်းခြင်း",
+     "titleEn": "",
+     "promptMm": "ဖောက်သည် id = 8 ၏ ဖုန်းနံပါတ်ကို '09-777-123-456' အဖြစ် ပြောင်းပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "UPDATE customers ____ phone = ____ WHERE id = 8;",
+     "solutionCode": "UPDATE customers SET phone = '09-777-123-456' WHERE id = 8;",
+     "expectedOutput": "id|phone\n8|09-777-123-456",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "UPDATE တွင် တန်ဖိုးအသစ်ကို SET ဖြင့် သတ်မှတ်သည်။",
+      "ဖုန်းနံပါတ်သည် စာသားဖြစ်သောကြောင့် တစ်ကိုးကိုးဖြင့် ဝိုင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "db": "shop",
+     "verifySql": "SELECT id, phone FROM customers WHERE id = 8;"
+    },
+    {
+     "id": "sql-068",
+     "type": "project",
+     "titleMm": "ပျောက်နေသော အမှတ် ထည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသား id = 4 တွင် လူမှုရေးဘာသာ (subject_id = 5) အမှတ် မရှိသေးပါ။ ထိုဘာသာအတွက် အမှတ် 71 ကို marks table သို့ ထည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "INSERT INTO marks (student_id, subject_id, score) VALUES (4, 5, 71);",
+     "expectedOutput": "student_id|subject_id|score\n4|5|71",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "marks table ၏ ကော်လံများမှာ student_id၊ subject_id၊ score ဖြစ်သည်။",
+      "တန်ဖိုးများကို (4, 5, 71) ဟု အစီအစဉ်အတိုင်း ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "students",
+     "verifySql": "SELECT student_id, subject_id, score FROM marks WHERE student_id = 4 AND subject_id = 5;"
+    },
+    {
+     "id": "sql-069",
+     "type": "project",
+     "titleMm": "အရောင်းမှတ်တမ်းအသစ် ထည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "အရောင်းအသစ်တစ်ကြောင်း ထည့်ရမည်။ id = 21၊ ဖောက်သည် id = 8 သည် ဆန် (product_id = 1) ၂ ပြည် ဝယ်ပြီး စုစုပေါင်း 7000 ကျပ်၊ ရက်စွဲ '2026-12-05' ဖြစ်သည်။ အောက်ပါ query တွင် ဖောက်သည်နှင့် ပစ္စည်း id များ နေရာလွဲနေသည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "INSERT INTO sales (id, customer_id, product_id, qty, total_mmk, sale_date) VALUES (21, 1, 8, 2, 7000, '2026-12-05');",
+     "solutionCode": "INSERT INTO sales (id, customer_id, product_id, qty, total_mmk, sale_date) VALUES (21, 8, 1, 2, 7000, '2026-12-05');",
+     "expectedOutput": "id|customer_id|product_id|qty|total_mmk|sale_date\n21|8|1|2|7000|2026-12-05",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကော်လံအစီအစဉ်မှာ customer_id ပြီးမှ product_id ဖြစ်သည်။",
+      "ထို့ကြောင့် တန်ဖိုးများမှာ 8 ပြီးမှ 1 ဖြစ်ရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "shop",
+     "verifySql": "SELECT id, customer_id, product_id, qty, total_mmk, sale_date FROM sales WHERE id = 21;"
+    },
+    {
+     "id": "sql-070",
+     "type": "project",
+     "titleMm": "အကြွေး ဆပ်ပြီးအဖြစ် မှတ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "ဖောက်သည် id = 2 ၏ မဆပ်ရသေးသော အကြွေးမှတ်တမ်းများ (credit table၊ paid = 0) ကို ဆပ်ပြီး (paid = 1) အဖြစ် ပြောင်းပါ။ အခြားဖောက်သည်များ၏ အကြွေးကို မထိပါနှင့်။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "UPDATE credit SET paid = 1 WHERE customer_id = 2 AND paid = 0;",
+     "expectedOutput": "id|customer_id|paid\n2|2|1",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "UPDATE credit SET paid = 1 ဟု စတင်ပါ။",
+      "WHERE တွင် customer_id = 2 နှင့် paid = 0 နှစ်ခုလုံး ပါရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop",
+     "verifySql": "SELECT id, customer_id, paid FROM credit WHERE customer_id = 2 ORDER BY id;"
+    }
+   ]
+  },
+  {
+   "id": "sql-08-practice",
+   "titleMm": "လက်တွေ့အစီရင်ခံစာများ",
+   "titleEn": "08-practice",
+   "exercises": [
+    {
+     "id": "sql-071",
+     "type": "project",
+     "titleMm": "အကောင်းဆုံး ဖောက်သည် အစီရင်ခံစာ",
+     "titleEn": "",
+     "promptMm": "ဝယ်ယူမှုစုစုပေါင်း အများဆုံး ဖောက်သည်တစ်ဦး၏ အမည် (customers.name_my)၊ ဝယ်ယူအကြိမ်ရေနှင့် စုစုပေါင်းပမာဏကို ပြပါ။ row တစ်ကြောင်းတည်း ပြရမည်။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT customers.name_my, COUNT(sales.id), SUM(sales.total_mmk) FROM sales JOIN customers ON sales.customer_id = customers.id GROUP BY customers.id, customers.name_my ORDER BY SUM(sales.total_mmk) DESC LIMIT 1;",
+     "expectedOutput": "name_my|COUNT(sales.id)|SUM(sales.total_mmk)\nဒေါ်ခင်စန်း|3|43900",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဖောက်သည်အလိုက် GROUP BY လုပ်ပြီး COUNT နှင့် SUM နှစ်ခုလုံး တွက်ပါ။",
+      "စုစုပေါင်း DESC စီပြီး LIMIT 1 ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-072",
+     "type": "project",
+     "titleMm": "ပြန်မှာရမည့် ပစ္စည်းစာရင်း",
+     "titleEn": "",
+     "promptMm": "လက်ကျန် ၁၅ ခုအောက် နည်းနေသော ပစ္စည်းများ၏ name_my၊ category နှင့် stock ကို stock ငယ်ရာမှ ကြီးရာသို့ (တူလျှင် id ငယ်သည်ကို အရင်) စီ၍ ပြပါ။ ဆိုင်ရှင်က ပြန်မှာရန် သုံးမည့် စာရင်းဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT name_my, category, stock FROM products WHERE stock < 15 ORDER BY stock ASC, id ASC;",
+     "expectedOutput": "name_my|category|stock\nအချိုရည် (၁ ဘူး)|အဖျော်ယမကာ|0\nမီးခြစ် (၁ လုံး)|အိမ်သုံးပစ္စည်း|5\nလက်ဖက်ခြောက် (၁ ထုပ်)|အဖျော်ယမကာ|8\nသွားတိုက်ဆေး (၁ ဘူး)|ကိုယ်ရေးသန့်ရှင်းရေး|12",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "WHERE stock < 15 ဖြင့် စစ်ပါ။",
+      "ORDER BY stock ASC, id ASC ဖြင့် စီပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "shop"
+    },
+    {
+     "id": "sql-073",
+     "type": "project",
+     "titleMm": "ဘာသာရပ်အလိုက် အမှတ်အနှစ်ချုပ်",
+     "titleEn": "",
+     "promptMm": "ဘာသာရပ်တစ်ခုချင်းစီအတွက် ဘာသာရပ်အမည် (subjects.name_my)၊ ပျမ်းမျှအမှတ် (ဒသမ ၂ နေရာအထိ အဝိုင်းချ) နှင့် အမှတ်မှတ်တမ်းအရေအတွက်ကို ပျမ်းမျှ ကြီးရာမှ ငယ်ရာသို့ စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT subjects.name_my, ROUND(AVG(marks.score), 2), COUNT(marks.score) FROM marks JOIN subjects ON marks.subject_id = subjects.id GROUP BY subjects.id, subjects.name_my ORDER BY AVG(marks.score) DESC;",
+     "expectedOutput": "name_my|ROUND(AVG(marks.score), 2)|COUNT(marks.score)\nသိပ္ပံ|71.55|11\nမြန်မာစာ|71.25|12\nလူမှုရေး|71.18|11\nသင်္ချာ|71.17|12\nအင်္ဂလိပ်စာ|71.08|12",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "marks နှင့် subjects ကို JOIN လုပ်ပြီး ဘာသာရပ်အလိုက် GROUP BY လုပ်ပါ။",
+      "ပျမ်းမျှကို ROUND(..., 2) ဖြင့် အဝိုင်းချပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-074",
+     "type": "fill",
+     "titleMm": "မဆပ်ရသေးသော အကြွေးစာရင်း",
+     "titleEn": "",
+     "promptMm": "မဆပ်ရသေးသော (paid = 0) အကြွေးများအတွက် ဖောက်သည်အမည် (customers.name_my)၊ amount_mmk နှင့် due_date ကို due_date အစောဆုံးမှ နောက်ဆုံးသို့ စီ၍ ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT customers.name_my, credit.amount_mmk, credit.due_date FROM credit JOIN customers ON credit.____ = customers.id WHERE credit.paid = ____ ORDER BY credit.due_date;",
+     "solutionCode": "SELECT customers.name_my, credit.amount_mmk, credit.due_date FROM credit JOIN customers ON credit.customer_id = customers.id WHERE credit.paid = 0 ORDER BY credit.due_date;",
+     "expectedOutput": "name_my|amount_mmk|due_date\nဦးအောင်ကျော်|8000|2026-11-20\nမောင်ထက်မြတ်|20000|2026-11-30\nဒေါ်မေမေ|15000|2026-12-10\nကိုဇော်လင်း|5000|2026-12-15\nဒေါ်ခင်စန်း|25000|2026-12-20",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "credit table တွင် ဖောက်သည်ကို customer_id ဖြင့် ချိတ်ထားသည်။",
+      "မဆပ်ရသေးသည်မှာ paid = 0 ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-075",
+     "type": "fix",
+     "titleMm": "အတန်းအလိုက် မပေးရသေးသော ကြေး",
+     "titleEn": "",
+     "promptMm": "မပေးရသေးသော (paid = 0) လစဉ်ကြေးများကို အတန်း (grade) အလိုက် စုပြီး grade၊ မှတ်တမ်းအရေအတွက်နှင့် ပမာဏစုစုပေါင်းကို grade အစဉ်အတိုင်း ပြရမည်။ အောက်ပါ query သည် မြို့နယ်အလိုက် စုထားသည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT students.grade, COUNT(*), SUM(fees.amount_mmk) FROM fees JOIN students ON fees.student_id = students.id WHERE fees.paid = 0 GROUP BY students.township ORDER BY students.grade;",
+     "solutionCode": "SELECT students.grade, COUNT(*), SUM(fees.amount_mmk) FROM fees JOIN students ON fees.student_id = students.id WHERE fees.paid = 0 GROUP BY students.grade ORDER BY students.grade;",
+     "expectedOutput": "grade|COUNT(*)|SUM(fees.amount_mmk)\n10|1|20000\n11|2|50000\n12|1|30000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "SELECT တွင် grade ကို ပြထားသောကြောင့် GROUP BY သည်လည်း grade ဖြစ်ရမည်။",
+      "GROUP BY students.grade ဟု ပြောင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "students"
+    },
+    {
+     "id": "sql-076",
+     "type": "project",
+     "titleMm": "ပျမ်းမျှအမြင့်ဆုံး ကျောင်းသား ၃ ဦး",
+     "titleEn": "",
+     "promptMm": "ပျမ်းမျှအမှတ် အမြင့်ဆုံး ကျောင်းသား ၃ ဦး၏ အမည် (students.name_my) နှင့် ပျမ်းမျှအမှတ် (ဒသမ ၂ နေရာအထိ အဝိုင်းချ) ကို ပျမ်းမျှ ကြီးရာမှ ငယ်ရာသို့ စီ၍ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT students.name_my, ROUND(AVG(marks.score), 2) FROM marks JOIN students ON marks.student_id = students.id GROUP BY students.id, students.name_my ORDER BY AVG(marks.score) DESC LIMIT 3;",
+     "expectedOutput": "name_my|ROUND(AVG(marks.score), 2)\nမအေးအေးမော်|94.0\nမမေမြတ်နိုး|86.6\nမောင်အောင်ခန့်|83.4",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကျောင်းသားအလိုက် GROUP BY လုပ်ပြီး AVG(score) တွက်ပါ။",
+      "ပျမ်းမျှ DESC စီပြီး LIMIT 3 ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-077",
+     "type": "fill",
+     "titleMm": "လအလိုက် ရောင်းရငွေ",
+     "titleEn": "",
+     "promptMm": "လတစ်ခုချင်းစီအတွက် လ (sale_date ၏ ပထမ ၇ လုံး၊ ဥပမာ '2026-10')၊ အရောင်းအကြိမ်ရေနှင့် စုစုပေါင်းဝင်ငွေကို လအစဉ်အတိုင်း ပြပါ။ ကွက်လပ်နှစ်ခုကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT ____(sale_date, 1, 7), COUNT(*), SUM(total_mmk) FROM sales GROUP BY ____(sale_date, 1, 7) ORDER BY substr(sale_date, 1, 7);",
+     "solutionCode": "SELECT substr(sale_date, 1, 7), COUNT(*), SUM(total_mmk) FROM sales GROUP BY substr(sale_date, 1, 7) ORDER BY substr(sale_date, 1, 7);",
+     "expectedOutput": "substr(sale_date, 1, 7)|COUNT(*)|SUM(total_mmk)\n2026-10|10|72500\n2026-11|8|71600\n2026-12|2|25200",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာသား၏ အစိတ်အပိုင်းကို ဖြတ်ယူသော function မှာ substr ဖြစ်သည်။",
+      "SELECT နှင့် GROUP BY နှစ်နေရာလုံးတွင် substr(sale_date, 1, 7) သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "db": "shop"
+    },
+    {
+     "id": "sql-078",
+     "type": "project",
+     "titleMm": "မြို့နယ်အလိုက် ကျောင်းသားနှင့် အမှတ်",
+     "titleEn": "",
+     "promptMm": "မြို့နယ် (township) တစ်ခုချင်းစီအတွက် township၊ ကျောင်းသားအရေအတွက် (ထပ်မနေသော ကျောင်းသားများသာ) နှင့် ပျမ်းမျှအမှတ် (ဒသမ ၂ နေရာအထိ အဝိုင်းချ) ကို township အက္ခရာစဉ်အတိုင်း ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT students.township, COUNT(DISTINCT students.id), ROUND(AVG(marks.score), 2) FROM students JOIN marks ON marks.student_id = students.id GROUP BY students.township ORDER BY students.township;",
+     "expectedOutput": "township|COUNT(DISTINCT students.id)|ROUND(AVG(marks.score), 2)\nကမာရွတ်|3|73.87\nမရမ်းကုန်း|3|65.0\nလှိုင်|4|74.75\nအင်းစိန်|2|68.78",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "students နှင့် marks ကို JOIN လုပ်ပြီး township အလိုက် GROUP BY လုပ်ပါ။",
+      "ကျောင်းသားတစ်ဦးတွင် အမှတ်များစွာ ရှိသောကြောင့် COUNT(DISTINCT students.id) သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "students"
+    },
+    {
+     "id": "sql-079",
+     "type": "fix",
+     "titleMm": "အမျိုးအစားအလိုက် ဝင်ငွေ",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းအမျိုးအစား (category) တစ်ခုချင်းစီအတွက် category နှင့် ထိုအမျိုးအစားမှ ရသော စုစုပေါင်းဝင်ငွေ (sales.total_mmk ပေါင်းလဒ်) ကို ဝင်ငွေ ကြီးရာမှ ငယ်ရာသို့ စီ၍ ပြရမည်။ အောက်ပါ query သည် မှားယွင်းသော ကော်လံဖြင့် ချိတ်ထားသည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT products.category, SUM(sales.total_mmk) FROM sales JOIN products ON sales.product_id = products.category GROUP BY products.category ORDER BY SUM(sales.total_mmk) DESC;",
+     "solutionCode": "SELECT products.category, SUM(sales.total_mmk) FROM sales JOIN products ON sales.product_id = products.id GROUP BY products.category ORDER BY SUM(sales.total_mmk) DESC;",
+     "expectedOutput": "category|SUM(sales.total_mmk)\nအစားအသောက်|109300\nအဖျော်ယမကာ|34000\nကိုယ်ရေးသန့်ရှင်းရေး|16500\nအိမ်သုံးပစ္စည်း|9500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sales.product_id သည် products ၏ id နှင့် ကိုက်ညီရမည်။",
+      "ON sales.product_id = products.id ဟု ပြင်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "shop"
+    },
+    {
+     "id": "sql-080",
+     "type": "project",
+     "titleMm": "ဘာသာရပ်အလိုက် အောင်/ကျ အရေအတွက်",
+     "titleEn": "",
+     "promptMm": "ဘာသာရပ်တစ်ခုချင်းစီအတွက် ဘာသာရပ်အမည် (subjects.name_my)၊ အောင်သူ အရေအတွက် (score ၄၀ နှင့်အထက်) နှင့် ကျသူ အရေအတွက် (score ၄၀ အောက်) ကို subjects.id အစဉ်အတိုင်း ပြပါ။ CASE ကို SUM အတွင်းတွင် သုံးပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT subjects.name_my, SUM(CASE WHEN marks.score >= 40 THEN 1 ELSE 0 END), SUM(CASE WHEN marks.score < 40 THEN 1 ELSE 0 END) FROM marks JOIN subjects ON marks.subject_id = subjects.id GROUP BY subjects.id, subjects.name_my ORDER BY subjects.id;",
+     "expectedOutput": "name_my|SUM(CASE WHEN marks.score >= 40 THEN 1 ELSE 0 END)|SUM(CASE WHEN marks.score < 40 THEN 1 ELSE 0 END)\nမြန်မာစာ|11|1\nအင်္ဂလိပ်စာ|12|0\nသင်္ချာ|11|1\nသိပ္ပံ|11|0\nလူမှုရေး|11|0",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "CASE WHEN ... THEN 1 ELSE 0 END သည် အခြေအနေမှန်သော row များအတွက် 1 ပေးသည်။",
+      "ထိုတန်ဖိုးများကို SUM လုပ်လျှင် အရေအတွက် ရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "students"
+    }
+   ]
+  }
+ ]
+}

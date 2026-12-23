@@ -1,0 +1,2889 @@
+{
+ "packId": "javascript-basics",
+ "language": "javascript",
+ "titleMm": "JavaScript အခြေခံ",
+ "titleEn": "JavaScript Basics",
+ "version": 1,
+ "chapters": [
+  {
+   "id": "javascript-01-variables",
+   "titleMm": "Variable နှင့် အမျိုးအစားများ",
+   "titleEn": "01-variables",
+   "exercises": [
+    {
+     "id": "js-001",
+     "type": "predict",
+     "titleMm": "ဆိုင်နာမည်နှင့် ဆန်ဈေး",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ code ကို run ရင် ဘာထွက်လာမလဲ ခန့်မှန်းပါ။ template literal ထဲက variable တန်ဖိုးတွေ နေရာဝင်သွားပုံကို သတိပြုပါ။",
+     "promptEn": "",
+     "starterCode": "let shopName = \"ရွှေဆိုင်\";\nlet ricePrice = 3500;\nconsole.log(`${shopName} ဆန်တစ်ပြည် ${ricePrice} ကျပ်`);\n",
+     "solutionCode": "let shopName = \"ရွှေဆိုင်\";\nlet ricePrice = 3500;\nconsole.log(`${shopName} ဆန်တစ်ပြည် ${ricePrice} ကျပ်`);\n",
+     "expectedOutput": "ရွှေဆိုင် ဆန်တစ်ပြည် 3500 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "`${}` ထဲက variable ကို သူ့တန်ဖိုးနဲ့ အစားထိုးဖတ်ပါ။",
+      "စာသားနဲ့ နံပါတ်ကြား space တွေကိုပါ သတိထားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-002",
+     "type": "predict",
+     "titleMm": "typeof နဲ့ အမျိုးအစား စစ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "typeof က တန်ဖိုးတစ်ခုရဲ့ အမျိုးအစားကို စာသားအဖြစ် ပြန်ပေးပါတယ်။ ထွက်လာမယ့် သုံးကြောင်းကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "const qty = 4;\nconst inStock = true;\nconsole.log(typeof qty);\nconsole.log(typeof inStock);\nconsole.log(typeof \"ဈေး\");\n",
+     "solutionCode": "const qty = 4;\nconst inStock = true;\nconsole.log(typeof qty);\nconsole.log(typeof inStock);\nconsole.log(typeof \"ဈေး\");\n",
+     "expectedOutput": "number\nboolean\nstring",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "နံပါတ်က number ဖြစ်ပါတယ်။",
+      "true/false က boolean၊ ကိုးကားထဲကစာက string ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-003",
+     "type": "predict",
+     "titleMm": "အမှတ် တိုးလာပုံ",
+     "titleEn": "",
+     "promptMm": "let နဲ့ ကြေညာထားတဲ့ score ကို နှစ်ခါ ပြောင်းထားပါတယ်။ နောက်ဆုံး တန်ဖိုးကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let score = 70;\nscore = score + 15;\nscore += 5;\nconsole.log(score);\n",
+     "solutionCode": "let score = 70;\nscore = score + 15;\nscore += 5;\nconsole.log(score);\n",
+     "expectedOutput": "90",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပထမ 70+15 ကို တွက်ပါ။",
+      "+= 5 ဆိုတာ နောက်ထပ် 5 ထပ်ပေါင်းတာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-004",
+     "type": "fix",
+     "titleMm": "const ကို ပြောင်းမိသော အမှား",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်းကို လျှော့ဈေးအဖြစ် ပြောင်းချင်ပေမယ့် code က error တက်နေပါတယ်။ 3000 ကျပ် ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "const price = 3500;\nprice = 3000;\nconsole.log(price);\n",
+     "solutionCode": "let price = 3500;\nprice = 3000;\nconsole.log(price);\n",
+     "expectedOutput": "3000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "const တန်ဖိုးကို နောက်တစ်ခါ assign လုပ်လို့ မရပါဘူး။",
+      "ပြောင်းလဲနိုင်တဲ့ variable အတွက် let သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-005",
+     "type": "fix",
+     "titleMm": "variable နာမည် မှားရေးမိခြင်း",
+     "titleEn": "",
+     "promptMm": "ဝယ်သူနာမည် ထုတ်ပြချင်ပေမယ့် နာမည်တစ်လုံး လွဲနေလို့ error တက်နေပါတယ်။ အောင်အောင် ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let customerName = \"အောင်အောင်\";\nconsole.log(custmerName);\n",
+     "solutionCode": "let customerName = \"အောင်အောင်\";\nconsole.log(customerName);\n",
+     "expectedOutput": "အောင်အောင်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကြေညာထားတဲ့ နာမည်နဲ့ သုံးထားတဲ့ နာမည်ကို တစ်လုံးချင်း တိုက်ကြည့်ပါ။",
+      "JavaScript မှာ စာလုံးတစ်လုံး လွဲရင်တောင် မတူတဲ့ variable ဖြစ်သွားပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-006",
+     "type": "fill",
+     "titleMm": "ဆိုင်နာမည် ကြေညာခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ သင့်လျော်တဲ့ keyword ဖြည့်ပြီး ဆိုင်နာမည် ရွှေဆိုင် ထွက်အောင် လုပ်ပါ။ ဆိုင်နာမည်က မပြောင်းလဲတဲ့အတွက် const သုံးသင့်ပါတယ်။",
+     "promptEn": "",
+     "starterCode": "____ shopName = \"ရွှေဆိုင်\";\nconsole.log(shopName);\n",
+     "solutionCode": "const shopName = \"ရွှေဆိုင်\";\nconsole.log(shopName);\n",
+     "expectedOutput": "ရွှေဆိုင်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "မပြောင်းလဲတဲ့ တန်ဖိုးအတွက် keyword က const ပါ။",
+      "let လည်း အလုပ်ဖြစ်ပေမယ့် ဒီမှာ const က ပိုသင့်လျော်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-007",
+     "type": "fill",
+     "titleMm": "template literal ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ စာအုပ်နာမည်ကို template literal ထဲ ထည့်တဲ့ ပုံစံ ဖြည့်ပါ။ စာအုပ်: မြန်မာသဒ္ဒါ ဟု ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let book = \"မြန်မာသဒ္ဒါ\";\nconsole.log(`စာအုပ်: ____`);\n",
+     "solutionCode": "let book = \"မြန်မာသဒ္ဒါ\";\nconsole.log(`စာအုပ်: ${book}`);\n",
+     "expectedOutput": "စာအုပ်: မြန်မာသဒ္ဒါ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "template literal ထဲမှာ variable ထည့်ဖို့ ${} သုံးပါတယ်။",
+      "${} အတွင်းမှာ variable နာမည် ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-008",
+     "type": "function",
+     "titleMm": "ဝယ်သူကို နှုတ်ဆက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "နာမည်တစ်ခုကို လက်ခံပြီး မင်္ဂလာပါ <နာမည်> ဟု ပြန်ပေးတဲ့ greetCustomer function ရေးပါ။ ဥပမာ greetCustomer(\"မမွန်\") က \"မင်္ဂလာပါ မမွန်\" ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function greetCustomer(name) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function greetCustomer(name) {\n  return `မင်္ဂလာပါ ${name}`;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(greetCustomer(...[\"မမွန်\"])))",
+       "expectedOutput": "\"မင်္ဂလာပါ မမွန်\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(greetCustomer(...[\"ကိုလှ\"])))",
+       "expectedOutput": "\"မင်္ဂလာပါ ကိုလှ\""
+      }
+     ],
+     "hintsMm": [
+      "template literal နဲ့ နာမည်ကို ဆက်ပါ။",
+      "console.log မဟုတ်ဘဲ return သုံးရပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-009",
+     "type": "function",
+     "titleMm": "စုစုပေါင်း ဈေးတွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "တစ်ခုဈေးနဲ့ အရေအတွက်ကို လက်ခံပြီး စုစုပေါင်းကို ပြန်ပေးတဲ့ totalPrice function ရေးပါ။ ဥပမာ totalPrice(1500, 3) က 4500 ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function totalPrice(price, qty) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function totalPrice(price, qty) {\n  return price * qty;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(totalPrice(...[1500, 3])))",
+       "expectedOutput": "4500"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(totalPrice(...[800, 5])))",
+       "expectedOutput": "4000"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(totalPrice(...[2000, 1])))",
+       "expectedOutput": "2000"
+      }
+     ],
+     "hintsMm": [
+      "စုစုပေါင်း = တစ်ခုဈေး × အရေအတွက် ပါ။",
+      "မြောက်ခြင်းအတွက် * သင်္ကေတ သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-010",
+     "type": "function",
+     "titleMm": "နာမည်အပြည့်အစုံ ဆက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "နာမည်ရှေ့နဲ့ နာမည်နောက်ကို လက်ခံပြီး space တစ်ခုခြားကာ ဆက်ပေးတဲ့ fullName function ရေးပါ။ ဥပမာ fullName(\"အောင်\", \"ခန့်\") က \"အောင် ခန့်\" ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function fullName(first, last) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function fullName(first, last) {\n  return `${first} ${last}`;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(fullName(...[\"အောင်\", \"ခန့်\"])))",
+       "expectedOutput": "\"အောင် ခန့်\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(fullName(...[\"စု\", \"စု\"])))",
+       "expectedOutput": "\"စု စု\""
+      }
+     ],
+     "hintsMm": [
+      "နှစ်ခုကြားမှာ space တစ်ခု ထည့်ပါ။",
+      "template literal သုံးရင် ပိုရှင်းပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-011",
+     "type": "project",
+     "titleMm": "ပြေစာ အသေးစား",
+     "titleEn": "",
+     "promptMm": "လက်ဖက်ရည်ဆိုင် ပြေစာတစ်ခု ထုတ်ပါ။ item က လက်ဖက်ရည်၊ တစ်ခုဈေး 1000၊ အရေအတွက် 3 ခွက်ဖြစ်ပြီး စုစုပေါင်းကို တွက်ထုတ်ရပါမယ်။ ထွက်ရမည့်ပုံစံ - ပထမကြောင်း လက်ဖက်ရည် x 3၊ ဒုတိယကြောင်း စုစုပေါင်း 3000 ကျပ်။",
+     "promptEn": "",
+     "starterCode": "let item = \"လက်ဖက်ရည်\";\nlet price = 1000;\nlet qty = 3;\n// ပြေစာ ထုတ်ပါ\n",
+     "solutionCode": "let item = \"လက်ဖက်ရည်\";\nlet price = 1000;\nlet qty = 3;\nlet total = price * qty;\nconsole.log(`${item} x ${qty}`);\nconsole.log(`စုစုပေါင်း ${total} ကျပ်`);\n",
+     "expectedOutput": "လက်ဖက်ရည် x 3\nစုစုပေါင်း 3000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စုစုပေါင်းကို variable အသစ်တစ်ခုမှာ သိမ်းပါ။",
+      "ကြောင်းနှစ်ကြောင်းကို console.log နှစ်ခါနဲ့ ထုတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "project"
+    },
+    {
+     "id": "js-012",
+     "type": "project",
+     "titleMm": "ကျောင်းသား ကတ်ပြား",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသားကတ်ပြား ထုတ်ပါ။ နာမည် သီရိ၊ အတန်း 10၊ ကျောင်း အထက ၁ ဖြစ်ပါတယ်။ သုံးကြောင်း ထုတ်ရပါမယ် - နာမည်: သီရိ / အတန်း: 10 / ကျောင်း: အထက ၁။",
+     "promptEn": "",
+     "starterCode": "let student = \"သီရိ\";\nlet grade = 10;\nlet school = \"အထက ၁\";\n// ကတ်ပြား ထုတ်ပါ\n",
+     "solutionCode": "let student = \"သီရိ\";\nlet grade = 10;\nlet school = \"အထက ၁\";\nconsole.log(`နာမည်: ${student}`);\nconsole.log(`အတန်း: ${grade}`);\nconsole.log(`ကျောင်း: ${school}`);\n",
+     "expectedOutput": "နာမည်: သီရိ\nအတန်း: 10\nကျောင်း: အထက ၁",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "label တစ်ခုချင်းစီနောက် colon နဲ့ space ပါပါတယ်။",
+      "grade က နံပါတ်ဖြစ်ပေမယ့် template literal ထဲမှာ အလိုအလျောက် စာသားဖြစ်သွားပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "project"
+    }
+   ]
+  },
+  {
+   "id": "javascript-02-operators",
+   "titleMm": "Operator များ",
+   "titleEn": "02-operators",
+   "exercises": [
+    {
+     "id": "js-013",
+     "type": "predict",
+     "titleMm": "တွက်ချက်မှု အစဉ်အလာ",
+     "titleEn": "",
+     "promptMm": "operator အစဉ်အလာအရ မြောက်ခြင်းက ပေါင်းခြင်းထက် အရင်တွက်ပါတယ်။ သုံးကြောင်း ထွက်လာမယ့်ပုံ ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "console.log(2 + 3 * 4);\nconsole.log((2 + 3) * 4);\nconsole.log(17 % 5);\n",
+     "solutionCode": "console.log(2 + 3 * 4);\nconsole.log((2 + 3) * 4);\nconsole.log(17 % 5);\n",
+     "expectedOutput": "14\n20\n2",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "* က + ထက် အရင်တွက်ပါတယ်၊ ကွင်းကတော့ အရင်ဆုံးပါ။",
+      "% က စားလို့ကြွင်းတဲ့ အကြွင်းကို ပေးပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-014",
+     "type": "predict",
+     "titleMm": "နှိုင်းယှဉ်မှု ရလဒ်များ",
+     "titleEn": "",
+     "promptMm": "နှိုင်းယှဉ်မှု operator တွေက true/false ပြန်ပေးပါတယ်။ သုံးကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let money = 5000;\nlet price = 4500;\nconsole.log(money >= price);\nconsole.log(money === 5000);\nconsole.log(price !== money);\n",
+     "solutionCode": "let money = 5000;\nlet price = 4500;\nconsole.log(money >= price);\nconsole.log(money === 5000);\nconsole.log(price !== money);\n",
+     "expectedOutput": "true\ntrue\ntrue",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      ">= က ကြီးသည် သို့မဟုတ် တူညီသည်ပါ။",
+      "=== က တန်ဖိုးရော အမျိုးအစားပါ တူမှ true ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-015",
+     "type": "predict",
+     "titleMm": "Math အကူအညီများ",
+     "titleEn": "",
+     "promptMm": "Math.max က အကြီးဆုံး၊ Math.floor က အောက်ချ၊ Math.round က အနီးဆုံး ကိန်းပြည့်ကို ပေးပါတယ်။ ရလဒ်တွေ ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "console.log(Math.max(1200, 2500, 900));\nconsole.log(Math.floor(7.8));\nconsole.log(Math.round(7.5));\n",
+     "solutionCode": "console.log(Math.max(1200, 2500, 900));\nconsole.log(Math.floor(7.8));\nconsole.log(Math.round(7.5));\n",
+     "expectedOutput": "2500\n7\n8",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "floor က ဒသမကို ဖြတ်ချပစ်ပါတယ်။",
+      "round မှာ .5 နဲ့ အထက်ဆို အပေါ်တက်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-016",
+     "type": "fix",
+     "titleMm": "= နှင့် === လွဲမှားခြင်း",
+     "titleEn": "",
+     "promptMm": "အမှတ် 50 ရရင် အောင်တယ်လို့ ပြချင်ပေမယ့် အမှတ် 40 ဖြစ်နေတာတောင် အောင်တယ် ပြနေပါတယ်။ အမှတ် 40 ဆို ကျသည် ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let score = 40;\nif (score = 50) {\n  console.log(\"အောင်သည်\");\n} else {\n  console.log(\"ကျသည်\");\n}\n",
+     "solutionCode": "let score = 40;\nif (score === 50) {\n  console.log(\"အောင်သည်\");\n} else {\n  console.log(\"ကျသည်\");\n}\n",
+     "expectedOutput": "ကျသည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "= တစ်ခုတည်းက တန်ဖိုးသွင်းတာပါ၊ နှိုင်းယှဉ်တာ မဟုတ်ပါဘူး။",
+      "တူညီမှု စစ်ဖို့ === သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-017",
+     "type": "fix",
+     "titleMm": "စာသားနဲ့ နံပါတ် ပေါင်းမိခြင်း",
+     "titleEn": "",
+     "promptMm": "ဈေးနှစ်ခု ပေါင်းရင် 3500 ရရမှာကို 15002000 လို့ ထွက်နေပါတယ်။ နံပါတ်အဖြစ် ပေါင်းအောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let a = \"1500\";\nlet b = \"2000\";\nconsole.log(a + b);\n",
+     "solutionCode": "let a = \"1500\";\nlet b = \"2000\";\nconsole.log(Number(a) + Number(b));\n",
+     "expectedOutput": "3500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကိုးကားထဲက နံပါတ်တွေက စာသားတွေမို့ + က ဆက်ပေးလိုက်တာပါ။",
+      "Number() နဲ့ နံပါတ်အဖြစ် ပြောင်းပြီးမှ ပေါင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-018",
+     "type": "fill",
+     "titleMm": "အကြွင်း ရှာခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ operator ဖြည့်ပါ။ ကျောင်းသား 23 ယောက်ကို အုပ်စုတစ်ခုမှာ 5 ယောက်စီ ခွဲရင် ကျန်တဲ့သူ 3 ယောက် ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let students = 23;\nconsole.log(students ____ 5);\n",
+     "solutionCode": "let students = 23;\nconsole.log(students % 5);\n",
+     "expectedOutput": "3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အကြွင်းရှာတဲ့ operator က % ပါ။",
+      "23 ကို 5 နဲ့ စားရင် 4 ကြွင်း 3 ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-019",
+     "type": "fill",
+     "titleMm": "အနည်းဆုံး ဈေးရှာခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ Math ရဲ့ method နာမည် ဖြည့်ပါ။ ဈေးသုံးခုထဲက အနည်းဆုံး 900 ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "console.log(Math.____(1200, 900, 1500));\n",
+     "solutionCode": "console.log(Math.min(1200, 900, 1500));\n",
+     "expectedOutput": "900",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အကြီးဆုံးက max ဆိုရင် အနည်းဆုံးက ဘာဖြစ်မလဲ။",
+      "min ဆိုတဲ့ စကားလုံးကို စဉ်းစားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-020",
+     "type": "function",
+     "titleMm": "စုံဂဏန်း စစ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "နံပါတ်တစ်ခုကို လက်ခံပြီး စုံဂဏန်းဖြစ်ရင် true၊ မဂဏန်းဖြစ်ရင် false ပြန်ပေးတဲ့ isEven function ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function isEven(n) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function isEven(n) {\n  return n % 2 === 0;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(isEven(...[4])))",
+       "expectedOutput": "true"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(isEven(...[7])))",
+       "expectedOutput": "false"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(isEven(...[0])))",
+       "expectedOutput": "true"
+      }
+     ],
+     "hintsMm": [
+      "2 နဲ့ စားလို့ အကြွင်း 0 ဆိုရင် စုံဂဏန်းပါ။",
+      "နှိုင်းယှဉ်မှုရလဒ်ကို တိုက်ရိုက် return လုပ်လို့ရပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-021",
+     "type": "function",
+     "titleMm": "လျှော့ဈေး တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "မူလဈေးနဲ့ လျှော့ရာခိုင်နှုန်းကို လက်ခံပြီး လျှော့ပြီးဈေး ပြန်ပေးတဲ့ discountPrice function ရေးပါ။ ဥပမာ discountPrice(10000, 20) က 8000 ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function discountPrice(price, percent) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function discountPrice(price, percent) {\n  return price - price * percent / 100;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(discountPrice(...[10000, 20])))",
+       "expectedOutput": "8000"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(discountPrice(...[5000, 10])))",
+       "expectedOutput": "4500"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(discountPrice(...[2000, 50])))",
+       "expectedOutput": "1000"
+      }
+     ],
+     "hintsMm": [
+      "လျှော့ပမာဏ = price × percent ÷ 100 ပါ။",
+      "မူလဈေးထဲက လျှော့ပမာဏကို နှုတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-022",
+     "type": "function",
+     "titleMm": "ဝယ်နိုင်မနိုင် စစ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "ပိုက်ဆံ၊ ဈေးနှုန်းနဲ့ လက်ကျန်ပစ္စည်းကို လက်ခံပြီး ပိုက်ဆံလုံလောက်ပြီး ပစ္စည်းရှိမှသာ true ပြန်ပေးတဲ့ canBuy function ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function canBuy(money, price, stock) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function canBuy(money, price, stock) {\n  return money >= price && stock > 0;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(canBuy(...[5000, 4500, 3])))",
+       "expectedOutput": "true"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(canBuy(...[3000, 4500, 3])))",
+       "expectedOutput": "false"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(canBuy(...[5000, 4500, 0])))",
+       "expectedOutput": "false"
+      }
+     ],
+     "hintsMm": [
+      "အခြေအနေနှစ်ခုလုံး မှန်ဖို့ && သုံးပါ။",
+      "ပိုက်ဆံက ဈေးနဲ့ တူရင်လည်း ဝယ်နိုင်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-023",
+     "type": "project",
+     "titleMm": "အကြွေ ပြန်အမ်းခြင်း",
+     "titleEn": "",
+     "promptMm": "ဝယ်သူက 10000 ကျပ်ပေးပြီး ပစ္စည်းစုစုပေါင်းက 7300 ကျပ်ဖြစ်ပါတယ်။ အကြွေ 2700 ကျပ် ဆိုတဲ့ စာသားကို ထုတ်ပြပါ။ တွက်ချက်မှုကို code ထဲမှာ လုပ်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let paid = 10000;\nlet total = 7300;\n// အကြွေ တွက်ထုတ်ပါ\n",
+     "solutionCode": "let paid = 10000;\nlet total = 7300;\nlet change = paid - total;\nconsole.log(`အကြွေ ${change} ကျပ်`);\n",
+     "expectedOutput": "အကြွေ 2700 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အကြွေ = ပေးငွေ - စုစုပေါင်း ပါ။",
+      "template literal နဲ့ စာသားဆက်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "project"
+    },
+    {
+     "id": "js-024",
+     "type": "project",
+     "titleMm": "အချိန်ပို လစာ",
+     "titleEn": "",
+     "promptMm": "အခြေခံလစာ 300000 ကျပ်အပြင် အချိန်ပို 10 နာရီကို တစ်နာရီ 2000 ကျပ်နဲ့ ပေါင်းရပါမယ်။ အချိန်ပိုကြေး 20000 ကျပ် နဲ့ စုစုပေါင်းလစာ 320000 ကျပ် ဆိုပြီး နှစ်ကြောင်း ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "let baseSalary = 300000;\nlet overtimeHours = 10;\nlet overtimeRate = 2000;\n// တွက်ထုတ်ပါ\n",
+     "solutionCode": "let baseSalary = 300000;\nlet overtimeHours = 10;\nlet overtimeRate = 2000;\nlet overtimePay = overtimeHours * overtimeRate;\nlet totalSalary = baseSalary + overtimePay;\nconsole.log(`အချိန်ပိုကြေး ${overtimePay} ကျပ်`);\nconsole.log(`စုစုပေါင်းလစာ ${totalSalary} ကျပ်`);\n",
+     "expectedOutput": "အချိန်ပိုကြေး 20000 ကျပ်\nစုစုပေါင်းလစာ 320000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အချိန်ပိုကြေးကို အရင်တွက်ပြီး variable မှာ သိမ်းပါ။",
+      "စုစုပေါင်းက အခြေခံ + အချိန်ပိုကြေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    }
+   ]
+  },
+  {
+   "id": "javascript-03-conditions",
+   "titleMm": "အခြေအနေခွဲခြားခြင်း",
+   "titleEn": "03-conditions",
+   "exercises": [
+    {
+     "id": "js-025",
+     "type": "predict",
+     "titleMm": "အမှတ်အလိုက် အဆင့်",
+     "titleEn": "",
+     "promptMm": "အမှတ် 85 ဆိုရင် ဘယ်စာသား ထွက်မလဲ ခန့်မှန်းပါ။ အခြေအနေတွေကို အပေါ်ကနေ အောက်ကို စစ်သွားပါတယ်။",
+     "promptEn": "",
+     "starterCode": "let score = 85;\nif (score >= 80) {\n  console.log(\"ဂုဏ်ထူး\");\n} else if (score >= 40) {\n  console.log(\"အောင်\");\n} else {\n  console.log(\"ကျ\");\n}\n",
+     "solutionCode": "let score = 85;\nif (score >= 80) {\n  console.log(\"ဂုဏ်ထူး\");\n} else if (score >= 40) {\n  console.log(\"အောင်\");\n} else {\n  console.log(\"ကျ\");\n}\n",
+     "expectedOutput": "ဂုဏ်ထူး",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "85 က 80 နဲ့အထက် ဖြစ်ပါတယ်။",
+      "ပထမအခြေအနေ မှန်ရင် ကျန်တာတွေ မစစ်တော့ပါဘူး။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-026",
+     "type": "predict",
+     "titleMm": "ternary နဲ့ လက်ကျန်",
+     "titleEn": "",
+     "promptMm": "ternary operator ? : က အခြေအနေမှန်ရင် ပထမတန်ဖိုး၊ မှားရင် ဒုတိယတန်ဖိုးကို ရွေးပါတယ်။ ထွက်လာမယ့်စာသား ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let stock = 0;\nlet status = stock > 0 ? \"ရှိသည်\" : \"ကုန်ပြီ\";\nconsole.log(status);\n",
+     "solutionCode": "let stock = 0;\nlet status = stock > 0 ? \"ရှိသည်\" : \"ကုန်ပြီ\";\nconsole.log(status);\n",
+     "expectedOutput": "ကုန်ပြီ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "stock က 0 မို့ stock > 0 က false ပါ။",
+      "false ဆိုရင် colon နောက်က တန်ဖိုးကို ရွေးပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-027",
+     "type": "predict",
+     "titleMm": "switch နဲ့ ရက်စစ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "switch က day ရဲ့ တန်ဖိုးနဲ့ ကိုက်တဲ့ case ကို ရွေးလုပ်ပါတယ်။ ဘာထွက်မလဲ ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let day = \"စနေ\";\nswitch (day) {\n  case \"စနေ\":\n    console.log(\"ပိတ်ရက်\");\n    break;\n  case \"တနင်္လာ\":\n    console.log(\"ကျောင်းဖွင့်ရက်\");\n    break;\n  default:\n    console.log(\"သာမန်ရက်\");\n}\n",
+     "solutionCode": "let day = \"စနေ\";\nswitch (day) {\n  case \"စနေ\":\n    console.log(\"ပိတ်ရက်\");\n    break;\n  case \"တနင်္လာ\":\n    console.log(\"ကျောင်းဖွင့်ရက်\");\n    break;\n  default:\n    console.log(\"သာမန်ရက်\");\n}\n",
+     "expectedOutput": "ပိတ်ရက်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "day က စနေ ဖြစ်ပါတယ်။",
+      "break က switch ကနေ ထွက်သွားစေပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-028",
+     "type": "fix",
+     "titleMm": "အောင်မှတ် နယ်နိမိတ် အမှား",
+     "titleEn": "",
+     "promptMm": "အမှတ် 40 ရရင် အောင်ရမှာဖြစ်ပေမယ့် code က ကျတယ်လို့ ပြနေပါတယ်။ အောင်သည် ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let score = 40;\nif (score > 40) {\n  console.log(\"အောင်သည်\");\n} else {\n  console.log(\"ကျသည်\");\n}\n",
+     "solutionCode": "let score = 40;\nif (score >= 40) {\n  console.log(\"အောင်သည်\");\n} else {\n  console.log(\"ကျသည်\");\n}\n",
+     "expectedOutput": "အောင်သည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "40 အတိအကျလည်း အောင်ရပါမယ်။",
+      "> အစား >= သုံးရပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-029",
+     "type": "fix",
+     "titleMm": "break မေ့သွားသော switch",
+     "titleEn": "",
+     "promptMm": "ဘတ်စ်ကားနံပါတ် 10 ဆိုရင် မြို့ထဲ လို့ပဲ ထွက်ရမှာကို နှစ်ကြောင်း ထွက်နေပါတယ်။ တစ်ကြောင်းပဲ ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let bus = 10;\nswitch (bus) {\n  case 10:\n    console.log(\"မြို့ထဲ\");\n  case 20:\n    console.log(\"မြို့ပြင်\");\n    break;\n  default:\n    console.log(\"မသိပါ\");\n}\n",
+     "solutionCode": "let bus = 10;\nswitch (bus) {\n  case 10:\n    console.log(\"မြို့ထဲ\");\n    break;\n  case 20:\n    console.log(\"မြို့ပြင်\");\n    break;\n  default:\n    console.log(\"မသိပါ\");\n}\n",
+     "expectedOutput": "မြို့ထဲ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "break မရှိရင် နောက် case ကိုပါ ဆက်လုပ်သွားပါတယ်။",
+      "case 10 ရဲ့ အဆုံးမှာ break ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-030",
+     "type": "fill",
+     "titleMm": "အသက်အလိုက် လက်မှတ်",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ အခြေအနေ ဖြည့်ပါ။ အသက် 8 နှစ်မို့ ကလေးလက်မှတ် ထွက်ရပါမယ်။ 12 နှစ်အောက်ဆို ကလေးဖြစ်ပါတယ်။",
+     "promptEn": "",
+     "starterCode": "let age = 8;\nif (____) {\n  console.log(\"ကလေးလက်မှတ်\");\n} else {\n  console.log(\"လူကြီးလက်မှတ်\");\n}\n",
+     "solutionCode": "let age = 8;\nif (age < 12) {\n  console.log(\"ကလေးလက်မှတ်\");\n} else {\n  console.log(\"လူကြီးလက်မှတ်\");\n}\n",
+     "expectedOutput": "ကလေးလက်မှတ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "age ကို 12 နဲ့ နှိုင်းယှဉ်ပါ။",
+      "အောက်ဆိုတာ < သင်္ကေတပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-031",
+     "type": "fill",
+     "titleMm": "ternary ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ ternary ရဲ့ အစိတ်အပိုင်း ဖြည့်ပါ။ ပိုက်ဆံ 6000၊ ဈေး 5000 မို့ ဝယ်နိုင်သည် ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let money = 6000;\nlet price = 5000;\nconsole.log(money >= price ____ \"ဝယ်နိုင်သည်\" : \"ပိုက်ဆံမလောက်\");\n",
+     "solutionCode": "let money = 6000;\nlet price = 5000;\nconsole.log(money >= price ? \"ဝယ်နိုင်သည်\" : \"ပိုက်ဆံမလောက်\");\n",
+     "expectedOutput": "ဝယ်နိုင်သည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ternary ပုံစံက အခြေအနေ ? မှန်ရင် : မှားရင် ပါ။",
+      "လိုနေတာက မေးခွန်းအမှတ်အသား ? ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-032",
+     "type": "function",
+     "titleMm": "အဆင့် စာလုံး သတ်မှတ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "အမှတ်ကိုလက်ခံပြီး 80+ ဆို A၊ 60+ ဆို B၊ 40+ ဆို C၊ ကျန်ရင် F ပြန်ပေးတဲ့ gradeLetter function ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function gradeLetter(score) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function gradeLetter(score) {\n  if (score >= 80) return \"A\";\n  if (score >= 60) return \"B\";\n  if (score >= 40) return \"C\";\n  return \"F\";\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(gradeLetter(...[90])))",
+       "expectedOutput": "\"A\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(gradeLetter(...[65])))",
+       "expectedOutput": "\"B\""
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(gradeLetter(...[40])))",
+       "expectedOutput": "\"C\""
+      },
+      {
+       "name": "test-4",
+       "code": "console.log(JSON.stringify(gradeLetter(...[25])))",
+       "expectedOutput": "\"F\""
+      }
+     ],
+     "hintsMm": [
+      "အမြင့်ဆုံးအဆင့်ကနေ စစစ်ပါ။",
+      "return လုပ်ပြီးရင် function က ရပ်သွားပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-033",
+     "type": "function",
+     "titleMm": "လက်မှတ်ဈေး တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "အသက်ကိုလက်ခံပြီး လက်မှတ်ဈေး ပြန်ပေးတဲ့ ticketPrice function ရေးပါ။ 12 နှစ်အောက် 500၊ 60 နဲ့အထက် 700၊ ကျန်သူ 1000 ဖြစ်ပါတယ်။",
+     "promptEn": "",
+     "starterCode": "function ticketPrice(age) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function ticketPrice(age) {\n  if (age < 12) return 500;\n  if (age >= 60) return 700;\n  return 1000;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(ticketPrice(...[8])))",
+       "expectedOutput": "500"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(ticketPrice(...[30])))",
+       "expectedOutput": "1000"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(ticketPrice(...[65])))",
+       "expectedOutput": "700"
+      },
+      {
+       "name": "test-4",
+       "code": "console.log(JSON.stringify(ticketPrice(...[12])))",
+       "expectedOutput": "1000"
+      }
+     ],
+     "hintsMm": [
+      "ကလေးနဲ့ သက်ကြီးအခြေအနေကို အရင်စစ်ပါ။",
+      "12 နှစ်အတိအကျက လူကြီးဈေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-034",
+     "type": "function",
+     "titleMm": "လက်ကျန် အခြေအနေ",
+     "titleEn": "",
+     "promptMm": "လက်ကျန်အရေအတွက်ကိုလက်ခံပြီး 0 ဆို ကုန်ပြီ၊ 5 နဲ့အောက် ဆို နည်းနေပြီ၊ ကျန်ရင် လုံလောက်သည် ပြန်ပေးတဲ့ stockStatus function ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function stockStatus(stock) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function stockStatus(stock) {\n  if (stock === 0) return \"ကုန်ပြီ\";\n  if (stock <= 5) return \"နည်းနေပြီ\";\n  return \"လုံလောက်သည်\";\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(stockStatus(...[0])))",
+       "expectedOutput": "\"ကုန်ပြီ\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(stockStatus(...[3])))",
+       "expectedOutput": "\"နည်းနေပြီ\""
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(stockStatus(...[20])))",
+       "expectedOutput": "\"လုံလောက်သည်\""
+      }
+     ],
+     "hintsMm": [
+      "0 ကိုအရင်စစ်မှ နည်းနေပြီထဲ မပါမှာပါ။",
+      "5 အတိအကျလည်း နည်းနေပြီ ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-035",
+     "type": "project",
+     "titleMm": "အကြွေး ခွင့်ပြုချက်",
+     "titleEn": "",
+     "promptMm": "ဆိုင်မှာ အကြွေးဝယ်ခွင့် စစ်ပါ။ လစာ 400000၊ တောင်းတဲ့ပမာဏ 150000 ဖြစ်ပါတယ်။ ပမာဏက လစာရဲ့ ထက်ဝက်နဲ့အောက်ဆိုရင် ခွင့်ပြုသည်၊ မဟုတ်ရင် ငြင်းပယ်သည် ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "let salary = 400000;\nlet amount = 150000;\n// စစ်ထုတ်ပါ\n",
+     "solutionCode": "let salary = 400000;\nlet amount = 150000;\nif (amount <= salary / 2) {\n  console.log(\"ခွင့်ပြုသည်\");\n} else {\n  console.log(\"ငြင်းပယ်သည်\");\n}\n",
+     "expectedOutput": "ခွင့်ပြုသည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လစာရဲ့ ထက်ဝက်က salary / 2 ပါ။",
+      "150000 က 200000 ထက် နည်းပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    },
+    {
+     "id": "js-036",
+     "type": "project",
+     "titleMm": "လျှပ်စစ်မီတာခ အဆင့်",
+     "titleEn": "",
+     "promptMm": "မီတာ unit 120 သုံးထားပါတယ်။ unit 100 နဲ့အောက်ဆို တစ်ယူနစ် 50 ကျပ်၊ ကျော်ရင် တစ်ယူနစ် 75 ကျပ်နဲ့ တွက်ပြီး မီတာခ 9000 ကျပ် ထွက်အောင် ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "let units = 120;\n// မီတာခ တွက်ထုတ်ပါ\n",
+     "solutionCode": "let units = 120;\nlet rate = units <= 100 ? 50 : 75;\nlet bill = units * rate;\nconsole.log(`မီတာခ ${bill} ကျပ်`);\n",
+     "expectedOutput": "မီတာခ 9000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ternary နဲ့ နှုန်းကို ရွေးပါ။",
+      "120 × 75 = 9000 ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    }
+   ]
+  },
+  {
+   "id": "javascript-04-loops",
+   "titleMm": "Loop များ",
+   "titleEn": "04-loops",
+   "exercises": [
+    {
+     "id": "js-037",
+     "type": "predict",
+     "titleMm": "for loop နဲ့ ပေါင်းခြင်း",
+     "titleEn": "",
+     "promptMm": "1 ကနေ 4 အထိ ပေါင်းတဲ့ loop ပါ။ နောက်ဆုံး total ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let total = 0;\nfor (let i = 1; i <= 4; i++) {\n  total += i;\n}\nconsole.log(total);\n",
+     "solutionCode": "let total = 0;\nfor (let i = 1; i <= 4; i++) {\n  total += i;\n}\nconsole.log(total);\n",
+     "expectedOutput": "10",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "1+2+3+4 ကို တွက်ပါ။",
+      "i++ က i ကို တစ်ခါလည်တိုင်း 1 တိုးပေးပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-038",
+     "type": "predict",
+     "titleMm": "while နဲ့ လက်ကျန် ရေတွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "stock က 3 ကနေ လျော့သွားပုံကို လိုက်ကြည့်ပြီး ထွက်လာမယ့် လေးကြောင်းကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let stock = 3;\nwhile (stock > 0) {\n  console.log(`ကျန် ${stock}`);\n  stock--;\n}\nconsole.log(\"ကုန်ပြီ\");\n",
+     "solutionCode": "let stock = 3;\nwhile (stock > 0) {\n  console.log(`ကျန် ${stock}`);\n  stock--;\n}\nconsole.log(\"ကုန်ပြီ\");\n",
+     "expectedOutput": "ကျန် 3\nကျန် 2\nကျန် 1\nကုန်ပြီ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "stock-- က တစ်ခါလည်တိုင်း 1 လျော့ပါတယ်။",
+      "0 ရောက်ရင် loop ရပ်ပြီး နောက်ကြောင်း ထုတ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-039",
+     "type": "predict",
+     "titleMm": "for-of နဲ့ နာမည်များ",
+     "titleEn": "",
+     "promptMm": "for-of က array ထဲက တန်ဖိုးတစ်ခုချင်းကို အစဉ်လိုက် ယူပေးပါတယ်။ ထွက်လာမယ့်ပုံ ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let names = [\"အောင်\", \"စု\", \"လှ\"];\nfor (let name of names) {\n  console.log(name);\n}\n",
+     "solutionCode": "let names = [\"အောင်\", \"စု\", \"လှ\"];\nfor (let name of names) {\n  console.log(name);\n}\n",
+     "expectedOutput": "အောင်\nစု\nလှ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "array အစဉ်အတိုင်း တစ်ခုချင်း ထုတ်ပါတယ်။",
+      "name က တစ်ခါလည်တိုင်း နောက်တစ်ယောက် ဖြစ်သွားပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-040",
+     "type": "fix",
+     "titleMm": "တစ်ခု ပိုလည်မိသော loop",
+     "titleEn": "",
+     "promptMm": "ဆိုင်မှာ ပစ္စည်း 3 ခုပဲ ရှိပေမယ့် loop က 1 ကနေ 4 အထိ ထုတ်နေပါတယ်။ 1 2 3 ပဲ ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "for (let i = 1; i <= 4; i++) {\n  console.log(i);\n}\n",
+     "solutionCode": "for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}\n",
+     "expectedOutput": "1\n2\n3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "loop ရပ်ရမယ့် အခြေအနေကို ကြည့်ပါ။",
+      "i <= 3 ဆိုမှ 3 မှာ ရပ်ပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-041",
+     "type": "fix",
+     "titleMm": "break အခြေအနေ လွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "1 ကနေ စရေပြီး 3 ရောက်ရင် ရပ်ရမှာဖြစ်ပေမယ့် 5 အထိ ထွက်နေပါတယ်။ 1 2 3 ပဲ ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "for (let i = 1; i <= 10; i++) {\n  console.log(i);\n  if (i === 5) break;\n}\n",
+     "solutionCode": "for (let i = 1; i <= 10; i++) {\n  console.log(i);\n  if (i === 3) break;\n}\n",
+     "expectedOutput": "1\n2\n3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "break ဖြစ်ရမယ့် နံပါတ်ကို စစ်ပါ။",
+      "i === 3 ဖြစ်မှ 3 ထုတ်ပြီး ရပ်ပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-042",
+     "type": "fill",
+     "titleMm": "while အခြေအနေ ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ အခြေအနေ ဖြည့်ပါ။ n က 1 2 3 လို့ သုံးကြောင်း ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let n = 1;\nwhile (____) {\n  console.log(n);\n  n++;\n}\n",
+     "solutionCode": "let n = 1;\nwhile (n <= 3) {\n  console.log(n);\n  n++;\n}\n",
+     "expectedOutput": "1\n2\n3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "n က 3 အထိ လည်ရပါမယ်။",
+      "n <= 3 ဆိုတဲ့ အခြေအနေ သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-043",
+     "type": "fill",
+     "titleMm": "continue နဲ့ ကျော်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ keyword ဖြည့်ပါ။ 2 ကို ကျော်ပြီး 1 3 4 ပဲ ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "for (let i = 1; i <= 4; i++) {\n  if (i === 2) ____;\n  console.log(i);\n}\n",
+     "solutionCode": "for (let i = 1; i <= 4; i++) {\n  if (i === 2) continue;\n  console.log(i);\n}\n",
+     "expectedOutput": "1\n3\n4",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "break က loop တစ်ခုလုံး ရပ်ပစ်ပါတယ်။",
+      "တစ်ခါပဲ ကျော်ဖို့ continue သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-044",
+     "type": "function",
+     "titleMm": "1 ကနေ n အထိ ပေါင်းခြင်း",
+     "titleEn": "",
+     "promptMm": "n ကိုလက်ခံပြီး 1 ကနေ n အထိ ပေါင်းလဒ် ပြန်ပေးတဲ့ sumTo function ကို loop သုံးပြီး ရေးပါ။ ဥပမာ sumTo(5) က 15 ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function sumTo(n) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function sumTo(n) {\n  let total = 0;\n  for (let i = 1; i <= n; i++) {\n    total += i;\n  }\n  return total;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(sumTo(...[5])))",
+       "expectedOutput": "15"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(sumTo(...[10])))",
+       "expectedOutput": "55"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(sumTo(...[1])))",
+       "expectedOutput": "1"
+      }
+     ],
+     "hintsMm": [
+      "total ကို 0 ကနေ စပါ။",
+      "loop ပြီးမှ total ကို return လုပ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-045",
+     "type": "function",
+     "titleMm": "စုံဂဏန်း ရေတွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "နံပါတ် array ကိုလက်ခံပြီး စုံဂဏန်း ဘယ်နှလုံးပါလဲ ပြန်ပေးတဲ့ countEven function ရေးပါ။ ဥပမာ countEven([1,2,3,4]) က 2 ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function countEven(numbers) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function countEven(numbers) {\n  let count = 0;\n  for (let n of numbers) {\n    if (n % 2 === 0) count++;\n  }\n  return count;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(countEven(...[[1, 2, 3, 4]])))",
+       "expectedOutput": "2"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(countEven(...[[5, 7, 9]])))",
+       "expectedOutput": "0"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(countEven(...[[2, 4, 6]])))",
+       "expectedOutput": "3"
+      }
+     ],
+     "hintsMm": [
+      "for-of နဲ့ တစ်ခုချင်း စစ်ပါ။",
+      "n % 2 === 0 ဆိုရင် စုံဂဏန်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-046",
+     "type": "function",
+     "titleMm": "စာသား အကြိမ်ကြိမ် ဆက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "စာသားနဲ့ အကြိမ်ရေကို လက်ခံပြီး space ခြားကာ ဆက်ပေးတဲ့ repeatWord function ရေးပါ။ ဥပမာ repeatWord(\"ရေ\", 3) က \"ရေ ရေ ရေ\" ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function repeatWord(word, times) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function repeatWord(word, times) {\n  let parts = [];\n  for (let i = 0; i < times; i++) {\n    parts.push(word);\n  }\n  return parts.join(\" \");\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(repeatWord(...[\"ရေ\", 3])))",
+       "expectedOutput": "\"ရေ ရေ ရေ\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(repeatWord(...[\"ဆိုင်\", 1])))",
+       "expectedOutput": "\"ဆိုင်\""
+      }
+     ],
+     "hintsMm": [
+      "array ထဲ ထည့်ပြီးမှ join လုပ်ရင် space ပိုမပါပါဘူး။",
+      "loop ကို times အကြိမ် လည်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-047",
+     "type": "project",
+     "titleMm": "ဈေးနှုန်း ဇယား",
+     "titleEn": "",
+     "promptMm": "မုန့်တစ်ခု 500 ကျပ်ဖြစ်ပါတယ်။ 1 ခုကနေ 4 ခုအထိ ဈေးဇယား ထုတ်ပါ - 1 ခု 500 ကျပ် ပုံစံနဲ့ လေးကြောင်း ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let price = 500;\n// ဇယား ထုတ်ပါ\n",
+     "solutionCode": "let price = 500;\nfor (let i = 1; i <= 4; i++) {\n  console.log(`${i} ခု ${price * i} ကျပ်`);\n}\n",
+     "expectedOutput": "1 ခု 500 ကျပ်\n2 ခု 1000 ကျပ်\n3 ခု 1500 ကျပ်\n4 ခု 2000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "i က အရေအတွက် ဖြစ်ပါတယ်။",
+      "စုစုပေါင်းက price × i ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "project"
+    },
+    {
+     "id": "js-048",
+     "type": "project",
+     "titleMm": "ကျောင်းတက် စစ်ဆေးခြင်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသား 5 ယောက်ရဲ့ တက်ရောက်မှုစာရင်းကနေ တက်တဲ့သူ ဘယ်နှယောက်လဲ ရေတွက်ထုတ်ပါ။ တက်သူ 3 ယောက် ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let attendance = [true, false, true, true, false];\n// ရေတွက်ထုတ်ပါ\n",
+     "solutionCode": "let attendance = [true, false, true, true, false];\nlet present = 0;\nfor (let a of attendance) {\n  if (a) present++;\n}\nconsole.log(`တက်သူ ${present} ယောက်`);\n",
+     "expectedOutput": "တက်သူ 3 ယောက်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "true ဖြစ်မှ ရေတွက်ပါ။",
+      "present ကို 0 ကနေ စပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    }
+   ]
+  },
+  {
+   "id": "javascript-05-strings",
+   "titleMm": "String method များ",
+   "titleEn": "05-strings",
+   "exercises": [
+    {
+     "id": "js-049",
+     "type": "predict",
+     "titleMm": "အလျားနှင့် အကြီးအသေး",
+     "titleEn": "",
+     "promptMm": "length က စာလုံးအရေအတွက်၊ toLowerCase/toUpperCase က အသေး/အကြီး ပြောင်းပေးပါတယ်။ သုံးကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let code = \"SHOP-2026\";\nconsole.log(code.length);\nconsole.log(code.toLowerCase());\nconsole.log(code.toUpperCase());\n",
+     "solutionCode": "let code = \"SHOP-2026\";\nconsole.log(code.length);\nconsole.log(code.toLowerCase());\nconsole.log(code.toUpperCase());\n",
+     "expectedOutput": "9\nshop-2026\nSHOP-2026",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "hyphen လည်း စာလုံးတစ်လုံး ရေတွက်ပါတယ်။",
+      "မူရင်း code က မပြောင်းပါဘူး၊ တန်ဖိုးအသစ် ပြန်ပေးတာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-050",
+     "type": "predict",
+     "titleMm": "slice နဲ့ ဖြတ်ယူခြင်း",
+     "titleEn": "",
+     "promptMm": "slice(start, end) က end မပါဘဲ ဖြတ်ယူပြီး အနှုတ်နံပါတ်က နောက်ကနေ ရေတွက်ပါတယ်။ နှစ်ကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let phone = \"09123456789\";\nconsole.log(phone.slice(0, 2));\nconsole.log(phone.slice(-4));\n",
+     "solutionCode": "let phone = \"09123456789\";\nconsole.log(phone.slice(0, 2));\nconsole.log(phone.slice(-4));\n",
+     "expectedOutput": "09\n6789",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "slice(0,2) က ပထမနှစ်လုံးပါ။",
+      "slice(-4) က နောက်ဆုံးလေးလုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-051",
+     "type": "predict",
+     "titleMm": "includes နှင့် indexOf",
+     "titleEn": "",
+     "promptMm": "includes က ပါမပါ true/false၊ indexOf က စတင်တဲ့နေရာ နံပါတ်ကို ပေးပါတယ်။ ဆိုင်စာရင်း \"rice, oil, tea\" အတွက် သုံးကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let menu = \"rice, oil, tea\";\nconsole.log(menu.includes(\"oil\"));\nconsole.log(menu.indexOf(\"tea\"));\nconsole.log(menu.includes(\"pizza\"));\n",
+     "solutionCode": "let menu = \"rice, oil, tea\";\nconsole.log(menu.includes(\"oil\"));\nconsole.log(menu.indexOf(\"tea\"));\nconsole.log(menu.includes(\"pizza\"));\n",
+     "expectedOutput": "true\n11\nfalse",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "indexOf က 0 ကနေ စရေတွက်ပြီး ကော်မာနဲ့ space တွေကိုပါ ရေတွက်ပါတယ်။",
+      "မပါတဲ့ စာသားဆို includes က false ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-052",
+     "type": "fix",
+     "titleMm": "ကွင်းမေ့သွားသော method",
+     "titleEn": "",
+     "promptMm": "ဆိုင်ကုဒ်ကို အသေးစာလုံး ပြောင်းချင်ပေမယ့် method ကို မခေါ်မိလို့ ထူးဆန်းတာ ထွက်နေပါတယ်။ shop ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let code = \"SHOP\";\nconsole.log(code.toLowerCase);\n",
+     "solutionCode": "let code = \"SHOP\";\nconsole.log(code.toLowerCase());\n",
+     "expectedOutput": "shop",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "method ကို ခေါ်ဖို့ ကွင်း () လိုပါတယ်။",
+      "ကွင်းမပါရင် function ကိုယ်တိုင်ကို ထုတ်ပြတာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-053",
+     "type": "fix",
+     "titleMm": "replace အငြင်းအခုံ လွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်းစာသားထဲက ကျပ် ကို MMK နဲ့ အစားထိုးချင်ပေမယ့် မပြောင်းဘဲ ဖြစ်နေပါတယ်။ 5000 MMK ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let label = \"5000 ကျပ်\";\nconsole.log(label.replace(\"MMK\", \"ကျပ်\"));\n",
+     "solutionCode": "let label = \"5000 ကျပ်\";\nconsole.log(label.replace(\"ကျပ်\", \"MMK\"));\n",
+     "expectedOutput": "5000 MMK",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "replace(အဟောင်း, အသစ်) အစဉ်ပါ။",
+      "ရှာရမယ့်စာသားက ကျပ် ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-054",
+     "type": "fill",
+     "titleMm": "split နဲ့ ခွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ method နာမည် ဖြည့်ပါ။ ကော်မာခြားထားတဲ့ ပစ္စည်းစာရင်းကို ခွဲပြီး အရေအတွက် 3 ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let items = \"ဆန်,ဆီ,ဆား\";\nlet parts = items.____(\",\");\nconsole.log(parts.length);\n",
+     "solutionCode": "let items = \"ဆန်,ဆီ,ဆား\";\nlet parts = items.split(\",\");\nconsole.log(parts.length);\n",
+     "expectedOutput": "3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာသားကို array အဖြစ် ခွဲတဲ့ method က split ပါ။",
+      "ခွဲခြားအမှတ်က ကော်မာ ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-055",
+     "type": "fill",
+     "titleMm": "trim နဲ့ space ဖယ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ method နာမည် ဖြည့်ပါ။ နာမည်ရှေ့နောက်က space တွေ ဖယ်ပြီး အောင်အောင် ပဲ ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let name = \"  အောင်အောင်  \";\nconsole.log(name.____());\n",
+     "solutionCode": "let name = \"  အောင်အောင်  \";\nconsole.log(name.trim());\n",
+     "expectedOutput": "အောင်အောင်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ရှေ့နောက် space ဖယ်တဲ့ method က trim ပါ။",
+      "အလယ်က space ကိုတော့ မဖယ်ပါဘူး။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-056",
+     "type": "function",
+     "titleMm": "ဖုန်းနံပါတ် သန့်ရှင်းခြင်း",
+     "titleEn": "",
+     "promptMm": "ဖုန်းနံပါတ်စာသားကိုလက်ခံပြီး space အားလုံး ဖယ်ပေးတဲ့ cleanPhone function ရေးပါ။ ဥပမာ cleanPhone(\"09 123 456\") က \"09123456\" ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function cleanPhone(phone) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function cleanPhone(phone) {\n  return phone.split(\" \").join(\"\");\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(cleanPhone(...[\"09 123 456\"])))",
+       "expectedOutput": "\"09123456\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(cleanPhone(...[\"09123456\"])))",
+       "expectedOutput": "\"09123456\""
+      }
+     ],
+     "hintsMm": [
+      "space နဲ့ split လုပ်ပြီး ပြန် join လုပ်ပါ။",
+      "join(\"\") က ကြားမှာ ဘာမှမခြားဘဲ ဆက်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-057",
+     "type": "function",
+     "titleMm": "ပထမစာလုံး ယူခြင်း",
+     "titleEn": "",
+     "promptMm": "စာသားကိုလက်ခံပြီး ပထမစာလုံးကို အကြီးစာလုံးအဖြစ် ပြန်ပေးတဲ့ firstLetter function ရေးပါ။ ဥပမာ firstLetter(\"shop\") က \"S\" ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function firstLetter(word) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function firstLetter(word) {\n  return word[0].toUpperCase();\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(firstLetter(...[\"shop\"])))",
+       "expectedOutput": "\"S\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(firstLetter(...[\"market\"])))",
+       "expectedOutput": "\"M\""
+      }
+     ],
+     "hintsMm": [
+      "word[0] က ပထမစာလုံးပါ။",
+      "toUpperCase() နဲ့ အကြီးပြောင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-058",
+     "type": "function",
+     "titleMm": "စာသား ပါမပါ စစ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "မီနူးစာသားနဲ့ ရှာတဲ့ဟင်းအမည်ကို လက်ခံပြီး ပါရင် true ပြန်ပေးတဲ့ hasDish function ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function hasDish(menu, dish) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function hasDish(menu, dish) {\n  return menu.includes(dish);\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(hasDish(...[\"ထမင်းကြော် ခေါက်ဆွဲ\", \"ခေါက်ဆွဲ\"])))",
+       "expectedOutput": "true"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(hasDish(...[\"ထမင်းကြော်\", \"ပီဇာ\"])))",
+       "expectedOutput": "false"
+      }
+     ],
+     "hintsMm": [
+      "includes က တိုက်ရိုက် true/false ပေးပါတယ်။",
+      "အငြင်းအခုံအစဉ်ကို သတိထားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-059",
+     "type": "project",
+     "titleMm": "ပစ္စည်းကုဒ် ပုံစံချခြင်း",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းကုဒ် \" rice-001 \" ကို သန့်ရှင်းပြီး အကြီးစာလုံးပြောင်းကာ ကုဒ်: RICE-001 ဟု ထုတ်ပါ။ trim နဲ့ toUpperCase နှစ်ခုလုံး သုံးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let rawCode = \" rice-001 \";\n// ပုံစံချထုတ်ပါ\n",
+     "solutionCode": "let rawCode = \" rice-001 \";\nlet code = rawCode.trim().toUpperCase();\nconsole.log(`ကုဒ်: ${code}`);\n",
+     "expectedOutput": "ကုဒ်: RICE-001",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "method တွေကို ဆက်တိုက် ခေါ်လို့ရပါတယ်။",
+      "အရင် trim ပြီးမှ toUpperCase လုပ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    },
+    {
+     "id": "js-060",
+     "type": "project",
+     "titleMm": "မီနူးထဲ ရှာခြင်း",
+     "titleEn": "",
+     "promptMm": "မီနူးစာသားထဲမှာ လက်ဖက်ရည် ပါရင် မီနူးမှာ ရှိသည်၊ မပါရင် မရှိပါ ထုတ်ပါ။ ဒီမီနူးမှာတော့ ပါပါတယ်။",
+     "promptEn": "",
+     "starterCode": "let menu = \"ကော်ဖီ၊ လက်ဖက်ရည်၊ မုန့်\";\nlet keyword = \"လက်ဖက်ရည်\";\n// ရှာထုတ်ပါ\n",
+     "solutionCode": "let menu = \"ကော်ဖီ၊ လက်ဖက်ရည်၊ မုန့်\";\nlet keyword = \"လက်ဖက်ရည်\";\nif (menu.includes(keyword)) {\n  console.log(\"မီနူးမှာ ရှိသည်\");\n} else {\n  console.log(\"မရှိပါ\");\n}\n",
+     "expectedOutput": "မီနူးမှာ ရှိသည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "includes ကို if အခြေအနေအဖြစ် သုံးပါ။",
+      "keyword variable ကိုပဲ ရှာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "project"
+    }
+   ]
+  },
+  {
+   "id": "javascript-06-arrays",
+   "titleMm": "Array များ",
+   "titleEn": "06-arrays",
+   "exercises": [
+    {
+     "id": "js-061",
+     "type": "predict",
+     "titleMm": "push နှင့် join",
+     "titleEn": "",
+     "promptMm": "push က အဆုံးမှာ ထည့်ပြီး join က စာသားအဖြစ် ဆက်ပေးပါတယ်။ နှစ်ကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let cart = [\"ဆန်\", \"ဆီ\"];\ncart.push(\"ဆား\");\nconsole.log(cart.length);\nconsole.log(cart.join(\", \"));\n",
+     "solutionCode": "let cart = [\"ဆန်\", \"ဆီ\"];\ncart.push(\"ဆား\");\nconsole.log(cart.length);\nconsole.log(cart.join(\", \"));\n",
+     "expectedOutput": "3\nဆန်, ဆီ, ဆား",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "push ပြီးရင် အရေအတွက် 3 ဖြစ်ပါတယ်။",
+      "join ရဲ့ ခြားအမှတ်က ကော်မာ+space ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-062",
+     "type": "predict",
+     "titleMm": "shift နှင့် pop",
+     "titleEn": "",
+     "promptMm": "shift က ပထမဆုံးကို ဖယ်ထုတ်ပြီး pop က နောက်ဆုံးကို ဖယ်ထုတ်ပါတယ်။ သုံးကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let queue = [\"အောင်\", \"စု\", \"လှ\"];\nconsole.log(queue.shift());\nconsole.log(queue.pop());\nconsole.log(queue.join(\"-\"));\n",
+     "solutionCode": "let queue = [\"အောင်\", \"စု\", \"လှ\"];\nconsole.log(queue.shift());\nconsole.log(queue.pop());\nconsole.log(queue.join(\"-\"));\n",
+     "expectedOutput": "အောင်\nလှ\nစု",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "shift ပြီးရင် စု နဲ့ လှ ကျန်ပါတယ်။",
+      "pop ပြီးရင် စု တစ်ယောက်ပဲ ကျန်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-063",
+     "type": "predict",
+     "titleMm": "indexOf နှင့် index",
+     "titleEn": "",
+     "promptMm": "index က 0 ကနေ စပါတယ်။ သုံးကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let items = [\"ဆန်\", \"ဆီ\", \"ဆား\"];\nconsole.log(items.indexOf(\"ဆီ\"));\nconsole.log(items.includes(\"သကြား\"));\nconsole.log(items[0]);\n",
+     "solutionCode": "let items = [\"ဆန်\", \"ဆီ\", \"ဆား\"];\nconsole.log(items.indexOf(\"ဆီ\"));\nconsole.log(items.includes(\"သကြား\"));\nconsole.log(items[0]);\n",
+     "expectedOutput": "1\nfalse\nဆန်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဆီ က ဒုတိယနေရာမို့ index 1 ပါ။",
+      "သကြား မပါလို့ includes က false ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-064",
+     "type": "fix",
+     "titleMm": "splice အငြင်းအခုံ အမှား",
+     "titleEn": "",
+     "promptMm": "စာရင်းထဲက ဆီ ကိုပဲ ဖယ်ချင်ပေမယ့် နှစ်ခု ပျောက်သွားပါတယ်။ ဆန်, ဆား ပဲ ကျန်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let items = [\"ဆန်\", \"ဆီ\", \"ဆား\"];\nitems.splice(1, 2);\nconsole.log(items.join(\", \"));\n",
+     "solutionCode": "let items = [\"ဆန်\", \"ဆီ\", \"ဆား\"];\nitems.splice(1, 1);\nconsole.log(items.join(\", \"));\n",
+     "expectedOutput": "ဆန်, ဆား",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "splice(စတဲ့နေရာ, ဖယ်မယ့်အရေအတွက်) ပါ။",
+      "တစ်ခုပဲ ဖယ်ဖို့ ဒုတိယအငြင်းအခုံက 1 ဖြစ်ရပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-065",
+     "type": "fix",
+     "titleMm": "index ကျော်သွားခြင်း",
+     "titleEn": "",
+     "promptMm": "နောက်ဆုံးပစ္စည်း ဆား ကို ထုတ်ချင်ပေမယ့် undefined ထွက်နေပါတယ်။ ဆား ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let items = [\"ဆန်\", \"ဆီ\", \"ဆား\"];\nconsole.log(items[3]);\n",
+     "solutionCode": "let items = [\"ဆန်\", \"ဆီ\", \"ဆား\"];\nconsole.log(items[2]);\n",
+     "expectedOutput": "ဆား",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရေအတွက် 3 ခုဆို index က 0,1,2 ပဲ ရှိပါတယ်။",
+      "နောက်ဆုံးက length - 1 နေရာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-066",
+     "type": "fill",
+     "titleMm": "cart ထဲ ထည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ method နာမည် ဖြည့်ပါ။ သကြား ကို cart အဆုံးမှာ ထည့်ပြီး ဆန်, သကြား ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let cart = [\"ဆန်\"];\ncart.____(\"သကြား\");\nconsole.log(cart.join(\", \"));\n",
+     "solutionCode": "let cart = [\"ဆန်\"];\ncart.push(\"သကြား\");\nconsole.log(cart.join(\", \"));\n",
+     "expectedOutput": "ဆန်, သကြား",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အဆုံးမှာ ထည့်တဲ့ method က push ပါ။",
+      "pop ကတော့ ဖယ်ထုတ်တာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-067",
+     "type": "fill",
+     "titleMm": "join ခြားအမှတ် ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ ခြားအမှတ် ဖြည့်ပါ။ ရန်ကုန် / မန္တလေး / ပဲခူး လို့ ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let cities = [\"ရန်ကုန်\", \"မန္တလေး\", \"ပဲခူး\"];\nconsole.log(cities.join(____));\n",
+     "solutionCode": "let cities = [\"ရန်ကုန်\", \"မန္တလေး\", \"ပဲခူး\"];\nconsole.log(cities.join(\" / \"));\n",
+     "expectedOutput": "ရန်ကုန် / မန္တလေး / ပဲခူး",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ခြားအမှတ်က space slash space ပါ။",
+      "ကိုးကားအတွင်းမှာ ရေးရပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-068",
+     "type": "function",
+     "titleMm": "ပစ္စည်း ထည့်ပေးခြင်း",
+     "titleEn": "",
+     "promptMm": "cart array နဲ့ ပစ္စည်းအမည်ကို လက်ခံပြီး ထည့်ပြီးသား cart ကို ပြန်ပေးတဲ့ addItem function ရေးပါ။ ဥပမာ addItem([\"ဆန်\"], \"ဆီ\") က [\"ဆန်\",\"ဆီ\"] ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function addItem(cart, item) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function addItem(cart, item) {\n  cart.push(item);\n  return cart;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(addItem(...[[\"ဆန်\"], \"ဆီ\"])))",
+       "expectedOutput": "[\"ဆန်\",\"ဆီ\"]"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(addItem(...[[], \"ဆား\"])))",
+       "expectedOutput": "[\"ဆား\"]"
+      }
+     ],
+     "hintsMm": [
+      "push နဲ့ ထည့်ပါ။",
+      "push ရဲ့ ရလဒ်မဟုတ်ဘဲ cart ကိုပဲ return လုပ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-069",
+     "type": "function",
+     "titleMm": "ဈေးများ ပေါင်းခြင်း",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်း array ကိုလက်ခံပြီး စုစုပေါင်း ပြန်ပေးတဲ့ sumPrices function ကို loop သုံးပြီး ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function sumPrices(prices) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function sumPrices(prices) {\n  let total = 0;\n  for (let p of prices) {\n    total += p;\n  }\n  return total;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(sumPrices(...[[1000, 2000, 500]])))",
+       "expectedOutput": "3500"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(sumPrices(...[[]])))",
+       "expectedOutput": "0"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(sumPrices(...[[300]])))",
+       "expectedOutput": "300"
+      }
+     ],
+     "hintsMm": [
+      "total ကို 0 ကနေ စပါ။",
+      "array အလွတ်ဆို 0 ပြန်ရပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-070",
+     "type": "function",
+     "titleMm": "နောက်ဆုံးပစ္စည်း ယူခြင်း",
+     "titleEn": "",
+     "promptMm": "array ကိုလက်ခံပြီး နောက်ဆုံးတန်ဖိုးကို ပြန်ပေးတဲ့ lastItem function ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function lastItem(items) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function lastItem(items) {\n  return items[items.length - 1];\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(lastItem(...[[\"ဆန်\", \"ဆီ\", \"ဆား\"]])))",
+       "expectedOutput": "\"ဆား\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(lastItem(...[[10, 20]])))",
+       "expectedOutput": "20"
+      }
+     ],
+     "hintsMm": [
+      "နောက်ဆုံး index က length - 1 ပါ။",
+      "items[items.length] ဆိုရင် undefined ဖြစ်ပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-071",
+     "type": "project",
+     "titleMm": "cart ပြင်ဆင်ခြင်း",
+     "titleEn": "",
+     "promptMm": "cart ထဲမှာ ဆန်၊ ဆီ ရှိပါတယ်။ သကြား ထပ်ထည့်ပြီး ဆီ ကို ဖယ်ထုတ်ပါ။ နောက်ဆုံးစာရင်းကို ဆန်, သကြား လို့ ထုတ်ပြပါ။",
+     "promptEn": "",
+     "starterCode": "let cart = [\"ဆန်\", \"ဆီ\"];\n// ပြင်ဆင်ထုတ်ပါ\n",
+     "solutionCode": "let cart = [\"ဆန်\", \"ဆီ\"];\ncart.push(\"သကြား\");\ncart.splice(1, 1);\nconsole.log(cart.join(\", \"));\n",
+     "expectedOutput": "ဆန်, သကြား",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် push ပြီးမှ splice လုပ်ပါ။",
+      "ဆီ က index 1 မှာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    },
+    {
+     "id": "js-072",
+     "type": "project",
+     "titleMm": "လက်ကျန် စာရင်း ပြင်ခြင်း",
+     "titleEn": "",
+     "promptMm": "လက်ကျန်စာရင်း [10, 5, 8] မှာ ဒုတိယပစ္စည်း 3 ခု ရောင်းလိုက်ရလို့ 2 ဖြစ်သွားပါတယ်။ စာရင်းအသစ်ကို 10,2,8 လို့ ထုတ်ပြပါ။",
+     "promptEn": "",
+     "starterCode": "let stock = [10, 5, 8];\n// ပြင်ထုတ်ပါ\n",
+     "solutionCode": "let stock = [10, 5, 8];\nstock[1] = stock[1] - 3;\nconsole.log(stock.join(\",\"));\n",
+     "expectedOutput": "10,2,8",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "index 1 ရဲ့ တန်ဖိုးကို ပြင်ပါ။",
+      "join(\",\") မှာ space မပါပါဘူး။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "project"
+    }
+   ]
+  },
+  {
+   "id": "javascript-07-objects",
+   "titleMm": "Object များ",
+   "titleEn": "07-objects",
+   "exercises": [
+    {
+     "id": "js-073",
+     "type": "predict",
+     "titleMm": "property ဖတ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "object ရဲ့ property ကို dot နဲ့ ဖတ်ပါတယ်။ နှစ်ကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let product = { name: \"ဆန်\", price: 3500, stock: 20 };\nconsole.log(product.name);\nconsole.log(product.price);\n",
+     "solutionCode": "let product = { name: \"ဆန်\", price: 3500, stock: 20 };\nconsole.log(product.name);\nconsole.log(product.price);\n",
+     "expectedOutput": "ဆန်\n3500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "product.name က name property ပါ။",
+      "price က နံပါတ်အဖြစ် ထွက်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-074",
+     "type": "predict",
+     "titleMm": "nested object အတွင်းပိုင်း",
+     "titleEn": "",
+     "promptMm": "object ထဲမှာ object ထပ်ပါတဲ့ nested ပုံစံပါ။ နှစ်ကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let shop = { name: \"ရွှေဆိုင်\", address: { city: \"ရန်ကုန်\", township: \"လှိုင်\" } };\nconsole.log(shop.address.city);\nconsole.log(shop.address.township);\n",
+     "solutionCode": "let shop = { name: \"ရွှေဆိုင်\", address: { city: \"ရန်ကုန်\", township: \"လှိုင်\" } };\nconsole.log(shop.address.city);\nconsole.log(shop.address.township);\n",
+     "expectedOutput": "ရန်ကုန်\nလှိုင်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် address ကို ယူပြီးမှ city ကို ယူပါတယ်။",
+      "dot ကို ဆက်တိုက် သုံးလို့ရပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-075",
+     "type": "predict",
+     "titleMm": "destructuring အခြေခံ",
+     "titleEn": "",
+     "promptMm": "destructuring က property တွေကို variable အဖြစ် ထုတ်ယူပေးပါတယ်။ နှစ်ကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let student = { name: \"သီရိ\", grade: 10, score: 88 };\nlet { name, score } = student;\nconsole.log(name);\nconsole.log(score);\n",
+     "solutionCode": "let student = { name: \"သီရိ\", grade: 10, score: 88 };\nlet { name, score } = student;\nconsole.log(name);\nconsole.log(score);\n",
+     "expectedOutput": "သီရိ\n88",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "name နဲ့ score ကို ထုတ်ယူထားပါတယ်။",
+      "grade ကို မထုတ်ထားပါဘူး။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-076",
+     "type": "fix",
+     "titleMm": "property နာမည် လွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းဈေး ထုတ်ချင်ပေမယ့် undefined ထွက်နေပါတယ်။ 3500 ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let product = { name: \"ဆန်\", price: 3500 };\nconsole.log(product.prce);\n",
+     "solutionCode": "let product = { name: \"ဆန်\", price: 3500 };\nconsole.log(product.price);\n",
+     "expectedOutput": "3500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "object ထဲက property နာမည်နဲ့ တိုက်ကြည့်ပါ။",
+      "မရှိတဲ့ property ကို ဖတ်ရင် undefined ရပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-077",
+     "type": "fix",
+     "titleMm": "ကော်မာ မေ့သွားခြင်း",
+     "titleEn": "",
+     "promptMm": "object ရေးရာမှာ ကော်မာတစ်ခု လိုနေလို့ error တက်နေပါတယ်။ အောင်အောင် ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let customer = { name: \"အောင်အောင်\" phone: \"09123456\" };\nconsole.log(customer.name);\n",
+     "solutionCode": "let customer = { name: \"အောင်အောင်\", phone: \"09123456\" };\nconsole.log(customer.name);\n",
+     "expectedOutput": "အောင်အောင်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "property တစ်ခုချင်းကြားမှာ ကော်မာ လိုပါတယ်။",
+      "name တန်ဖိုးပြီးတဲ့နေရာကို ကြည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-078",
+     "type": "fill",
+     "titleMm": "destructuring ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ destructuring ပုံစံ ဖြည့်ပါ။ ဆန် 3500 ကျပ် ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let product = { name: \"ဆန်\", price: 3500 };\nlet ____ = product;\nconsole.log(`${name} ${price} ကျပ်`);\n",
+     "solutionCode": "let product = { name: \"ဆန်\", price: 3500 };\nlet { name, price } = product;\nconsole.log(`${name} ${price} ကျပ်`);\n",
+     "expectedOutput": "ဆန် 3500 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကွင်းကောက် { } ထဲမှာ property နာမည်တွေ ရေးပါ။",
+      "name နဲ့ price နှစ်ခုလုံး လိုပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-079",
+     "type": "fill",
+     "titleMm": "nested property ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ မြို့နာမည် ရအောင် property လမ်းကြောင်း ဖြည့်ပါ။ မန္တလေး ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let shop = { name: \"ငွေဆိုင်\", address: { city: \"မန္တလေး\" } };\nconsole.log(shop.____);\n",
+     "solutionCode": "let shop = { name: \"ငွေဆိုင်\", address: { city: \"မန္တလေး\" } };\nconsole.log(shop.address.city);\n",
+     "expectedOutput": "မန္တလေး",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် address ထဲ ဝင်ရပါမယ်။",
+      "address.city လို့ ဆက်ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-080",
+     "type": "function",
+     "titleMm": "ပစ္စည်းဈေး ယူခြင်း",
+     "titleEn": "",
+     "promptMm": "product object ကိုလက်ခံပြီး price ကို ပြန်ပေးတဲ့ getPrice function ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function getPrice(product) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function getPrice(product) {\n  return product.price;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(getPrice(...[{\"name\": \"ဆန်\", \"price\": 3500}])))",
+       "expectedOutput": "3500"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(getPrice(...[{\"name\": \"ဆီ\", \"price\": 8000}])))",
+       "expectedOutput": "8000"
+      }
+     ],
+     "hintsMm": [
+      "dot နဲ့ price property ကို ဖတ်ပါ။",
+      "object ကို parameter အဖြစ် လက်ခံပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-081",
+     "type": "function",
+     "titleMm": "ကျောင်းသား object ဆောက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "နာမည်နဲ့ အတန်းကိုလက်ခံပြီး {name, grade} object ပြန်ပေးတဲ့ makeStudent function ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function makeStudent(name, grade) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function makeStudent(name, grade) {\n  return { name: name, grade: grade };\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(makeStudent(...[\"သီရိ\", 10])))",
+       "expectedOutput": "{\"name\":\"သီရိ\",\"grade\":10}"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(makeStudent(...[\"အောင်\", 9])))",
+       "expectedOutput": "{\"name\":\"အောင်\",\"grade\":9}"
+      }
+     ],
+     "hintsMm": [
+      "ကွင်းကောက်နဲ့ object ဆောက်ပြီး return လုပ်ပါ။",
+      "property နာမည်တွေက name နဲ့ grade ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-082",
+     "type": "function",
+     "titleMm": "object ဈေး လျှော့ခြင်း",
+     "titleEn": "",
+     "promptMm": "product object နဲ့ လျှော့ပမာဏကို လက်ခံပြီး လျှော့ပြီးဈေး ပြန်ပေးတဲ့ discountedPrice function ရေးပါ။ ဥပမာ price 5000 ကို 500 လျှော့ရင် 4500 ပြန်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function discountedPrice(product, amount) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function discountedPrice(product, amount) {\n  return product.price - amount;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(discountedPrice(...[{\"name\": \"ဆန်\", \"price\": 5000}, 500])))",
+       "expectedOutput": "4500"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(discountedPrice(...[{\"name\": \"ဆီ\", \"price\": 8000}, 1000])))",
+       "expectedOutput": "7000"
+      }
+     ],
+     "hintsMm": [
+      "product.price ကနေ amount ကို နှုတ်ပါ။",
+      "မူရင်း object ကို မပြောင်းဘဲ တန်ဖိုးပဲ ပြန်ပေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-083",
+     "type": "project",
+     "titleMm": "ဆိုင် ပြေစာ object ဖြင့်",
+     "titleEn": "",
+     "promptMm": "product object {name: လက်ဖက်ရည်, price: 1000, qty: 2} ကနေ လက်ဖက်ရည် x 2 နဲ့ စုစုပေါင်း 2000 ကျပ် နှစ်ကြောင်း ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "let product = { name: \"လက်ဖက်ရည်\", price: 1000, qty: 2 };\n// ပြေစာ ထုတ်ပါ\n",
+     "solutionCode": "let product = { name: \"လက်ဖက်ရည်\", price: 1000, qty: 2 };\nlet total = product.price * product.qty;\nconsole.log(`${product.name} x ${product.qty}`);\nconsole.log(`စုစုပေါင်း ${total} ကျပ်`);\n",
+     "expectedOutput": "လက်ဖက်ရည် x 2\nစုစုပေါင်း 2000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "property တွေကို dot နဲ့ ဖတ်ပါ။",
+      "စုစုပေါင်းက price × qty ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "project"
+    },
+    {
+     "id": "js-084",
+     "type": "project",
+     "titleMm": "လက်ကျန်တန်ဖိုး တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "product object {name: ဆီ, price: 8000, stock: 15} ရဲ့ လက်ကျန်တန်ဖိုးကို တွက်ပြီး ဆီ လက်ကျန်တန်ဖိုး 120000 ကျပ် ဟု ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "let product = { name: \"ဆီ\", price: 8000, stock: 15 };\n// တွက်ထုတ်ပါ\n",
+     "solutionCode": "let product = { name: \"ဆီ\", price: 8000, stock: 15 };\nlet value = product.price * product.stock;\nconsole.log(`${product.name} လက်ကျန်တန်ဖိုး ${value} ကျပ်`);\n",
+     "expectedOutput": "ဆီ လက်ကျန်တန်ဖိုး 120000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လက်ကျန်တန်ဖိုး = price × stock ပါ။",
+      "8000 × 15 = 120000 ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    }
+   ]
+  },
+  {
+   "id": "javascript-08-functions",
+   "titleMm": "Function များ",
+   "titleEn": "08-functions",
+   "exercises": [
+    {
+     "id": "js-085",
+     "type": "predict",
+     "titleMm": "arrow function အတိုရေးနည်း",
+     "titleEn": "",
+     "promptMm": "arrow function က တိုတိုရေးတဲ့ function ပုံစံပါ။ နှစ်ကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "const double = (n) => n * 2;\nconsole.log(double(1500));\nconsole.log(double(3));\n",
+     "solutionCode": "const double = (n) => n * 2;\nconsole.log(double(1500));\nconsole.log(double(3));\n",
+     "expectedOutput": "3000\n6",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "n * 2 က အလိုအလျောက် return ဖြစ်ပါတယ်။",
+      "1500 ရဲ့ နှစ်ဆပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-086",
+     "type": "predict",
+     "titleMm": "default parameter ပုံသေတန်ဖိုး",
+     "titleEn": "",
+     "promptMm": "parameter မပေးရင် default တန်ဖိုး သုံးပါတယ်။ နှစ်ကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "function greet(name = \"ဧည့်သည်\") {\n  return `မင်္ဂလာပါ ${name}`;\n}\nconsole.log(greet());\nconsole.log(greet(\"မမွန်\"));\n",
+     "solutionCode": "function greet(name = \"ဧည့်သည်\") {\n  return `မင်္ဂလာပါ ${name}`;\n}\nconsole.log(greet());\nconsole.log(greet(\"မမွန်\"));\n",
+     "expectedOutput": "မင်္ဂလာပါ ဧည့်သည်\nမင်္ဂလာပါ မမွန်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပထမခေါ်မှုမှာ အငြင်းအခုံ မပါပါဘူး။",
+      "ဒုတိယမှာ ပေးထားတဲ့ နာမည်ကို သုံးပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-087",
+     "type": "predict",
+     "titleMm": "return တန်ဖိုး သုံးခြင်း",
+     "titleEn": "",
+     "promptMm": "function က ပြန်ပေးတဲ့ တန်ဖိုးကို variable မှာ သိမ်းပြီး ဆက်တွက်လို့ရပါတယ်။ ရလဒ် ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "function add(a, b) {\n  return a + b;\n}\nlet result = add(1200, 800);\nconsole.log(result + 500);\n",
+     "solutionCode": "function add(a, b) {\n  return a + b;\n}\nlet result = add(1200, 800);\nconsole.log(result + 500);\n",
+     "expectedOutput": "2500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "add က 2000 ပြန်ပေးပါတယ်။",
+      "2000 + 500 ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-088",
+     "type": "fix",
+     "titleMm": "return မေ့သွားခြင်း",
+     "titleEn": "",
+     "promptMm": "စုစုပေါင်း 4500 ရရမှာကို undefined ထွက်နေပါတယ်။ return ထည့်ပြီး ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "function total(price, qty) {\n  price * qty;\n}\nconsole.log(total(1500, 3));\n",
+     "solutionCode": "function total(price, qty) {\n  return price * qty;\n}\nconsole.log(total(1500, 3));\n",
+     "expectedOutput": "4500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "တွက်ရုံတွက်ပြီး ပြန်မပေးရင် undefined ရပါတယ်။",
+      "price * qty ရှေ့မှာ return ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-089",
+     "type": "fix",
+     "titleMm": "အငြင်းအခုံ အစဉ် လွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "အောင်အောင် က 10 တန်း လို့ ထွက်ရမှာကို လွဲနေပါတယ်။ ခေါ်တဲ့နေရာက အစဉ်ကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "function describe(name, grade) {\n  return `${name} က ${grade} တန်း`;\n}\nconsole.log(describe(10, \"အောင်အောင်\"));\n",
+     "solutionCode": "function describe(name, grade) {\n  return `${name} က ${grade} တန်း`;\n}\nconsole.log(describe(\"အောင်အောင်\", 10));\n",
+     "expectedOutput": "အောင်အောင် က 10 တန်း",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "parameter အစဉ်က name ပြီးမှ grade ပါ။",
+      "ခေါ်တဲ့အခါ အဲဒီအစဉ်အတိုင်း ပေးရပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-090",
+     "type": "fill",
+     "titleMm": "arrow သင်္ကေတ ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ arrow function သင်္ကေတ ဖြည့်ပါ။ 3000 ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "const triple = (n) ____ n * 3;\nconsole.log(triple(1000));\n",
+     "solutionCode": "const triple = (n) => n * 3;\nconsole.log(triple(1000));\n",
+     "expectedOutput": "3000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "arrow function ရဲ့ သင်္ကေတက => ပါ။",
+      "= နဲ့ > ကို ဆက်ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 1,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-091",
+     "type": "fill",
+     "titleMm": "default တန်ဖိုး ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ default အရေအတွက် 1 ဖြည့်ပါ။ qty မပေးဘဲ ခေါ်ရင် 2000 ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function total(price, qty = ____) {\n  return price * qty;\n}\nconsole.log(total(2000));\n",
+     "solutionCode": "function total(price, qty = 1) {\n  return price * qty;\n}\nconsole.log(total(2000));\n",
+     "expectedOutput": "2000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "တစ်ခုတည်း ဝယ်ရင် အရေအတွက်က 1 ပါ။",
+      "2000 × 1 = 2000 ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-092",
+     "type": "function",
+     "titleMm": "ဘတ်စ်ကားခ တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "အကွာအဝေး km ကိုလက်ခံပြီး တစ်ကီလို 200 ကျပ်နဲ့ ကားခ ပြန်ပေးတဲ့ busFare function ကို arrow function နဲ့ ရေးပါ။ အနည်းဆုံး ကားခ 500 ကျပ် ဖြစ်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "const busFare = (km) => {\n  // ဒီမှာ ရေးပါ\n};\n",
+     "solutionCode": "const busFare = (km) => {\n  let fare = km * 200;\n  return fare < 500 ? 500 : fare;\n};\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(busFare(...[10])))",
+       "expectedOutput": "2000"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(busFare(...[1])))",
+       "expectedOutput": "500"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(busFare(...[3])))",
+       "expectedOutput": "600"
+      }
+     ],
+     "hintsMm": [
+      "km × 200 ကို အရင်တွက်ပါ။",
+      "500 အောက်ဆိုရင် 500 ပဲ ပြန်ပေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-093",
+     "type": "function",
+     "titleMm": "ပျမ်းမျှ အမှတ်",
+     "titleEn": "",
+     "promptMm": "အမှတ်သုံးခုကို လက်ခံပြီး ပျမ်းမျှကို ပြန်ပေးတဲ့ average function ရေးပါ။ ဥပမာ average(80, 90, 70) က 80 ပြန်ပေးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function average(a, b, c) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function average(a, b, c) {\n  return (a + b + c) / 3;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(average(...[80, 90, 70])))",
+       "expectedOutput": "80"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(average(...[60, 60, 60])))",
+       "expectedOutput": "60"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(average(...[100, 50, 0])))",
+       "expectedOutput": "50"
+      }
+     ],
+     "hintsMm": [
+      "သုံးခုပေါင်းပြီး 3 နဲ့ စားပါ။",
+      "ကွင်းထည့်မှ ပေါင်းတာ အရင်တွက်ပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-094",
+     "type": "function",
+     "titleMm": "နှုတ်ဆက်စကား default ဖြင့်",
+     "titleEn": "",
+     "promptMm": "နာမည်ကို လက်ခံပြီး ကြိုဆိုပါတယ် <နာမည်> ပြန်ပေးတဲ့ welcome function ရေးပါ။ နာမည်မပေးရင် ဧည့်သည် လို့ သုံးရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function welcome(name) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function welcome(name = \"ဧည့်သည်\") {\n  return `ကြိုဆိုပါတယ် ${name}`;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(welcome(...[])))",
+       "expectedOutput": "\"ကြိုဆိုပါတယ် ဧည့်သည်\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(welcome(...[\"ကိုလှ\"])))",
+       "expectedOutput": "\"ကြိုဆိုပါတယ် ကိုလှ\""
+      }
+     ],
+     "hintsMm": [
+      "parameter မှာ default တန်ဖိုး သတ်မှတ်ပါ။",
+      "name = \"ဧည့်သည်\" ပုံစံပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-095",
+     "type": "project",
+     "titleMm": "လစာ တွက်စက် function ဖြင့်",
+     "titleEn": "",
+     "promptMm": "function နှစ်ခုသုံးပါ - overtimePay(hours) က တစ်နာရီ 2000 နဲ့ တွက်ပြီး totalSalary(base, hours) က ပေါင်းပေးပါတယ်။ base 300000၊ hours 5 ဆိုရင် စုစုပေါင်းလစာ 310000 ကျပ် ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "// function တွေ ရေးပြီး ထုတ်ပါ\n",
+     "solutionCode": "function overtimePay(hours) {\n  return hours * 2000;\n}\nfunction totalSalary(base, hours) {\n  return base + overtimePay(hours);\n}\nconsole.log(`စုစုပေါင်းလစာ ${totalSalary(300000, 5)} ကျပ်`);\n",
+     "expectedOutput": "စုစုပေါင်းလစာ 310000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "function တစ်ခုက နောက်တစ်ခုကို ခေါ်လို့ရပါတယ်။",
+      "အချိန်ပိုကြေးက 10000 ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    },
+    {
+     "id": "js-096",
+     "type": "project",
+     "titleMm": "အဆင့်သတ်မှတ် function ဖြင့်",
+     "titleEn": "",
+     "promptMm": "gradeOf(score) function ရေးပြီး အမှတ် 72 အတွက် အမှတ် 72 - အဆင့် B ဟု ထုတ်ပါ။ 80+ A၊ 60+ B၊ 40+ C၊ ကျန်ရင် F ဖြစ်ပါတယ်။",
+     "promptEn": "",
+     "starterCode": "// gradeOf ရေးပြီး ထုတ်ပါ\n",
+     "solutionCode": "function gradeOf(score) {\n  if (score >= 80) return \"A\";\n  if (score >= 60) return \"B\";\n  if (score >= 40) return \"C\";\n  return \"F\";\n}\nlet score = 72;\nconsole.log(`အမှတ် ${score} - အဆင့် ${gradeOf(score)}`);\n",
+     "expectedOutput": "အမှတ် 72 - အဆင့် B",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမြင့်ဆုံးကနေ စစစ်ပါ။",
+      "template literal ထဲမှာ function ခေါ်လို့ရပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "project"
+    }
+   ]
+  },
+  {
+   "id": "javascript-09-array-methods",
+   "titleMm": "Array method အဆင့်မြင့်",
+   "titleEn": "09-array-methods",
+   "exercises": [
+    {
+     "id": "js-097",
+     "type": "predict",
+     "titleMm": "map နဲ့ ဈေးနှစ်ဆ",
+     "titleEn": "",
+     "promptMm": "map က တန်ဖိုးတစ်ခုချင်းကို ပြောင်းပြီး array အသစ် ပြန်ပေးပါတယ်။ ထွက်လာမယ့်ကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let prices = [1000, 2000, 3000];\nlet doubled = prices.map(p => p * 2);\nconsole.log(doubled.join(\", \"));\n",
+     "solutionCode": "let prices = [1000, 2000, 3000];\nlet doubled = prices.map(p => p * 2);\nconsole.log(doubled.join(\", \"));\n",
+     "expectedOutput": "2000, 4000, 6000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဈေးတိုင်းကို 2 နဲ့ မြောက်ပါတယ်။",
+      "မူရင်း prices က မပြောင်းပါဘူး။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-098",
+     "type": "predict",
+     "titleMm": "filter နဲ့ အောင်သူရွေးခြင်း",
+     "titleEn": "",
+     "promptMm": "filter က အခြေအနေမှန်တဲ့ တန်ဖိုးတွေပဲ ရွေးပေးပါတယ်။ နှစ်ကြောင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let scores = [35, 55, 80, 42];\nlet passed = scores.filter(s => s >= 40);\nconsole.log(passed.join(\", \"));\nconsole.log(passed.length);\n",
+     "solutionCode": "let scores = [35, 55, 80, 42];\nlet passed = scores.filter(s => s >= 40);\nconsole.log(passed.join(\", \"));\nconsole.log(passed.length);\n",
+     "expectedOutput": "55, 80, 42\n3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "35 ပဲ 40 အောက် ဖြစ်ပါတယ်။",
+      "ကျန်သုံးခု ကျန်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-099",
+     "type": "predict",
+     "titleMm": "reduce နဲ့ စုစုပေါင်း",
+     "titleEn": "",
+     "promptMm": "reduce က တန်ဖိုးတွေကို တစ်ခုတည်းအဖြစ် စုစည်းပေးပါတယ်။ 0 က စတင်တန်ဖိုးပါ။ ရလဒ် ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let sales = [5000, 3000, 2000];\nlet total = sales.reduce((sum, x) => sum + x, 0);\nconsole.log(total);\n",
+     "solutionCode": "let sales = [5000, 3000, 2000];\nlet total = sales.reduce((sum, x) => sum + x, 0);\nconsole.log(total);\n",
+     "expectedOutput": "10000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sum က 0 ကနေ စပြီး တစ်ခုချင်း ပေါင်းသွားပါတယ်။",
+      "5000+3000+2000 ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-100",
+     "type": "fix",
+     "titleMm": "sort နံပါတ် အစဉ်လွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "ဈေးတွေကို အငယ်ကနေ အကြီး စီချင်ပေမယ့် 10000 က 2000 ရှေ့ ရောက်နေပါတယ်။ 500, 2000, 10000 ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let prices = [10000, 500, 2000];\nprices.sort();\nconsole.log(prices.join(\", \"));\n",
+     "solutionCode": "let prices = [10000, 500, 2000];\nprices.sort((a, b) => a - b);\nconsole.log(prices.join(\", \"));\n",
+     "expectedOutput": "500, 2000, 10000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sort() တစ်ခုတည်းက စာသားအဖြစ် စီပါတယ်။",
+      "နံပါတ်စီဖို့ (a, b) => a - b ပေးရပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-101",
+     "type": "fix",
+     "titleMm": "find အခြေအနေ လွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "ဈေး 5000 နဲ့အထက် ပထမဆုံးပစ္စည်းကို ရှာချင်ပေမယ့် မှားနေပါတယ်။ ဆီ ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let products = [{name:\"ဆန်\",price:3500},{name:\"ဆီ\",price:8000}];\nlet found = products.find(p => p.price < 5000);\nconsole.log(found.name);\n",
+     "solutionCode": "let products = [{name:\"ဆန်\",price:3500},{name:\"ဆီ\",price:8000}];\nlet found = products.find(p => p.price >= 5000);\nconsole.log(found.name);\n",
+     "expectedOutput": "ဆီ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "find က အခြေအနေမှန်တဲ့ ပထမဆုံးကို ပြန်ပေးပါတယ်။",
+      "5000 နဲ့အထက်ဆိုတာ >= 5000 ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-102",
+     "type": "fill",
+     "titleMm": "map callback ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ callback ဖြည့်ပါ။ နာမည်တွေကို အကြီးစာလုံး ပြောင်းပြီး AUNG, SU ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let names = [\"aung\", \"su\"];\nlet upper = names.map(____);\nconsole.log(upper.join(\", \"));\n",
+     "solutionCode": "let names = [\"aung\", \"su\"];\nlet upper = names.map(n => n.toUpperCase());\nconsole.log(upper.join(\", \"));\n",
+     "expectedOutput": "AUNG, SU",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "arrow function တစ်ခု ရေးပါ။",
+      "n => n.toUpperCase() ပုံစံပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-103",
+     "type": "fill",
+     "titleMm": "filter အခြေအနေ ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ အခြေအနေ ဖြည့်ပါ။ လက်ကျန် 0 ဖြစ်တဲ့ ပစ္စည်း 2 ခု ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let stock = [5, 0, 3, 0];\nlet empty = stock.filter(s => ____);\nconsole.log(empty.length);\n",
+     "solutionCode": "let stock = [5, 0, 3, 0];\nlet empty = stock.filter(s => s === 0);\nconsole.log(empty.length);\n",
+     "expectedOutput": "2",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "s က 0 နဲ့ တူရပါမယ်။",
+      "=== သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-104",
+     "type": "function",
+     "titleMm": "ဈေးများ တိုးမြှင့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "ဈေး array ကိုလက်ခံပြီး ဈေးတိုင်းကို 500 စီ တိုးထားတဲ့ array အသစ် ပြန်ပေးတဲ့ raisePrices function ကို map သုံးပြီး ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function raisePrices(prices) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function raisePrices(prices) {\n  return prices.map(p => p + 500);\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(raisePrices(...[[1000, 2000]])))",
+       "expectedOutput": "[1500,2500]"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(raisePrices(...[[]])))",
+       "expectedOutput": "[]"
+      }
+     ],
+     "hintsMm": [
+      "map က array အသစ် ပြန်ပေးပါတယ်။",
+      "p + 500 က callback ရလဒ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-105",
+     "type": "function",
+     "titleMm": "ဈေးသက်သာသော ပစ္စည်းများ",
+     "titleEn": "",
+     "promptMm": "product object array နဲ့ အများဆုံးဈေးကို လက်ခံပြီး အဲဒီဈေးနဲ့အောက် ပစ္စည်းနာမည်တွေကို array အဖြစ် ပြန်ပေးတဲ့ cheapNames function ရေးပါ။ filter နဲ့ map ပေါင်းသုံးပါ။",
+     "promptEn": "",
+     "starterCode": "function cheapNames(products, maxPrice) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function cheapNames(products, maxPrice) {\n  return products.filter(p => p.price <= maxPrice).map(p => p.name);\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(cheapNames(...[[{\"name\": \"ဆန်\", \"price\": 3500}, {\"name\": \"ဆီ\", \"price\": 8000}], 5000])))",
+       "expectedOutput": "[\"ဆန်\"]"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(cheapNames(...[[{\"name\": \"ဆား\", \"price\": 500}], 1000])))",
+       "expectedOutput": "[\"ဆား\"]"
+      }
+     ],
+     "hintsMm": [
+      "အရင် filter ပြီးမှ map လုပ်ပါ။",
+      "map က name ကိုပဲ ထုတ်ယူပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-106",
+     "type": "function",
+     "titleMm": "အရောင်းစုစုပေါင်း reduce ဖြင့်",
+     "titleEn": "",
+     "promptMm": "အရောင်းပမာဏ array ကိုလက်ခံပြီး reduce နဲ့ စုစုပေါင်း ပြန်ပေးတဲ့ totalSales function ရေးပါ။ array အလွတ်ဆို 0 ပြန်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function totalSales(sales) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function totalSales(sales) {\n  return sales.reduce((sum, x) => sum + x, 0);\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(totalSales(...[[5000, 3000, 2000]])))",
+       "expectedOutput": "10000"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(totalSales(...[[]])))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "စတင်တန်ဖိုး 0 ပေးမှ အလွတ်မှာ error မတက်ပါဘူး။",
+      "sum + x က စုစည်းပုံပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-107",
+     "type": "project",
+     "titleMm": "ဈေးအကြီးဆုံး ပစ္စည်း",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းသုံးခုကို ဈေးအကြီးကနေ အငယ်စီပြီး အကြီးဆုံးနာမည်နဲ့ ဈေးကို ထုတ်ပါ။ ဆီ 8000 ကျပ် ထွက်ရပါမယ်။ မူရင်းစာရင်းကို copy ယူပြီးမှ sort လုပ်ပါ။",
+     "promptEn": "",
+     "starterCode": "let products = [{name:\"ဆန်\",price:3500},{name:\"ဆီ\",price:8000},{name:\"ဆား\",price:500}];\n// စီထုတ်ပါ\n",
+     "solutionCode": "let products = [{name:\"ဆန်\",price:3500},{name:\"ဆီ\",price:8000},{name:\"ဆား\",price:500}];\nlet sorted = [...products].sort((a, b) => b.price - a.price);\nconsole.log(`${sorted[0].name} ${sorted[0].price} ကျပ်`);\n",
+     "expectedOutput": "ဆီ 8000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "b.price - a.price က အကြီးကနေ အငယ် စီပါတယ်။",
+      "[...products] က copy ယူတာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    },
+    {
+     "id": "js-108",
+     "type": "project",
+     "titleMm": "အရောင်း အစီရင်ခံစာ",
+     "titleEn": "",
+     "promptMm": "အရောင်းစာရင်း [12000, 8000, 15000, 5000] ကနေ 10000 နဲ့အထက် အရောင်းအရေအတွက်နဲ့ စုစုပေါင်းကို ထုတ်ပါ။ 10000+ အရောင်း 2 ကြိမ် နဲ့ စုစုပေါင်း 40000 ကျပ် နှစ်ကြောင်း ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let sales = [12000, 8000, 15000, 5000];\n// အစီရင်ခံစာ ထုတ်ပါ\n",
+     "solutionCode": "let sales = [12000, 8000, 15000, 5000];\nlet big = sales.filter(s => s >= 10000);\nlet total = sales.reduce((sum, x) => sum + x, 0);\nconsole.log(`10000+ အရောင်း ${big.length} ကြိမ်`);\nconsole.log(`စုစုပေါင်း ${total} ကျပ်`);\n",
+     "expectedOutput": "10000+ အရောင်း 2 ကြိမ်\nစုစုပေါင်း 40000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "filter နဲ့ ကြီးတာတွေကို ရွေးပါ။",
+      "reduce နဲ့ စုစုပေါင်း တွက်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    }
+   ]
+  },
+  {
+   "id": "javascript-10-mini-projects",
+   "titleMm": "စီမံကိန်းအသေးများ",
+   "titleEn": "10-mini-projects",
+   "exercises": [
+    {
+     "id": "js-109",
+     "type": "predict",
+     "titleMm": "cart စုစုပေါင်း ခန့်မှန်းခြင်း",
+     "titleEn": "",
+     "promptMm": "cart ထဲက ပစ္စည်းတစ်ခုချင်းရဲ့ price × qty ကို ပေါင်းထားပါတယ်။ စုစုပေါင်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let cart = [{name:\"ဆန်\",price:3500,qty:2},{name:\"ဆီ\",price:8000,qty:1}];\nlet total = 0;\nfor (let item of cart) {\n  total += item.price * item.qty;\n}\nconsole.log(total);\n",
+     "solutionCode": "let cart = [{name:\"ဆန်\",price:3500,qty:2},{name:\"ဆီ\",price:8000,qty:1}];\nlet total = 0;\nfor (let item of cart) {\n  total += item.price * item.qty;\n}\nconsole.log(total);\n",
+     "expectedOutput": "15000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဆန်က 7000၊ ဆီက 8000 ပါ။",
+      "နှစ်ခုပေါင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-110",
+     "type": "predict",
+     "titleMm": "ပျမ်းမျှအဆင့် ခန့်မှန်းခြင်း",
+     "titleEn": "",
+     "promptMm": "ပျမ်းမျှကို တွက်ပြီး ternary နဲ့ အဆင့်ခွဲထားပါတယ်။ ဘာထွက်မလဲ ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "let scores = [70, 85, 90];\nlet avg = scores.reduce((sum, x) => sum + x, 0) / scores.length;\nconsole.log(avg >= 80 ? \"ဂုဏ်ထူးအဆင့်\" : \"သာမန်\");\n",
+     "solutionCode": "let scores = [70, 85, 90];\nlet avg = scores.reduce((sum, x) => sum + x, 0) / scores.length;\nconsole.log(avg >= 80 ? \"ဂုဏ်ထူးအဆင့်\" : \"သာမန်\");\n",
+     "expectedOutput": "ဂုဏ်ထူးအဆင့်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပေါင်းလဒ် 245 ကို 3 နဲ့ စားရင် 81 ကျော်ပါတယ်။",
+      "80 နဲ့အထက်မို့ ပထမစာသား ရွေးပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "predict-output"
+    },
+    {
+     "id": "js-111",
+     "type": "fix",
+     "titleMm": "လက်ကျန် စစ်ဆေးမှု ပြင်ခြင်း",
+     "titleEn": "",
+     "promptMm": "လက်ကျန် 5 ခု ရှိပြီး 5 ခု မှာရင် ရရမှာဖြစ်ပေမယ့် မလောက်ဘူး ပြနေပါတယ်။ မှာလို့ရသည် ထွက်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let stock = 5;\nlet order = 5;\nif (order < stock) {\n  console.log(\"မှာလို့ရသည်\");\n} else {\n  console.log(\"လက်ကျန်မလောက်\");\n}\n",
+     "solutionCode": "let stock = 5;\nlet order = 5;\nif (order <= stock) {\n  console.log(\"မှာလို့ရသည်\");\n} else {\n  console.log(\"လက်ကျန်မလောက်\");\n}\n",
+     "expectedOutput": "မှာလို့ရသည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အတိအကျ တူရင်လည်း မှာလို့ရပါတယ်။",
+      "< အစား <= သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-112",
+     "type": "fix",
+     "titleMm": "ကားခ တွက်မှု ပြင်ခြင်း",
+     "titleEn": "",
+     "promptMm": "ခရီးသည် 4 ယောက်၊ တစ်ယောက် 500 ကျပ်ဆို 2000 ရရမှာကို 504 ထွက်နေပါတယ်။ မြောက်ခြင်းအဖြစ် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "let passengers = 4;\nlet fare = 500;\nconsole.log(fare + passengers);\n",
+     "solutionCode": "let passengers = 4;\nlet fare = 500;\nconsole.log(fare * passengers);\n",
+     "expectedOutput": "2000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စုစုပေါင်းက တစ်ယောက်နှုန်း × လူဦးရေပါ။",
+      "+ အစား * သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fix-bug"
+    },
+    {
+     "id": "js-113",
+     "type": "fill",
+     "titleMm": "အကြွေး လက်ကျန် ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ တွက်ချက်မှု ဖြည့်ပါ။ အကြွေး 50000 ထဲက 20000 ဆပ်ပြီးရင် ကျန်ငွေ 30000 ကျပ် ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let debt = 50000;\nlet paid = 20000;\nlet remaining = ____;\nconsole.log(`ကျန်ငွေ ${remaining} ကျပ်`);\n",
+     "solutionCode": "let debt = 50000;\nlet paid = 20000;\nlet remaining = debt - paid;\nconsole.log(`ကျန်ငွေ ${remaining} ကျပ်`);\n",
+     "expectedOutput": "ကျန်ငွေ 30000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကျန်ငွေ = အကြွေး - ဆပ်ပြီးငွေ ပါ။",
+      "debt - paid လို့ ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-114",
+     "type": "fill",
+     "titleMm": "လျှော့ဈေး ရာခိုင်နှုန်း ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "___ နေရာမှာ တွက်ချက်မှု ဖြည့်ပါ။ 20000 တန်ကို 15% လျှော့ရင် 17000 ကျပ် ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let price = 20000;\nlet finalPrice = price - ____;\nconsole.log(`${finalPrice} ကျပ်`);\n",
+     "solutionCode": "let price = 20000;\nlet finalPrice = price - price * 15 / 100;\nconsole.log(`${finalPrice} ကျပ်`);\n",
+     "expectedOutput": "17000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လျှော့ပမာဏက price × 15 ÷ 100 ပါ။",
+      "3000 လျှော့ရပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "fill-blank"
+    },
+    {
+     "id": "js-115",
+     "type": "function",
+     "titleMm": "cart စုစုပေါင်း function",
+     "titleEn": "",
+     "promptMm": "{price, qty} object array ကိုလက်ခံပြီး စုစုပေါင်း ပြန်ပေးတဲ့ cartTotal function ရေးပါ။ reduce သို့မဟုတ် loop သုံးနိုင်ပါတယ်။",
+     "promptEn": "",
+     "starterCode": "function cartTotal(cart) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function cartTotal(cart) {\n  return cart.reduce((sum, item) => sum + item.price * item.qty, 0);\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(cartTotal(...[[{\"price\": 3500, \"qty\": 2}, {\"price\": 8000, \"qty\": 1}]])))",
+       "expectedOutput": "15000"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(cartTotal(...[[]])))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "တစ်ခုချင်းရဲ့ price × qty ကို ပေါင်းပါ။",
+      "စတင်တန်ဖိုး 0 ပေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-116",
+     "type": "function",
+     "titleMm": "အမှတ်အဆင့် function",
+     "titleEn": "",
+     "promptMm": "အမှတ်ကိုလက်ခံပြီး 75+ ဆို ဂုဏ်ထူး၊ 40+ ဆို အောင်၊ ကျန်ရင် ကျ ပြန်ပေးတဲ့ resultOf function ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "function resultOf(score) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function resultOf(score) {\n  if (score >= 75) return \"ဂုဏ်ထူး\";\n  if (score >= 40) return \"အောင်\";\n  return \"ကျ\";\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(resultOf(...[80])))",
+       "expectedOutput": "\"ဂုဏ်ထူး\""
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(resultOf(...[50])))",
+       "expectedOutput": "\"အောင်\""
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(resultOf(...[30])))",
+       "expectedOutput": "\"ကျ\""
+      }
+     ],
+     "hintsMm": [
+      "အမြင့်ဆုံးအဆင့်ကနေ စစစ်ပါ။",
+      "75 အတိအကျလည်း ဂုဏ်ထူးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-117",
+     "type": "function",
+     "titleMm": "လက်ကျန် စစ်ဆေး function",
+     "titleEn": "",
+     "promptMm": "လက်ကျန်နဲ့ မှာယူအရေအတွက်ကို လက်ခံပြီး လုံလောက်ရင် true ပြန်ပေးတဲ့ hasEnoughStock function ရေးပါ။ အတိအကျ တူရင်လည်း true ဖြစ်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "function hasEnoughStock(stock, order) {\n  // ဒီမှာ ရေးပါ\n}\n",
+     "solutionCode": "function hasEnoughStock(stock, order) {\n  return order <= stock;\n}\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "console.log(JSON.stringify(hasEnoughStock(...[5, 5])))",
+       "expectedOutput": "true"
+      },
+      {
+       "name": "test-2",
+       "code": "console.log(JSON.stringify(hasEnoughStock(...[5, 6])))",
+       "expectedOutput": "false"
+      },
+      {
+       "name": "test-3",
+       "code": "console.log(JSON.stringify(hasEnoughStock(...[10, 3])))",
+       "expectedOutput": "true"
+      }
+     ],
+     "hintsMm": [
+      "order က stock နဲ့အောက် ဖြစ်ရပါမယ်။",
+      "နှိုင်းယှဉ်မှုကို တိုက်ရိုက် return လုပ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 2,
+     "contentType": "write-function"
+    },
+    {
+     "id": "js-118",
+     "type": "project",
+     "titleMm": "ပြေစာအပြည့်အစုံ",
+     "titleEn": "",
+     "promptMm": "cart [{name:ဆန်,price:3500,qty:2},{name:ဆား,price:500,qty:3}] အတွက် ပစ္စည်းတစ်ခုချင်း ကြောင်းနဲ့ စုစုပေါင်း ထုတ်ပါ။ ဆန် x 2 = 7000 ကျပ် / ဆား x 3 = 1500 ကျပ် / စုစုပေါင်း 8500 ကျပ် သုံးကြောင်း ထွက်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "let cart = [{name:\"ဆန်\",price:3500,qty:2},{name:\"ဆား\",price:500,qty:3}];\n// ပြေစာ ထုတ်ပါ\n",
+     "solutionCode": "let cart = [{name:\"ဆန်\",price:3500,qty:2},{name:\"ဆား\",price:500,qty:3}];\nlet total = 0;\nfor (let item of cart) {\n  let lineTotal = item.price * item.qty;\n  total += lineTotal;\n  console.log(`${item.name} x ${item.qty} = ${lineTotal} ကျပ်`);\n}\nconsole.log(`စုစုပေါင်း ${total} ကျပ်`);\n",
+     "expectedOutput": "ဆန် x 2 = 7000 ကျပ်\nဆား x 3 = 1500 ကျပ်\nစုစုပေါင်း 8500 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "loop ထဲမှာ ကြောင်းတစ်ခုချင်း ထုတ်ပါ။",
+      "total ကို loop ထဲမှာ စုသွားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    },
+    {
+     "id": "js-119",
+     "type": "project",
+     "titleMm": "လစာနှင့် အကြွေး စီမံခြင်း",
+     "titleEn": "",
+     "promptMm": "လစာ 450000၊ အကြွေးဆပ်ရမှာ 100000၊ အိမ်လခ 150000 ဖြစ်ပါတယ်။ ကျန်ငွေ 200000 ကျပ် နဲ့ ကျန်ငွေ လုံလောက်သည် နှစ်ကြောင်း ထုတ်ပါ။ ကျန်ငွေ 100000 နဲ့အထက်ဆို လုံလောက်သည်လို့ သတ်မှတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "let salary = 450000;\nlet debtPayment = 100000;\nlet rent = 150000;\n// တွက်ထုတ်ပါ\n",
+     "solutionCode": "let salary = 450000;\nlet debtPayment = 100000;\nlet rent = 150000;\nlet remaining = salary - debtPayment - rent;\nconsole.log(`ကျန်ငွေ ${remaining} ကျပ်`);\nconsole.log(remaining >= 100000 ? \"ကျန်ငွေ လုံလောက်သည်\" : \"ကျန်ငွေ နည်းနေသည်\");\n",
+     "expectedOutput": "ကျန်ငွေ 200000 ကျပ်\nကျန်ငွေ လုံလောက်သည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လစာထဲက နှစ်ခုလုံး နှုတ်ပါ။",
+      "ternary နဲ့ အခြေအနေ ထုတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    },
+    {
+     "id": "js-120",
+     "type": "project",
+     "titleMm": "ဘတ်စ်ကားခနှင့် အကြွေ",
+     "titleEn": "",
+     "promptMm": "ခရီးသည် 3 ယောက်၊ တစ်ယောက် ကားခ 400 ကျပ်ဖြစ်ပြီး 2000 ကျပ်ပေးထားပါတယ်။ ကားခ စုစုပေါင်း 1200 ကျပ် နဲ့ အကြွေ 800 ကျပ် နှစ်ကြောင်း ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "let passengers = 3;\nlet farePerPerson = 400;\nlet paid = 2000;\n// တွက်ထုတ်ပါ\n",
+     "solutionCode": "let passengers = 3;\nlet farePerPerson = 400;\nlet paid = 2000;\nlet totalFare = passengers * farePerPerson;\nlet change = paid - totalFare;\nconsole.log(`ကားခ စုစုပေါင်း ${totalFare} ကျပ်`);\nconsole.log(`အကြွေ ${change} ကျပ်`);\n",
+     "expectedOutput": "ကားခ စုစုပေါင်း 1200 ကျပ်\nအကြွေ 800 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စုစုပေါင်းကို အရင်တွက်ပါ။",
+      "အကြွေ = ပေးငွေ - စုစုပေါင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/js",
+     "difficulty": 3,
+     "contentType": "project"
+    }
+   ]
+  }
+ ]
+}

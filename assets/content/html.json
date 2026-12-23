@@ -1,0 +1,2271 @@
+{
+ "packId": "html-css-basics",
+ "language": "html",
+ "titleMm": "HTML/CSS အခြေခံ",
+ "titleEn": "HTML/CSS Basics",
+ "version": 1,
+ "chapters": [
+  {
+   "id": "html-01-structure-text",
+   "titleMm": "HTML အခြေခံဖွဲ့စည်းပုံနှင့် စာသား",
+   "titleEn": "01-structure-text",
+   "exercises": [
+    {
+     "id": "html-001",
+     "type": "project",
+     "titleMm": "ခေါင်းစဉ်နှင့် စာပိုဒ် ဘာပေါ်မလဲ",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ HTML ကို browser တွင် ဖွင့်လျှင် ဘယ်စာသားက အကြီးဆုံး ခေါင်းစဉ်အဖြစ် ပေါ်မည်နည်း၊ ဘယ်စာသားက စာပိုဒ်အဖြစ် ပေါ်မည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<!DOCTYPE html>\n<html>\n<head><title>ရွှေဆိုင်</title></head>\n<body>\n<h1>ရွှေမြန်မာ ဆိုင်</h1>\n<p>နေ့တိုင်း မနက် ၈ နာရီမှ ည ၉ နာရီအထိ ဖွင့်ပါသည်။</p>\n</body>\n</html>",
+     "solutionCode": "<!DOCTYPE html>\n<html>\n<head><title>ရွှေဆိုင်</title></head>\n<body>\n<h1>ရွှေမြန်မာ ဆိုင်</h1>\n<p>နေ့တိုင်း မနက် ၈ နာရီမှ ည ၉ နာရီအထိ ဖွင့်ပါသည်။</p>\n</body>\n</html>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "h1 သည် အကြီးဆုံး ခေါင်းစဉ် ဖြစ်သည်။",
+      "p သည် ပုံမှန် စာပိုဒ် ဖြစ်သည်။",
+      "title သည် tab ပေါ်တွင် ပေါ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<!DOCTYPE html>",
+      "<h1>ရွှေမြန်မာ ဆိုင်</h1>",
+      "<p>",
+      "<title>ရွှေဆိုင်</title>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-002",
+     "type": "project",
+     "titleMm": "အလေးပေးစာသားနှင့် မျဉ်းခွဲ",
+     "titleEn": "",
+     "promptMm": "strong၊ em၊ br နှင့် hr တို့က စာသားကို မည်သို့ ပြမည်နည်း ခန့်မှန်းပါ။ ဘယ်အပိုင်းက ထူထူ၊ ဘယ်အပိုင်းက စောင်းစောင်း ပေါ်မည်နည်း။",
+     "promptEn": "",
+     "starterCode": "<body>\n<p><strong>အထူးလျှော့စျေး</strong> ဒီနေ့တစ်ရက်သာ<br>\n<em>ပစ္စည်းအရေအတွက် ကန့်သတ်ထားပါသည်</em></p>\n<hr>\n<p>ဆိုင်လိပ်စာ - လမ်း ၃၀၊ ရန်ကုန်</p>\n</body>",
+     "solutionCode": "<body>\n<p><strong>အထူးလျှော့စျေး</strong> ဒီနေ့တစ်ရက်သာ<br>\n<em>ပစ္စည်းအရေအတွက် ကန့်သတ်ထားပါသည်</em></p>\n<hr>\n<p>ဆိုင်လိပ်စာ - လမ်း ၃၀၊ ရန်ကုန်</p>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "strong က အရေးကြီးကြောင်း ပြပြီး ထူထူ ပေါ်တတ်သည်။",
+      "em က အလေးပေးပြီး စောင်းစောင်း ပေါ်တတ်သည်။",
+      "br က စာကြောင်းသစ်၊ hr က မျဉ်းခွဲ ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<strong>အထူးလျှော့စျေး</strong>",
+      "<em>",
+      "<br>",
+      "<hr>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-003",
+     "type": "project",
+     "titleMm": "မပိတ်ထားသော ခေါင်းစဉ် ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "ကျောင်းကြေညာချက်တွင် h1 နှင့် p တက်ဂ်များ မှန်ကန်စွာ မပိတ်ထားပါ။ ခေါင်းစဉ်နှင့် စာပိုဒ် သီးခြား ပေါ်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<body>\n<h1>ကျောင်းပိတ်ရက် ကြေညာချက်\n<p>မနက်ဖြန် ကျောင်းတစ်ရက် ပိတ်ပါမည်။</h1>\n</body>",
+     "solutionCode": "<body>\n<h1>ကျောင်းပိတ်ရက် ကြေညာချက်</h1>\n<p>မနက်ဖြန် ကျောင်းတစ်ရက် ပိတ်ပါမည်။</p>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဖွင့်ထားသော တက်ဂ်တိုင်းကို သူ့အစဉ်အတိုင်း ပိတ်ရသည်။",
+      "h1 ကို စာပိုဒ် မစခင် ပိတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<h1>ကျောင်းပိတ်ရက် ကြေညာချက်</h1>",
+      "<p>မနက်ဖြန်",
+      "</p>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-004",
+     "type": "project",
+     "titleMm": "စာမျက်နှာ အရိုး ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "title ကို head အတွင်း ထားပြီး မြင်ရသော စာသားအားလုံးကို body အတွင်း ထားကာ DOCTYPE ဖြင့် စတင်သော မှန်ကန်သည့် စာမျက်နှာ ဖြစ်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<html>\n<title>ဈေးဆိုင်</title>\n<h1>ဈေးဆိုင်</h1>\n<head></head>\n<body><p>ကြိုဆိုပါသည်</p></body>\n</html>",
+     "solutionCode": "<!DOCTYPE html>\n<html>\n<head><title>ဈေးဆိုင်</title></head>\n<body>\n<h1>ဈေးဆိုင်</h1>\n<p>ကြိုဆိုပါသည်</p>\n</body>\n</html>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပထမဆုံး စာကြောင်းမှာ DOCTYPE ရှိရသည်။",
+      "title သည် head ထဲတွင်သာ ရှိရသည်။",
+      "h1 သည် body ထဲသို့ ရွှေ့ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<!DOCTYPE html>",
+      "<head><title>ဈေးဆိုင်</title></head>",
+      "<body>",
+      "<h1>ဈေးဆိုင်</h1>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-005",
+     "type": "project",
+     "titleMm": "b နှင့် i အစား strong နှင့် em သုံးပါ",
+     "titleEn": "",
+     "promptMm": "အရေးကြီးသော စျေးနှုန်းကို strong ဖြင့်၊ မှတ်ချက်ကို em ဖြင့် ပြရန် b နှင့် i တက်ဂ်များကို အစားထိုးပါ။ b နှင့် i မကျန်ရပါ။",
+     "promptEn": "",
+     "starterCode": "<p>ဒီနေ့စျေး <b>၅,၀၀၀ ကျပ်</b> ဖြစ်ပြီး <i>လက်ကားစျေး သီးခြားရှိပါသည်</i>။</p>",
+     "solutionCode": "<p>ဒီနေ့စျေး <strong>၅,၀၀၀ ကျပ်</strong> ဖြစ်ပြီး <em>လက်ကားစျေး သီးခြားရှိပါသည်</em>။</p>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "strong က အရေးကြီးမှုကို ဆိုလိုသည်။",
+      "em က အလေးပေးမှုကို ဆိုလိုသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<strong>၅,၀၀၀ ကျပ်</strong>",
+      "<em>လက်ကားစျေး",
+      "<p>"
+     ],
+     "htmlForbidden": [
+      "<b>",
+      "<i>"
+     ]
+    },
+    {
+     "id": "html-006",
+     "type": "project",
+     "titleMm": "စာမျက်နှာ အရိုး ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "___ နေရာများတွင် DOCTYPE၊ html၊ head၊ title နှင့် body တို့ကို မှန်ကန်စွာ ဖြည့်ပြီး လက်ဖက်ရည်ဆိုင် စာမျက်နှာ ဖြစ်အောင် လုပ်ပါ။",
+     "promptEn": "",
+     "starterCode": "<____ html>\n<____>\n<head><____>လက်ဖက်ရည်ဆိုင်</____></head>\n<____>\n<h1>လက်ဖက်ရည်ဆိုင်</h1>\n</____>\n</html>",
+     "solutionCode": "<!DOCTYPE html>\n<html>\n<head><title>လက်ဖက်ရည်ဆိုင်</title></head>\n<body>\n<h1>လက်ဖက်ရည်ဆိုင်</h1>\n</body>\n</html>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "DOCTYPE က browser ကို HTML5 ဖြစ်ကြောင်း ပြောသည်။",
+      "မြင်ရသော အကြောင်းအရာသည် body ထဲတွင် ရှိသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<!DOCTYPE html>",
+      "<html>",
+      "<title>လက်ဖက်ရည်ဆိုင်</title>",
+      "<body>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-007",
+     "type": "project",
+     "titleMm": "ခေါင်းစဉ် အဆင့်များ ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "ဆိုင်၏ အဓိကခေါင်းစဉ်ကို h1၊ အပိုင်းခေါင်းစဉ်ကို h2၊ အသေးစိတ်ခေါင်းစဉ်ကို h3 ဖြင့် ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<____>မြန်မာ့အစားအစာ ဆိုင်</____>\n<____>မနက်စာ</____>\n<____>မုန့်ဟင်းခါး</____>\n<p>ငါးဟင်းရည်ဖြင့် ချက်ထားပါသည်။</p>",
+     "solutionCode": "<h1>မြန်မာ့အစားအစာ ဆိုင်</h1>\n<h2>မနက်စာ</h2>\n<h3>မုန့်ဟင်းခါး</h3>\n<p>ငါးဟင်းရည်ဖြင့် ချက်ထားပါသည်။</p>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "နံပါတ် သေးလေ ခေါင်းစဉ် ကြီးလေ ဖြစ်သည်။",
+      "အဆင့်ကို မကျော်ဘဲ h1 ပြီးလျှင် h2 သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<h1>မြန်မာ့အစားအစာ ဆိုင်</h1>",
+      "<h2>မနက်စာ</h2>",
+      "<h3>မုန့်ဟင်းခါး</h3>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-008",
+     "type": "project",
+     "titleMm": "လိပ်စာတွင် စာကြောင်းခွဲ ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "ဆိုင်နာမည်ကို strong၊ လိပ်စာစာကြောင်းများကို br ဖြင့် ခွဲပြီး အောက်တွင် hr မျဉ်းခွဲ ထည့်ရန် ___ များကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<p><____>ပန်းဆိုင်</____><____>\nအမှတ် ၁၂၊ ဗိုလ်ချုပ်လမ်း<____>\nမန္တလေးမြို့</p>\n<____>",
+     "solutionCode": "<p><strong>ပန်းဆိုင်</strong><br>\nအမှတ် ၁၂၊ ဗိုလ်ချုပ်လမ်း<br>\nမန္တလေးမြို့</p>\n<hr>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "br နှင့် hr တွင် ပိတ်တက်ဂ် မလိုပါ။",
+      "စာကြောင်းသစ် စလိုသည့်နေရာတွင် br ထားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<strong>ပန်းဆိုင်</strong>",
+      "<br>",
+      "<hr>",
+      "မန္တလေးမြို့"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-009",
+     "type": "project",
+     "titleMm": "ဆိုင် မိတ်ဆက် စာမျက်နှာ",
+     "titleEn": "",
+     "promptMm": "DOCTYPE မှ စပြီး ဆိုင်မိတ်ဆက် စာမျက်နှာတစ်ခု ဆောက်ပါ။ h1 ဆိုင်နာမည်၊ p မိတ်ဆက်၊ strong ဖွင့်ချိန်၊ em မှတ်ချက်၊ hr နှင့် h2 ဆက်သွယ်ရန် အပိုင်း ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<!DOCTYPE html>\n<html>\n<head><title>ဆိုင်</title></head>\n<body>\n<!-- ဒီမှာ ဆောက်ပါ -->\n</body>\n</html>",
+     "solutionCode": "<!DOCTYPE html>\n<html>\n<head><title>ရွှေလက်ရာ ဆိုင်</title></head>\n<body>\n<h1>ရွှေလက်ရာ ဆိုင်</h1>\n<p>မြန်မာ့လက်မှုပစ္စည်းများကို ရောင်းချပါသည်။</p>\n<p>ဖွင့်ချိန် - <strong>မနက် ၉ နာရီ မှ ည ၈ နာရီ</strong></p>\n<p><em>တနင်္ဂနွေနေ့ ပိတ်ပါသည်</em></p>\n<hr>\n<h2>ဆက်သွယ်ရန်</h2>\n<p>ဖုန်း - 09-123456789</p>\n</body>\n</html>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် h1 နှင့် မိတ်ဆက် p ကို ရေးပါ။",
+      "ဖွင့်ချိန်ကို strong ဖြင့် ထင်ရှားစေပါ။",
+      "hr ပြီးမှ ဆက်သွယ်ရန် အပိုင်းကို ထားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "<!DOCTYPE html>",
+      "<h1>",
+      "<strong>",
+      "<em>",
+      "<hr>",
+      "<h2>ဆက်သွယ်ရန်</h2>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-010",
+     "type": "project",
+     "titleMm": "ကျောင်း ကြေညာချက် စာမျက်နှာ",
+     "titleEn": "",
+     "promptMm": "ကျောင်းကြေညာချက် စာမျက်နှာ ဆောက်ပါ။ h1 ကျောင်းနာမည်၊ h2 ကြေညာချက်ခေါင်းစဉ်၊ p အသေးစိတ်၊ br ဖြင့် ခွဲထားသော နေ့ရက်နှင့် အချိန်၊ hr ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<body>\n<!-- ကြေညာချက် ဒီမှာ ရေးပါ -->\n</body>",
+     "solutionCode": "<!DOCTYPE html>\n<html>\n<head><title>ပညာရေး ကျောင်း</title></head>\n<body>\n<h1>ပညာရေး ကျောင်း</h1>\n<h2>မိဘဆရာ အစည်းအဝေး</h2>\n<p>ကျောင်းသားမိဘများ အားလုံး တက်ရောက်ပေးကြပါရန် ဖိတ်ခေါ်ပါသည်။</p>\n<p>နေ့ရက် - စနေနေ့<br>\nအချိန် - မနက် ၁၀ နာရီ</p>\n<hr>\n<p><strong>ကျောင်းရုံးခန်း</strong> မှ ထုတ်ပြန်သည်။</p>\n</body>\n</html>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကျောင်းနာမည်က h1၊ ကြေညာချက်က h2 ဖြစ်သည်။",
+      "နေ့ရက်နှင့် အချိန်ကို br ဖြင့် ခွဲပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "<h1>ပညာရေး ကျောင်း</h1>",
+      "<h2>မိဘဆရာ အစည်းအဝေး</h2>",
+      "<br>",
+      "<hr>",
+      "<strong>"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "html-02-links-images-lists",
+   "titleMm": "လင့်ခ်၊ ပုံနှင့် စာရင်း",
+   "titleEn": "02-links-images-lists",
+   "exercises": [
+    {
+     "id": "html-011",
+     "type": "project",
+     "titleMm": "လင့်ခ်နှင့် ပုံ ဘာပေါ်မလဲ",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ ကုဒ်တွင် နှိပ်နိုင်သော စာသား ဘယ်ဟာနည်း၊ ပုံ မပေါ်လျှင် ဘယ်စာသား ပေါ်မည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<p><a href=\"https://www.atuthin.com/\">AtuThin တွင် သင်ယူပါ</a></p>\n<img src=\"shop.jpg\" alt=\"ဆိုင်ရှေ့မြင်ကွင်း\">",
+     "solutionCode": "<p><a href=\"https://www.atuthin.com/\">AtuThin တွင် သင်ယူပါ</a></p>\n<img src=\"shop.jpg\" alt=\"ဆိုင်ရှေ့မြင်ကွင်း\">",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "a တက်ဂ်၏ အတွင်းစာသားက နှိပ်နိုင်သည်။",
+      "alt သည် ပုံအစား ပြသော စာသား ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<a href=\"https://www.atuthin.com/\">",
+      "AtuThin တွင် သင်ယူပါ</a>",
+      "src=\"shop.jpg\"",
+      "alt=\"ဆိုင်ရှေ့မြင်ကွင်း\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-012",
+     "type": "project",
+     "titleMm": "အမှတ်စဉ် စာရင်းနှင့် အစက်စာရင်း",
+     "titleEn": "",
+     "promptMm": "ul နှင့် ol နှစ်ခုအနက် ဘယ်တစ်ခုက နံပါတ်တပ်၍ ပေါ်မည်နည်း၊ ဘယ်တစ်ခုက အစက်ဖြင့် ပေါ်မည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<ul>\n<li>လက်ဖက်ရည်</li>\n<li>ကော်ဖီ</li>\n</ul>\n<ol>\n<li>ဆိုင်သို့ လာပါ</li>\n<li>မှာယူပါ</li>\n<li>ငွေရှင်းပါ</li>\n</ol>",
+     "solutionCode": "<ul>\n<li>လက်ဖက်ရည်</li>\n<li>ကော်ဖီ</li>\n</ul>\n<ol>\n<li>ဆိုင်သို့ လာပါ</li>\n<li>မှာယူပါ</li>\n<li>ငွေရှင်းပါ</li>\n</ol>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ol သည် ordered list ဖြစ်၍ နံပါတ် ပေါ်သည်။",
+      "ul သည် unordered list ဖြစ်၍ အစက် ပေါ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<ul>",
+      "<ol>",
+      "<li>လက်ဖက်ရည်</li>",
+      "<li>ငွေရှင်းပါ</li>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-013",
+     "type": "project",
+     "titleMm": "လင့်ခ် attribute အမှား ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "လင့်ခ် အလုပ်မလုပ်ပါ။ href attribute စာလုံးပေါင်း အမှားကို ပြင်ပြီး AtuThin သို့ သွားသော လင့်ခ် ဖြစ်အောင် လုပ်ပါ။",
+     "promptEn": "",
+     "starterCode": "<p><a herf=\"https://www.atuthin.com/\">သင်ခန်းစာများ ကြည့်ရန်</a></p>",
+     "solutionCode": "<p><a href=\"https://www.atuthin.com/\">သင်ခန်းစာများ ကြည့်ရန်</a></p>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လင့်ခ်လိပ်စာကို href တွင် ရေးရသည်။",
+      "attribute နာမည် တစ်လုံးမှားလျှင် browser က နားမလည်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "href=\"https://www.atuthin.com/\"",
+      "သင်ခန်းစာများ ကြည့်ရန်</a>",
+      "<a "
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-014",
+     "type": "project",
+     "titleMm": "ပုံ alt အမှား ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "ပုံတွင် alt စာသား မှန်ကန်စွာ မရှိပါ။ atl ကို alt ဟု ပြင်ပြီး ကျောင်းပုံ၏ အဓိပ္ပာယ်ကို ဖော်ပြပါ။",
+     "promptEn": "",
+     "starterCode": "<img src=\"school.jpg\" atl=\"ကျောင်းအဆောက်အအုံ\">",
+     "solutionCode": "<img src=\"school.jpg\" alt=\"ကျောင်းအဆောက်အအုံ\">",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "alt သည် screen reader အတွက်လည်း အရေးကြီးသည်။",
+      "src က ပုံဖိုင်လမ်းကြောင်း ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<img",
+      "src=\"school.jpg\"",
+      "alt=\"ကျောင်းအဆောက်အအုံ\""
+     ],
+     "htmlForbidden": [
+      "atl="
+     ]
+    },
+    {
+     "id": "html-015",
+     "type": "project",
+     "titleMm": "စာရင်း ပိတ်တက်ဂ် ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "ဈေးဝယ်စာရင်းတွင် li နှင့် ul ပိတ်တက်ဂ်များ လွဲနေသည်။ ပစ္စည်း သုံးခု သီးခြား ပေါ်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<ul>\n<li>ဆန်\n<li>ဆီ</ul>\n<li>ဆား</li>",
+     "solutionCode": "<ul>\n<li>ဆန်</li>\n<li>ဆီ</li>\n<li>ဆား</li>\n</ul>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "li တစ်ခုချင်းစီကို ပိတ်ပြီးမှ နောက်တစ်ခု စပါ။",
+      "ul ကို နောက်ဆုံး li ပြီးမှ ပိတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<ul>",
+      "<li>ဆန်</li>",
+      "<li>ဆီ</li>",
+      "<li>ဆား</li>",
+      "</ul>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-016",
+     "type": "project",
+     "titleMm": "လင့်ခ် ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "___ များတွင် a၊ href နှင့် လင့်ခ်လိပ်စာကို ဖြည့်ပြီး ကျောင်းစာမျက်နှာသို့ သွားသော လင့်ခ် ဆောက်ပါ။",
+     "promptEn": "",
+     "starterCode": "<p><____ ____=\"school.html\">ကျောင်းအကြောင်း</____></p>",
+     "solutionCode": "<p><a href=\"school.html\">ကျောင်းအကြောင်း</a></p>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "a တက်ဂ်တွင် href attribute လိုသည်။",
+      "လင့်ခ်စာသားသည် a ၏ အတွင်းတွင် ရှိသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<a href=\"school.html\">",
+      "ကျောင်းအကြောင်း</a>",
+      "<p>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-017",
+     "type": "project",
+     "titleMm": "ပုံ ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "ပန်းပုံအတွက် img၊ src၊ alt နှင့် width တို့ကို ___ နေရာများတွင် ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<____ ____=\"flower.jpg\" ____=\"ပန်းခြံထဲက နှင်းဆီပန်း\" ____=\"300\">",
+     "solutionCode": "<img src=\"flower.jpg\" alt=\"ပန်းခြံထဲက နှင်းဆီပန်း\" width=\"300\">",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "img တွင် ပိတ်တက်ဂ် မလိုပါ။",
+      "alt ကို အမြဲ ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<img src=\"flower.jpg\"",
+      "alt=\"ပန်းခြံထဲက နှင်းဆီပန်း\"",
+      "width=\"300\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-018",
+     "type": "project",
+     "titleMm": "မှာယူနည်း အဆင့်စာရင်း ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "အစားအစာ မှာယူနည်း အဆင့် ၃ ဆင့်ကို နံပါတ်စာရင်းဖြင့် ပြရန် ol နှင့် li တို့ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<____>\n<____>menu ကို ရွေးပါ</____>\n<____>ဖုန်းဖြင့် မှာပါ</____>\n<____>အိမ်ရောက်မှ ငွေရှင်းပါ</____>\n</____>",
+     "solutionCode": "<ol>\n<li>menu ကို ရွေးပါ</li>\n<li>ဖုန်းဖြင့် မှာပါ</li>\n<li>အိမ်ရောက်မှ ငွေရှင်းပါ</li>\n</ol>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အစဉ်အတိုင်း လုပ်ရသော အဆင့်များအတွက် ol သုံးပါ။",
+      "အဆင့်တစ်ခုလျှင် li တစ်ခု ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<ol>",
+      "<li>menu ကို ရွေးပါ</li>",
+      "<li>ဖုန်းဖြင့် မှာပါ</li>",
+      "</ol>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-019",
+     "type": "project",
+     "titleMm": "ဆိုင် လမ်းညွှန်နှင့် ပစ္စည်းစာရင်း",
+     "titleEn": "",
+     "promptMm": "ဆိုင် စာမျက်နှာအပိုင်း ဆောက်ပါ။ h1၊ ဆိုင်ပုံ img alt ပါ၊ ပစ္စည်း ၃ ခု ul စာရင်း၊ ဈေးနှုန်းစာမျက်နှာသို့ a လင့်ခ် ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<body>\n<!-- ဆိုင်အပိုင်း ဆောက်ပါ -->\n</body>",
+     "solutionCode": "<body>\n<h1>နေခြည် စတိုးဆိုင်</h1>\n<img src=\"store.jpg\" alt=\"နေခြည် စတိုးဆိုင် ရှေ့မြင်ကွင်း\" width=\"400\">\n<h2>ရရှိနိုင်သော ပစ္စည်းများ</h2>\n<ul>\n<li>ဆန်နှင့် ဆီ</li>\n<li>ကော်ဖီနှင့် လက်ဖက်ခြောက်</li>\n<li>အိမ်သုံးပစ္စည်းများ</li>\n</ul>\n<p><a href=\"prices.html\">ဈေးနှုန်းစာရင်း ကြည့်ရန်</a></p>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပုံတိုင်းတွင် alt ရေးပါ။",
+      "ပစ္စည်းများကို li တစ်ခုချင်း ခွဲပါ။",
+      "လင့်ခ်စာသားက ဘယ်သို့သွားမည်ကို ရှင်းပြရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "<h1>နေခြည် စတိုးဆိုင်</h1>",
+      "alt=\"နေခြည် စတိုးဆိုင် ရှေ့မြင်ကွင်း\"",
+      "<ul>",
+      "<a href=\"prices.html\">"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-020",
+     "type": "project",
+     "titleMm": "ကျောင်း အသင်းစာရင်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းအသင်းများ စာမျက်နှာ ဆောက်ပါ။ h1၊ အသင်း ၃ ခု ul၊ ပါဝင်နည်း အဆင့် ၃ ဆင့် ol၊ စာရင်းသွင်းစာမျက်နှာသို့ လင့်ခ် ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<body>\n<!-- အသင်းစာရင်း ဆောက်ပါ -->\n</body>",
+     "solutionCode": "<body>\n<h1>ကျောင်း အသင်းများ</h1>\n<ul>\n<li>ဘောလုံးအသင်း</li>\n<li>ဂီတအသင်း</li>\n<li>သိပ္ပံအသင်း</li>\n</ul>\n<h2>ပါဝင်နည်း</h2>\n<ol>\n<li>အသင်းကို ရွေးပါ</li>\n<li>ဆရာထံ စာရင်းပေးပါ</li>\n<li>အစည်းအဝေး တက်ပါ</li>\n</ol>\n<p><a href=\"join.html\">စာရင်းသွင်းရန်</a></p>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အသင်းနာမည်များက အစဉ်မလိုသဖြင့် ul သုံးပါ။",
+      "ပါဝင်နည်းက အဆင့်ဖြစ်သဖြင့် ol သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "<h1>ကျောင်း အသင်းများ</h1>",
+      "<ul>",
+      "<ol>",
+      "<a href=\"join.html\">"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "html-03-tables",
+   "titleMm": "ဇယား",
+   "titleEn": "03-tables",
+   "exercises": [
+    {
+     "id": "html-021",
+     "type": "project",
+     "titleMm": "ဇယား ခေါင်းစဉ်နှင့် အချက်အလက်",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်းဇယားတွင် ဘယ်ဆဲလ်များက ခေါင်းစဉ်အဖြစ် ထူထူ ပေါ်မည်နည်း၊ ဘယ်ဆဲလ်များက ပုံမှန် အချက်အလက် ဖြစ်မည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<table>\n<tr><th>ပစ္စည်း</th><th>ဈေးနှုန်း</th></tr>\n<tr><td>ဆန်</td><td>၃,၅၀၀ ကျပ်</td></tr>\n<tr><td>ဆီ</td><td>၆,၀၀၀ ကျပ်</td></tr>\n</table>",
+     "solutionCode": "<table>\n<tr><th>ပစ္စည်း</th><th>ဈေးနှုန်း</th></tr>\n<tr><td>ဆန်</td><td>၃,၅၀၀ ကျပ်</td></tr>\n<tr><td>ဆီ</td><td>၆,၀၀၀ ကျပ်</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "th သည် table header ဖြစ်သည်။",
+      "td သည် ပုံမှန် ဆဲလ် ဖြစ်သည်။",
+      "tr သည် အတန်းတစ်တန်း ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<table>",
+      "<th>ပစ္စည်း</th>",
+      "<td>ဆန်</td>",
+      "<tr>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-022",
+     "type": "project",
+     "titleMm": "colspan က ဘာလုပ်သလဲ",
+     "titleEn": "",
+     "promptMm": "colspan=\"2\" ရှိသော ဆဲလ်က ကော်လံ ဘယ်နှစ်ခု နေရာယူမည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<table>\n<tr><th>အမည်</th><th>အမှတ်</th></tr>\n<tr><td>မောင်မောင်</td><td>၉၀</td></tr>\n<tr><td colspan=\"2\">ပျမ်းမျှ - ၉၀</td></tr>\n</table>",
+     "solutionCode": "<table>\n<tr><th>အမည်</th><th>အမှတ်</th></tr>\n<tr><td>မောင်မောင်</td><td>၉၀</td></tr>\n<tr><td colspan=\"2\">ပျမ်းမျှ - ၉၀</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "colspan က ဆဲလ်ကို ကော်လံများစွာ ဖြတ်ပြီး ကျယ်စေသည်။",
+      "2 ဆိုသည်မှာ ကော်လံ နှစ်ခု နေရာယူသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "colspan=\"2\"",
+      "ပျမ်းမျှ - ၉၀",
+      "<th>အမည်</th>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-023",
+     "type": "project",
+     "titleMm": "အတန်း ပိတ်တက်ဂ် ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "ဇယားတွင် tr ပိတ်တက်ဂ် လွဲနေသဖြင့် အတန်းများ ရောနေသည်။ ပစ္စည်း နှစ်ခု အတန်း နှစ်တန်း ဖြစ်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<table>\n<tr><th>ပစ္စည်း</th><th>အရေအတွက်</th>\n<tr><td>စာအုပ်</td><td>၁၀</td></tr>\n<tr><td>ဘောပင်</td><td>၂၀</td></tr>\n</table>",
+     "solutionCode": "<table>\n<tr><th>ပစ္စည်း</th><th>အရေအတွက်</th></tr>\n<tr><td>စာအုပ်</td><td>၁၀</td></tr>\n<tr><td>ဘောပင်</td><td>၂၀</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အတန်းတိုင်းကို </tr> ဖြင့် ပိတ်ပါ။",
+      "ခေါင်းစဉ်အတန်းကိုလည်း ပိတ်ရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<th>အရေအတွက်</th></tr>",
+      "<td>စာအုပ်</td>",
+      "<td>ဘောပင်</td>",
+      "</table>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-024",
+     "type": "project",
+     "titleMm": "ခေါင်းစဉ်ဆဲလ် ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "ပထမအတန်းသည် ခေါင်းစဉ်ဖြစ်သဖြင့် td အစား th သုံးရန် ပြင်ပါ။ ကျန်အတန်းများမှာ td အတိုင်း ထားပါ။",
+     "promptEn": "",
+     "starterCode": "<table>\n<tr><td>နေ့</td><td>ဘာသာရပ်</td></tr>\n<tr><td>တနင်္လာ</td><td>သင်္ချာ</td></tr>\n</table>",
+     "solutionCode": "<table>\n<tr><th>နေ့</th><th>ဘာသာရပ်</th></tr>\n<tr><td>တနင်္လာ</td><td>သင်္ချာ</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ခေါင်းစဉ်အတွက် th သုံးပါ။",
+      "အချက်အလက်အတွက် td သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<th>နေ့</th>",
+      "<th>ဘာသာရပ်</th>",
+      "<td>သင်္ချာ</td>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-025",
+     "type": "project",
+     "titleMm": "colspan စာလုံးပေါင်း ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "စုစုပေါင်းအတန်းက ကော်လံ နှစ်ခုလုံး ဖြတ်မနေပါ။ attribute စာလုံးပေါင်း အမှားကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<table>\n<tr><th>ပစ္စည်း</th><th>ဈေး</th></tr>\n<tr><td>မုန့်</td><td>၁,၀၀၀</td></tr>\n<tr><td colspn=\"2\">စုစုပေါင်း ၁,၀၀၀ ကျပ်</td></tr>\n</table>",
+     "solutionCode": "<table>\n<tr><th>ပစ္စည်း</th><th>ဈေး</th></tr>\n<tr><td>မုန့်</td><td>၁,၀၀၀</td></tr>\n<tr><td colspan=\"2\">စုစုပေါင်း ၁,၀၀၀ ကျပ်</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "attribute နာမည်မှာ colspan ဖြစ်သည်။",
+      "တန်ဖိုးက ဖြတ်မည့် ကော်လံအရေအတွက် ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "colspan=\"2\"",
+      "စုစုပေါင်း ၁,၀၀၀ ကျပ်",
+      "<th>ပစ္စည်း</th>"
+     ],
+     "htmlForbidden": [
+      "colspn"
+     ]
+    },
+    {
+     "id": "html-026",
+     "type": "project",
+     "titleMm": "ဈေးနှုန်းဇယား ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "table၊ tr၊ th၊ td တို့ကို ___ နေရာများတွင် ဖြည့်ပြီး ကော်ဖီဈေးနှုန်း ဇယား ဖြစ်အောင် လုပ်ပါ။",
+     "promptEn": "",
+     "starterCode": "<____>\n<____><____>အမျိုးအစား</____><____>ဈေးနှုန်း</____></____>\n<____><____>ကော်ဖီ</____><____>၂,၀၀၀ ကျပ်</____></____>\n</____>",
+     "solutionCode": "<table>\n<tr><th>အမျိုးအစား</th><th>ဈေးနှုန်း</th></tr>\n<tr><td>ကော်ဖီ</td><td>၂,၀၀၀ ကျပ်</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အပြင်ဆုံးမှာ table ရှိသည်။",
+      "အတန်းတိုင်းမှာ tr ရှိသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<table>",
+      "<th>အမျိုးအစား</th>",
+      "<td>ကော်ဖီ</td>",
+      "</table>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-027",
+     "type": "project",
+     "titleMm": "ဇယား ခေါင်းစဉ်စာ ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "ဇယား၏ အဓိပ္ပာယ်ကို caption ဖြင့် ဖော်ပြပြီး ခေါင်းစဉ်ဆဲလ်များကို th ဖြင့် ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<table>\n<____>၂၀၂၆ ခုနှစ် ကျောင်းသားအရေအတွက်</____>\n<tr><____>အတန်း</____><____>ကျောင်းသား</____></tr>\n<tr><td>Grade 10</td><td>၄၅ ယောက်</td></tr>\n</table>",
+     "solutionCode": "<table>\n<caption>၂၀၂၆ ခုနှစ် ကျောင်းသားအရေအတွက်</caption>\n<tr><th>အတန်း</th><th>ကျောင်းသား</th></tr>\n<tr><td>Grade 10</td><td>၄၅ ယောက်</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "caption သည် table ဖွင့်ပြီးချင်း ပထမဆုံး ထားရသည်။",
+      "caption က ဇယားတစ်ခုလုံးကို ဖော်ပြသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<caption>၂၀၂၆ ခုနှစ်",
+      "<th>အတန်း</th>",
+      "<td>Grade 10</td>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-028",
+     "type": "project",
+     "titleMm": "စုစုပေါင်း အတန်း ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "စုစုပေါင်းဆဲလ်က ကော်လံ ၂ ခု ဖြတ်အောင် attribute နှင့် တန်ဖိုးကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<table>\n<tr><th>ပစ္စည်း</th><th>ဈေး</th></tr>\n<tr><td>ထီး</td><td>၈,၀၀၀</td></tr>\n<tr><td ____=\"____\">စုစုပေါင်း ၈,၀၀၀ ကျပ်</td></tr>\n</table>",
+     "solutionCode": "<table>\n<tr><th>ပစ္စည်း</th><th>ဈေး</th></tr>\n<tr><td>ထီး</td><td>၈,၀၀၀</td></tr>\n<tr><td colspan=\"2\">စုစုပေါင်း ၈,၀၀၀ ကျပ်</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကော်လံဖြတ်ရန် colspan သုံးသည်။",
+      "ဇယားတွင် ကော်လံ နှစ်ခုသာ ရှိသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "colspan=\"2\"",
+      "စုစုပေါင်း ၈,၀၀၀ ကျပ်",
+      "<td>ထီး</td>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-029",
+     "type": "project",
+     "titleMm": "ဆိုင် ဈေးနှုန်းစာရင်း ဇယား",
+     "titleEn": "",
+     "promptMm": "ဆိုင် ဈေးနှုန်းစာရင်း ဇယား ဆောက်ပါ။ caption၊ ပစ္စည်း/အရေအတွက်/ဈေးနှုန်း th ခေါင်းစဉ်များ၊ ပစ္စည်း အနည်းဆုံး ၄ တန်း td ဖြင့် ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<h1>ဈေးနှုန်းစာရင်း</h1>\n<!-- ဇယား ဆောက်ပါ -->",
+     "solutionCode": "<h1>ဈေးနှုန်းစာရင်း</h1>\n<table>\n<caption>နေခြည် စတိုးဆိုင် ဈေးနှုန်းများ</caption>\n<tr><th>ပစ္စည်း</th><th>အရေအတွက်</th><th>ဈေးနှုန်း</th></tr>\n<tr><td>ဆန်</td><td>၁ ပြည်</td><td>၃,၅၀၀ ကျပ်</td></tr>\n<tr><td>ဆီ</td><td>၁ ပုလင်း</td><td>၆,၀၀၀ ကျပ်</td></tr>\n<tr><td>ကြက်ဥ</td><td>၁၀ လုံး</td><td>၃,၀၀၀ ကျပ်</td></tr>\n<tr><td>သကြား</td><td>၁ ပိဿာ</td><td>၄,၅၀၀ ကျပ်</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပထမအတန်းမှာ th သုံးခုထားပါ။",
+      "ပစ္စည်းတစ်ခုလျှင် tr တစ်တန်း ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "<caption>",
+      "<th>ပစ္စည်း</th>",
+      "<th>ဈေးနှုန်း</th>",
+      "<td>ဆန်</td>",
+      "<td>ကြက်ဥ</td>",
+      "</table>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-030",
+     "type": "project",
+     "titleMm": "ကျောင်း အချိန်ဇယား",
+     "titleEn": "",
+     "promptMm": "ကျောင်း အချိန်ဇယား ဆောက်ပါ။ နေ့/မနက်/နေ့လယ် th များ၊ နေ့ ၃ ရက် အတန်းများ၊ နောက်ဆုံးတွင် colspan=\"3\" ဖြင့် မှတ်ချက် အတန်း ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<h1>အချိန်ဇယား</h1>\n<!-- ဇယား ဆောက်ပါ -->",
+     "solutionCode": "<h1>အချိန်ဇယား</h1>\n<table>\n<tr><th>နေ့</th><th>မနက်</th><th>နေ့လယ်</th></tr>\n<tr><td>တနင်္လာ</td><td>သင်္ချာ</td><td>အင်္ဂလိပ်စာ</td></tr>\n<tr><td>အင်္ဂါ</td><td>မြန်မာစာ</td><td>သိပ္ပံ</td></tr>\n<tr><td>ဗုဒ္ဓဟူး</td><td>ပထဝီ</td><td>သမိုင်း</td></tr>\n<tr><td colspan=\"3\">နေ့လယ် ၁၂ နာရီတွင် ထမင်းစားချိန် ဖြစ်သည်။</td></tr>\n</table>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကော်လံ သုံးခုရှိသဖြင့် မှတ်ချက်မှာ colspan 3 လိုသည်။",
+      "ဘာသာရပ်များကို td တွင် ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "<th>နေ့</th>",
+      "<td>တနင်္လာ</td>",
+      "<td>ဗုဒ္ဓဟူး</td>",
+      "colspan=\"3\""
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "html-04-forms",
+   "titleMm": "ဖောင်",
+   "titleEn": "04-forms",
+   "exercises": [
+    {
+     "id": "html-031",
+     "type": "project",
+     "titleMm": "label နှင့် input အမျိုးအစားများ",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ ဖောင်တွင် ဘယ် input က စာရိုက်ရန်၊ ဘယ် input က စကားဝှက်ကို ဖုံးရန် ဖြစ်မည်နည်း၊ label ကို နှိပ်လျှင် ဘာဖြစ်မည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<form>\n<label for=\"name\">အမည်</label>\n<input type=\"text\" id=\"name\" name=\"name\">\n<label for=\"pw\">စကားဝှက်</label>\n<input type=\"password\" id=\"pw\" name=\"pw\">\n</form>",
+     "solutionCode": "<form>\n<label for=\"name\">အမည်</label>\n<input type=\"text\" id=\"name\" name=\"name\">\n<label for=\"pw\">စကားဝှက်</label>\n<input type=\"password\" id=\"pw\" name=\"pw\">\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "for နှင့် id တူလျှင် label နှိပ်ရုံဖြင့် input ကို ရွေးသည်။",
+      "password အမျိုးအစားက ရိုက်သမျှကို ဖုံးထားသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<label for=\"name\">",
+      "type=\"text\"",
+      "type=\"password\"",
+      "id=\"pw\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-032",
+     "type": "project",
+     "titleMm": "ရွေးချယ်ရန်နှင့် စာရှည် ရေးရန်",
+     "titleEn": "",
+     "promptMm": "select၊ textarea နှင့် button တို့က ဖောင်တွင် မည်သို့ ပေါ်မည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<form>\n<label for=\"city\">မြို့</label>\n<select id=\"city\" name=\"city\">\n<option>ရန်ကုန်</option>\n<option>မန္တလေး</option>\n</select>\n<label for=\"note\">မှတ်ချက်</label>\n<textarea id=\"note\" name=\"note\" rows=\"3\"></textarea>\n<button type=\"submit\">ပို့ပါ</button>\n</form>",
+     "solutionCode": "<form>\n<label for=\"city\">မြို့</label>\n<select id=\"city\" name=\"city\">\n<option>ရန်ကုန်</option>\n<option>မန္တလေး</option>\n</select>\n<label for=\"note\">မှတ်ချက်</label>\n<textarea id=\"note\" name=\"note\" rows=\"3\"></textarea>\n<button type=\"submit\">ပို့ပါ</button>\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "select က ရွေးစရာစာရင်း ပြသည်။",
+      "textarea က စာကြောင်းများစွာ ရေးနိုင်သည်။",
+      "submit button က ဖောင်ကို ပို့သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<select",
+      "id=\"city\"",
+      "<option>ရန်ကုန်</option>",
+      "<textarea",
+      "<button type=\"submit\">ပို့ပါ</button>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-033",
+     "type": "project",
+     "titleMm": "label for နှင့် id မကိုက်မှု ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "label ကို နှိပ်သော်လည်း ဖုန်းနံပါတ် input ကို မရွေးပါ။ for နှင့် id ကိုက်ညီအောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<form>\n<label for=\"phone\">ဖုန်းနံပါတ်</label>\n<input type=\"tel\" id=\"fone\" name=\"phone\">\n</form>",
+     "solutionCode": "<form>\n<label for=\"phone\">ဖုန်းနံပါတ်</label>\n<input type=\"tel\" id=\"phone\" name=\"phone\">\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "for တန်ဖိုးနှင့် id တန်ဖိုး အတိအကျ တူရမည်။",
+      "name က ပို့မည့် အချက်အလက် နာမည် ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "for=\"phone\"",
+      "id=\"phone\"",
+      "type=\"tel\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-034",
+     "type": "project",
+     "titleMm": "input အမျိုးအစား အမှား ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "အီးမေးလ် input အမျိုးအစား စာလုံးပေါင်း မှားနေပြီး စကားဝှက်က မြင်နေရသည်။ email နှင့် password အမျိုးအစားများ ဖြစ်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<form>\n<label for=\"email\">အီးမေးလ်</label>\n<input type=\"emial\" id=\"email\" name=\"email\">\n<label for=\"pw\">စကားဝှက်</label>\n<input type=\"text\" id=\"pw\" name=\"pw\">\n</form>",
+     "solutionCode": "<form>\n<label for=\"email\">အီးမေးလ်</label>\n<input type=\"email\" id=\"email\" name=\"email\">\n<label for=\"pw\">စကားဝှက်</label>\n<input type=\"password\" id=\"pw\" name=\"pw\">\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "email အမျိုးအစားက @ ပါမပါ စစ်ပေးသည်။",
+      "စကားဝှက်အတွက် password အမြဲ သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "type=\"email\"",
+      "type=\"password\"",
+      "for=\"email\""
+     ],
+     "htmlForbidden": [
+      "emial"
+     ]
+    },
+    {
+     "id": "html-035",
+     "type": "project",
+     "titleMm": "option ပိတ်တက်ဂ် ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "အတန်းရွေးရန် select တွင် option များ မှန်ကန်စွာ မပိတ်ထားပါ။ Grade 10၊ 11၊ 12 သုံးခု သီးခြား ရွေးနိုင်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<form>\n<label for=\"grade\">အတန်း</label>\n<select id=\"grade\" name=\"grade\">\n<option>Grade 10\n<option>Grade 11</select>\n<option>Grade 12</option>\n</form>",
+     "solutionCode": "<form>\n<label for=\"grade\">အတန်း</label>\n<select id=\"grade\" name=\"grade\">\n<option>Grade 10</option>\n<option>Grade 11</option>\n<option>Grade 12</option>\n</select>\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "option တစ်ခုချင်းစီကို ပိတ်ပါ။",
+      "select ကို နောက်ဆုံး option ပြီးမှ ပိတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<option>Grade 10</option>",
+      "<option>Grade 11</option>",
+      "<option>Grade 12</option>",
+      "</select>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-036",
+     "type": "project",
+     "titleMm": "အမည်နှင့် အီးမေးလ် ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "label၊ input အမျိုးအစားများနှင့် for/id တို့ကို ဖြည့်ပြီး အမည်နှင့် အီးမေးလ် ဖောင် ဆောက်ပါ။",
+     "promptEn": "",
+     "starterCode": "<form>\n<____ for=\"name\">အမည်</____>\n<input type=\"____\" id=\"name\" name=\"name\">\n<label ____=\"email\">အီးမေးလ်</label>\n<input type=\"____\" id=\"email\" name=\"email\">\n</form>",
+     "solutionCode": "<form>\n<label for=\"name\">အမည်</label>\n<input type=\"text\" id=\"name\" name=\"name\">\n<label for=\"email\">အီးမေးလ်</label>\n<input type=\"email\" id=\"email\" name=\"email\">\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမည်အတွက် text၊ အီးမေးလ်အတွက် email သုံးပါ။",
+      "for နှင့် id ကိုက်ရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<label for=\"name\">",
+      "type=\"text\"",
+      "type=\"email\"",
+      "id=\"email\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-037",
+     "type": "project",
+     "titleMm": "radio နှင့် checkbox ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "ငွေပေးချေနည်းကို တစ်ခုသာ ရွေးနိုင်ရန် radio၊ ပို့ဆောင်မှု လိုချင်လျှင် checkbox ဖြစ်အောင် အမျိုးအစားနှင့် name တို့ကို ဖြည့်ပါ။ radio နှစ်ခုလုံး name တူရမည်။",
+     "promptEn": "",
+     "starterCode": "<form>\n<label><input type=\"____\" name=\"pay\" value=\"cash\"> ငွေသား</label>\n<label><input type=\"____\" name=\"____\" value=\"wave\"> Wave Pay</label>\n<label><input type=\"____\" name=\"delivery\" value=\"yes\"> အိမ်အရောက် ပို့ပါ</label>\n</form>",
+     "solutionCode": "<form>\n<label><input type=\"radio\" name=\"pay\" value=\"cash\"> ငွေသား</label>\n<label><input type=\"radio\" name=\"pay\" value=\"wave\"> Wave Pay</label>\n<label><input type=\"checkbox\" name=\"delivery\" value=\"yes\"> အိမ်အရောက် ပို့ပါ</label>\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "name တူသော radio များထဲမှ တစ်ခုသာ ရွေးနိုင်သည်။",
+      "checkbox ကို ဖွင့်/ပိတ် ရွေးနိုင်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "type=\"radio\" name=\"pay\" value=\"cash\"",
+      "type=\"radio\" name=\"pay\" value=\"wave\"",
+      "type=\"checkbox\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-038",
+     "type": "project",
+     "titleMm": "ရွေးချယ်မှုနှင့် ပို့ခလုတ် ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "မြို့ရွေးရန် select/option၊ မှတ်ချက်အတွက် textarea၊ ပို့ရန် submit button တို့ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<form>\n<label for=\"city\">မြို့</label>\n<____ id=\"city\" name=\"city\">\n<____>ရန်ကုန်</____>\n<option>မန္တလေး</option>\n</____>\n<label for=\"note\">မှတ်ချက်</label>\n<____ id=\"note\" name=\"note\"></____>\n<button type=\"____\">မှာယူပါ</button>\n</form>",
+     "solutionCode": "<form>\n<label for=\"city\">မြို့</label>\n<select id=\"city\" name=\"city\">\n<option>ရန်ကုန်</option>\n<option>မန္တလေး</option>\n</select>\n<label for=\"note\">မှတ်ချက်</label>\n<textarea id=\"note\" name=\"note\"></textarea>\n<button type=\"submit\">မှာယူပါ</button>\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ရွေးစရာများကို option တွင် ရေးပါ။",
+      "ဖောင်ပို့ရန် button type မှာ submit ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<select",
+      "<option>ရန်ကုန်</option>",
+      "<textarea",
+      "<button type=\"submit\">မှာယူပါ</button>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-039",
+     "type": "project",
+     "titleMm": "ဆိုင် မှာယူဖောင်",
+     "titleEn": "",
+     "promptMm": "ဆိုင် မှာယူဖောင် ဆောက်ပါ။ အမည် text၊ ဖုန်း tel၊ ပစ္စည်းရွေးရန် select ၃ ခု၊ အရေအတွက် number၊ မှတ်ချက် textarea၊ submit button ပါရမည်။ label တိုင်းတွင် for နှင့် ကိုက်သော id ရှိရမည်။",
+     "promptEn": "",
+     "starterCode": "<h1>မှာယူရန်</h1>\n<form>\n<!-- ဖောင် ဆောက်ပါ -->\n</form>",
+     "solutionCode": "<h1>မှာယူရန်</h1>\n<form>\n<label for=\"name\">အမည်</label>\n<input type=\"text\" id=\"name\" name=\"name\">\n<label for=\"phone\">ဖုန်းနံပါတ်</label>\n<input type=\"tel\" id=\"phone\" name=\"phone\">\n<label for=\"item\">ပစ္စည်း</label>\n<select id=\"item\" name=\"item\">\n<option>ဆန်</option>\n<option>ဆီ</option>\n<option>ကော်ဖီ</option>\n</select>\n<label for=\"qty\">အရေအတွက်</label>\n<input type=\"number\" id=\"qty\" name=\"qty\">\n<label for=\"note\">မှတ်ချက်</label>\n<textarea id=\"note\" name=\"note\"></textarea>\n<button type=\"submit\">မှာယူပါ</button>\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "label တစ်ခုပြီးတိုင်း သက်ဆိုင်ရာ input ကို ထားပါ။",
+      "အရေအတွက်အတွက် number အမျိုးအစား သုံးပါ။",
+      "နောက်ဆုံးတွင် submit button ထားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "type=\"text\"",
+      "type=\"tel\"",
+      "<select",
+      "type=\"number\"",
+      "<textarea",
+      "type=\"submit\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-040",
+     "type": "project",
+     "titleMm": "ကျောင်း စာရင်းသွင်းဖောင်",
+     "titleEn": "",
+     "promptMm": "ကျောင်း စာရင်းသွင်းဖောင် ဆောက်ပါ။ ကျောင်းသားအမည် text၊ မွေးနေ့ date၊ အတန်း select၊ ကျား/မ radio name တူ၊ အသင်းပါဝင်ရန် checkbox၊ submit button ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<h1>ကျောင်း စာရင်းသွင်းရန်</h1>\n<form>\n<!-- ဖောင် ဆောက်ပါ -->\n</form>",
+     "solutionCode": "<h1>ကျောင်း စာရင်းသွင်းရန်</h1>\n<form>\n<label for=\"student\">ကျောင်းသားအမည်</label>\n<input type=\"text\" id=\"student\" name=\"student\">\n<label for=\"dob\">မွေးနေ့</label>\n<input type=\"date\" id=\"dob\" name=\"dob\">\n<label for=\"grade\">အတန်း</label>\n<select id=\"grade\" name=\"grade\">\n<option>Grade 10</option>\n<option>Grade 11</option>\n<option>Grade 12</option>\n</select>\n<label><input type=\"radio\" name=\"gender\" value=\"male\"> ကျား</label>\n<label><input type=\"radio\" name=\"gender\" value=\"female\"> မ</label>\n<label><input type=\"checkbox\" name=\"club\" value=\"yes\"> အသင်းတွင် ပါဝင်မည်</label>\n<button type=\"submit\">စာရင်းသွင်းပါ</button>\n</form>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "မွေးနေ့အတွက် date အမျိုးအစား သုံးပါ။",
+      "radio နှစ်ခုလုံး name က gender ဖြစ်ရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "type=\"date\"",
+      "<select",
+      "type=\"radio\" name=\"gender\"",
+      "type=\"checkbox\"",
+      "type=\"submit\""
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "html-05-semantic",
+   "titleMm": "အဓိပ္ပာယ်ရှိသော တက်ဂ်များ",
+   "titleEn": "05-semantic",
+   "exercises": [
+    {
+     "id": "html-041",
+     "type": "project",
+     "titleMm": "စာမျက်နှာ အပိုင်းများ ခန့်မှန်းပါ",
+     "titleEn": "",
+     "promptMm": "header၊ nav၊ main နှင့် footer တို့က စာမျက်နှာ၏ ဘယ်အပိုင်းများကို ကိုယ်စားပြုမည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<body>\n<header><h1>ပန်းဆိုင်</h1></header>\n<nav><a href=\"index.html\">ပင်မ</a> <a href=\"prices.html\">ဈေးနှုန်း</a></nav>\n<main><p>ဒီနေ့ ပန်းအသစ်များ ရောက်ပါသည်။</p></main>\n<footer><p>ဖုန်း - 09-123456789</p></footer>\n</body>",
+     "solutionCode": "<body>\n<header><h1>ပန်းဆိုင်</h1></header>\n<nav><a href=\"index.html\">ပင်မ</a> <a href=\"prices.html\">ဈေးနှုန်း</a></nav>\n<main><p>ဒီနေ့ ပန်းအသစ်များ ရောက်ပါသည်။</p></main>\n<footer><p>ဖုန်း - 09-123456789</p></footer>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "header သည် အပေါ်ပိုင်း မိတ်ဆက် ဖြစ်သည်။",
+      "nav သည် လမ်းညွှန်လင့်ခ်များ ဖြစ်သည်။",
+      "main သည် အဓိကအကြောင်းအရာ ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<header>",
+      "<nav>",
+      "<main>",
+      "<footer>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-042",
+     "type": "project",
+     "titleMm": "သတင်းနှင့် ပုံဖော်ပြချက်",
+     "titleEn": "",
+     "promptMm": "article၊ section၊ figure နှင့် figcaption တို့၏ အခန်းကဏ္ဍကို ခန့်မှန်းပါ။ ဘယ်စာသားက ပုံ၏ ဖော်ပြချက် ဖြစ်မည်နည်း။",
+     "promptEn": "",
+     "starterCode": "<main>\n<section>\n<h2>ကျောင်းသတင်း</h2>\n<article>\n<h3>အားကစားပွဲ ကျင်းပမည်</h3>\n<p>သောကြာနေ့တွင် ဘောလုံးပွဲ ရှိပါမည်။</p>\n<figure>\n<img src=\"sport.jpg\" alt=\"ကျောင်းကွင်းတွင် ဘောလုံးကစားနေပုံ\">\n<figcaption>မနှစ်က အားကစားပွဲ မြင်ကွင်း</figcaption>\n</figure>\n</article>\n</section>\n</main>",
+     "solutionCode": "<main>\n<section>\n<h2>ကျောင်းသတင်း</h2>\n<article>\n<h3>အားကစားပွဲ ကျင်းပမည်</h3>\n<p>သောကြာနေ့တွင် ဘောလုံးပွဲ ရှိပါမည်။</p>\n<figure>\n<img src=\"sport.jpg\" alt=\"ကျောင်းကွင်းတွင် ဘောလုံးကစားနေပုံ\">\n<figcaption>မနှစ်က အားကစားပွဲ မြင်ကွင်း</figcaption>\n</figure>\n</article>\n</section>\n</main>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "article သည် သီးခြား ရပ်တည်နိုင်သော အကြောင်းအရာ ဖြစ်သည်။",
+      "figcaption သည် figure ၏ ဖော်ပြချက် ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<section>",
+      "<article>",
+      "<figure>",
+      "<figcaption>မနှစ်က",
+      "alt="
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-043",
+     "type": "project",
+     "titleMm": "div အစား semantic တက်ဂ် သုံးပါ",
+     "titleEn": "",
+     "promptMm": "div class များအစား header၊ nav၊ main၊ footer semantic တက်ဂ်များ သုံးရန် ပြင်ပါ။ div မကျန်ရပါ။",
+     "promptEn": "",
+     "starterCode": "<body>\n<div class=\"header\"><h1>လက်ဖက်ရည်ဆိုင်</h1></div>\n<div class=\"nav\"><a href=\"menu.html\">menu</a></div>\n<div class=\"main\"><p>ကြိုဆိုပါသည်</p></div>\n<div class=\"footer\"><p>ရန်ကုန်မြို့</p></div>\n</body>",
+     "solutionCode": "<body>\n<header><h1>လက်ဖက်ရည်ဆိုင်</h1></header>\n<nav><a href=\"menu.html\">menu</a></nav>\n<main><p>ကြိုဆိုပါသည်</p></main>\n<footer><p>ရန်ကုန်မြို့</p></footer>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "class နာမည်နှင့် တူသော semantic တက်ဂ် ရှိသည်။",
+      "semantic တက်ဂ်က အဓိပ္ပာယ်ကို browser နှင့် screen reader သို့ ပြောသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<header>",
+      "<nav>",
+      "<main>",
+      "<footer>"
+     ],
+     "htmlForbidden": [
+      "<div"
+     ]
+    },
+    {
+     "id": "html-044",
+     "type": "project",
+     "titleMm": "figcaption နေရာ ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "figcaption ကို figure အတွင်း ထားပြီး img တွင် alt ထည့်ကာ ပုံနှင့် ဖော်ပြချက် အတူတူ ဖြစ်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<figure>\n<img src=\"market.jpg\">\n</figure>\n<figcaption>မနက်ခင်း ဈေးမြင်ကွင်း</figcaption>",
+     "solutionCode": "<figure>\n<img src=\"market.jpg\" alt=\"ဈေးတွင် ဈေးဝယ်နေကြပုံ\">\n<figcaption>မနက်ခင်း ဈေးမြင်ကွင်း</figcaption>\n</figure>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "figcaption သည် figure ၏ အတွင်းတွင်သာ ရှိရသည်။",
+      "alt က ပုံကို စာသားဖြင့် ဖော်ပြသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<figure>",
+      "alt=\"ဈေးတွင် ဈေးဝယ်နေကြပုံ\"",
+      "<figcaption>မနက်ခင်း ဈေးမြင်ကွင်း</figcaption>",
+      "</figure>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-045",
+     "type": "project",
+     "titleMm": "footer နေရာ ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "footer သည် main အတွင်း မှားဝင်နေသည်။ main ကို ပိတ်ပြီးမှ footer ထားကာ nav လင့်ခ်များကို nav အတွင်း ထားပါ။",
+     "promptEn": "",
+     "starterCode": "<body>\n<a href=\"index.html\">ပင်မ</a>\n<main>\n<p>ဆိုင် အကြောင်း</p>\n<footer><p>© ၂၀၂၆ ပန်းဆိုင်</p></footer>\n</main>\n</body>",
+     "solutionCode": "<body>\n<nav><a href=\"index.html\">ပင်မ</a></nav>\n<main>\n<p>ဆိုင် အကြောင်း</p>\n</main>\n<footer><p>© ၂၀၂၆ ပန်းဆိုင်</p></footer>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "footer သည် စာမျက်နှာ၏ အောက်ဆုံး အပိုင်း ဖြစ်သည်။",
+      "လမ်းညွှန်လင့်ခ်များကို nav ဖြင့် အုပ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<nav>",
+      "<a href=\"index.html\">ပင်မ</a>",
+      "</main>",
+      "<footer>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-046",
+     "type": "project",
+     "titleMm": "စာမျက်နှာ အရိုး semantic ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "header၊ nav၊ main၊ footer တို့ကို ___ နေရာများတွင် ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<body>\n<____><h1>စာအုပ်ဆိုင်</h1></____>\n<____><a href=\"books.html\">စာအုပ်များ</a></____>\n<____><p>စာအုပ်အသစ်များ ရောက်ပါသည်။</p></____>\n<____><p>မန္တလေးမြို့</p></____>\n</body>",
+     "solutionCode": "<body>\n<header><h1>စာအုပ်ဆိုင်</h1></header>\n<nav><a href=\"books.html\">စာအုပ်များ</a></nav>\n<main><p>စာအုပ်အသစ်များ ရောက်ပါသည်။</p></main>\n<footer><p>မန္တလေးမြို့</p></footer>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အစဉ်မှာ header၊ nav၊ main၊ footer ဖြစ်သည်။",
+      "လင့်ခ်ရှိသော အပိုင်းမှာ nav ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<header><h1>စာအုပ်ဆိုင်</h1></header>",
+      "<nav>",
+      "<main>",
+      "<footer>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-047",
+     "type": "project",
+     "titleMm": "section နှင့် article ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသတင်း အပိုင်းကို section၊ သတင်းတစ်ခုကို article ဖြင့် အုပ်ရန် တက်ဂ်များ ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<main>\n<____>\n<h2>ကျောင်းသတင်း</h2>\n<____>\n<h3>စာမေးပွဲ ရလဒ် ထွက်ပြီ</h3>\n<p>ရုံးခန်းတွင် ကြည့်နိုင်ပါသည်။</p>\n</____>\n</____>\n</main>",
+     "solutionCode": "<main>\n<section>\n<h2>ကျောင်းသတင်း</h2>\n<article>\n<h3>စာမေးပွဲ ရလဒ် ထွက်ပြီ</h3>\n<p>ရုံးခန်းတွင် ကြည့်နိုင်ပါသည်။</p>\n</article>\n</section>\n</main>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "section က ဆက်စပ်အကြောင်းအရာများကို အုပ်သည်။",
+      "article က သီးခြား သတင်းတစ်ခု ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<section>",
+      "<article>",
+      "<h3>စာမေးပွဲ ရလဒ် ထွက်ပြီ</h3>",
+      "</article>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-048",
+     "type": "project",
+     "titleMm": "ပုံနှင့် ဖော်ပြချက် ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "figure၊ img alt နှင့် figcaption တို့ကို ဖြည့်ပြီး ဆိုင်ပုံကို ဖော်ပြပါ။",
+     "promptEn": "",
+     "starterCode": "<____>\n<img src=\"tea.jpg\" ____=\"လက်ဖက်ရည်ခွက်\">\n<____>ကျွန်ုပ်တို့၏ လက်ဖက်ရည်</____>\n</____>",
+     "solutionCode": "<figure>\n<img src=\"tea.jpg\" alt=\"လက်ဖက်ရည်ခွက်\">\n<figcaption>ကျွန်ုပ်တို့၏ လက်ဖက်ရည်</figcaption>\n</figure>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပုံနှင့် ဖော်ပြချက်ကို figure ဖြင့် အုပ်ပါ။",
+      "figcaption သည် မြင်ရသော ဖော်ပြချက် ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "<figure>",
+      "alt=\"လက်ဖက်ရည်ခွက်\"",
+      "<figcaption>ကျွန်ုပ်တို့၏ လက်ဖက်ရည်</figcaption>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-049",
+     "type": "project",
+     "titleMm": "ဆိုင် semantic စာမျက်နှာ",
+     "titleEn": "",
+     "promptMm": "semantic တက်ဂ်များသာ သုံး၍ ဆိုင်စာမျက်နှာ ဆောက်ပါ။ header h1၊ nav လင့်ခ် ၂ ခု၊ main အတွင်း section နှစ်ခု၊ figure ပုံနှင့် figcaption၊ footer ဆက်သွယ်ရန် ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<body>\n<!-- semantic ဆိုင်စာမျက်နှာ ဆောက်ပါ -->\n</body>",
+     "solutionCode": "<body>\n<header><h1>ရွှေပန်း ဆိုင်</h1></header>\n<nav>\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"prices.html\">ဈေးနှုန်း</a>\n</nav>\n<main>\n<section>\n<h2>ကျွန်ုပ်တို့အကြောင်း</h2>\n<p>ပန်းစည်းများကို နေ့တိုင်း အသစ်လုပ်ပါသည်။</p>\n<figure>\n<img src=\"flowers.jpg\" alt=\"အရောင်စုံ ပန်းစည်းများ\">\n<figcaption>ဒီနေ့ ပန်းစည်းများ</figcaption>\n</figure>\n</section>\n<section>\n<h2>ဝန်ဆောင်မှု</h2>\n<p>အိမ်အရောက် ပို့ပေးပါသည်။</p>\n</section>\n</main>\n<footer><p>ဖုန်း - 09-123456789</p></footer>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် header နှင့် nav ကို ရေးပါ။",
+      "main အတွင်း section နှစ်ခု ထားပါ။",
+      "footer တွင် ဆက်သွယ်ရန် ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "<header>",
+      "<nav>",
+      "<main>",
+      "<section>",
+      "<figure>",
+      "<figcaption>",
+      "<footer>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-050",
+     "type": "project",
+     "titleMm": "ကျောင်း သတင်းစာမျက်နှာ",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသတင်း စာမျက်နှာ ဆောက်ပါ။ header၊ nav၊ main၊ article သတင်း ၂ ခု h2/p ပါ၊ footer ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<body>\n<!-- သတင်းစာမျက်နှာ ဆောက်ပါ -->\n</body>",
+     "solutionCode": "<body>\n<header><h1>ပညာရေး ကျောင်း သတင်း</h1></header>\n<nav><a href=\"index.html\">ပင်မ</a> <a href=\"news.html\">သတင်း</a></nav>\n<main>\n<article>\n<h2>စာကြည့်တိုက် အသစ် ဖွင့်ပြီ</h2>\n<p>ကျောင်းသားများ စာအုပ်များ ငှားနိုင်ပါပြီ။</p>\n</article>\n<article>\n<h2>သိပ္ပံပြပွဲ ကျင်းပမည်</h2>\n<p>လာမည့် လတွင် ကျောင်းခန်းမတွင် ကျင်းပပါမည်။</p>\n</article>\n</main>\n<footer><p>ကျောင်းရုံးခန်း</p></footer>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "သတင်းတစ်ခုလျှင် article တစ်ခု သုံးပါ။",
+      "article တိုင်းတွင် h2 နှင့် p ထားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/html",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "<header>",
+      "<nav>",
+      "<main>",
+      "<article>",
+      "<footer>",
+      "စာကြည့်တိုက် အသစ်"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "html-06-css-basics",
+   "titleMm": "CSS အခြေခံ",
+   "titleEn": "06-css-basics",
+   "exercises": [
+    {
+     "id": "html-051",
+     "type": "project",
+     "titleMm": "အရောင်နှင့် စာလုံးအရွယ် ခန့်မှန်းပါ",
+     "titleEn": "",
+     "promptMm": "style ထဲက စည်းမျဉ်းများအရ h1 နှင့် p တို့ မည်သို့ ပေါ်မည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<head>\n<style>\nh1 { color: green; font-size: 32px; text-align: center; }\np { color: gray; }\n</style>\n</head>\n<body>\n<h1>ပန်းဆိုင်</h1>\n<p>ကြိုဆိုပါသည်</p>\n</body>",
+     "solutionCode": "<head>\n<style>\nh1 { color: green; font-size: 32px; text-align: center; }\np { color: gray; }\n</style>\n</head>\n<body>\n<h1>ပန်းဆိုင်</h1>\n<p>ကြိုဆိုပါသည်</p>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "selector က ဘယ်တက်ဂ်ကို ပြင်မည်ကို ရွေးသည်။",
+      "color က စာလုံးအရောင် ဖြစ်သည်။",
+      "text-align: center က အလယ်တွင် ထားသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "<style>",
+      "color: green",
+      "font-size: 32px",
+      "text-align: center"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-052",
+     "type": "project",
+     "titleMm": "class နှင့် id selector ခန့်မှန်းပါ",
+     "titleEn": "",
+     "promptMm": ".price နှင့် #title selector များက ဘယ်အစိတ်အပိုင်းများကို ပြင်မည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<head>\n<style>\n#title { color: darkblue; }\n.price { color: red; font-weight: bold; }\n</style>\n</head>\n<body>\n<h1 id=\"title\">ဈေးနှုန်းစာရင်း</h1>\n<p class=\"price\">ဆန် - ၃,၅၀၀ ကျပ်</p>\n<p class=\"price\">ဆီ - ၆,၀၀၀ ကျပ်</p>\n</body>",
+     "solutionCode": "<head>\n<style>\n#title { color: darkblue; }\n.price { color: red; font-weight: bold; }\n</style>\n</head>\n<body>\n<h1 id=\"title\">ဈေးနှုန်းစာရင်း</h1>\n<p class=\"price\">ဆန် - ၃,၅၀၀ ကျပ်</p>\n<p class=\"price\">ဆီ - ၆,၀၀၀ ကျပ်</p>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "# က id ကို ရွေးပြီး တစ်ခုတည်းအတွက် သုံးသည်။",
+      ". က class ကို ရွေးပြီး များစွာတွင် သုံးနိုင်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "#title",
+      ".price",
+      "id=\"title\"",
+      "class=\"price\"",
+      "color: red"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-053",
+     "type": "project",
+     "titleMm": "semicolon နှင့် ကွင်းပိတ် ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "CSS စည်းမျဉ်းတွင် semicolon နှင့် ပိတ်ကွင်း လွဲနေသဖြင့် အရောင်နှင့် အရွယ် မပေါ်ပါ။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\nh1 { color: blue font-size: 28px;\np { color: black; }\n</style>\n<h1>ကျောင်း</h1>\n<p>ကြိုဆိုပါသည်</p>",
+     "solutionCode": "<style>\nh1 { color: blue; font-size: 28px; }\np { color: black; }\n</style>\n<h1>ကျောင်း</h1>\n<p>ကြိုဆိုပါသည်</p>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "property တစ်ခုချင်းစီနောက် semicolon ထားပါ။",
+      "စည်းမျဉ်းတိုင်းကို } ဖြင့် ပိတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "color: blue;",
+      "font-size: 28px; }",
+      "p { color: black; }"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-054",
+     "type": "project",
+     "titleMm": "selector မကိုက်မှု ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်းစာသားက အနီရောင် မဖြစ်ပါ။ HTML class နှင့် CSS selector ကိုက်ညီအောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.prices { color: red; }\n</style>\n<p class=\"price\">မုန့် - ၁,၀၀၀ ကျပ်</p>",
+     "solutionCode": "<style>\n.price { color: red; }\n</style>\n<p class=\"price\">မုန့် - ၁,၀၀၀ ကျပ်</p>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "class selector သည် အစက်ဖြင့် စသည်။",
+      "နာမည်စာလုံးပေါင်း အတိအကျ တူရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      ".price { color: red; }",
+      "class=\"price\"",
+      "<p class"
+     ],
+     "htmlForbidden": [
+      ".prices"
+     ]
+    },
+    {
+     "id": "html-055",
+     "type": "project",
+     "titleMm": "property စာလုံးပေါင်း ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "colour နှင့် text-algin ဟူသော property အမှားများကို color နှင့် text-align ဟု ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\nh1 { colour: purple; text-algin: center; }\n</style>\n<h1>စာအုပ်ဆိုင်</h1>",
+     "solutionCode": "<style>\nh1 { color: purple; text-align: center; }\n</style>\n<h1>စာအုပ်ဆိုင်</h1>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "CSS property နာမည်များကို အတိအကျ ရေးရသည်။",
+      "အလယ်ထားရန် text-align: center သုံးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "color: purple",
+      "text-align: center",
+      "<h1>စာအုပ်ဆိုင်</h1>"
+     ],
+     "htmlForbidden": [
+      "colour",
+      "text-algin"
+     ]
+    },
+    {
+     "id": "html-056",
+     "type": "project",
+     "titleMm": "ခေါင်းစဉ် style ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "h1 ကို အစိမ်းရောင်၊ အလယ်ထား၊ စာလုံး 30px ဖြစ်အောင် property များ ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\nh1 { ____: green; ____: center; ____: 30px; }\n</style>\n<h1>ဈေးဆိုင်</h1>",
+     "solutionCode": "<style>\nh1 { color: green; text-align: center; font-size: 30px; }\n</style>\n<h1>ဈေးဆိုင်</h1>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရောင်အတွက် color သုံးသည်။",
+      "အရွယ်အတွက် font-size သုံးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "color: green",
+      "text-align: center",
+      "font-size: 30px"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-057",
+     "type": "project",
+     "titleMm": "class ဖြင့် ဈေးနှုန်း ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": ".price class ကို အနီရောင် စာလုံး၊ အဝါနောက်ခံ၊ ထူထူ ဖြစ်အောင် ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n____ { color: ____; background-color: ____; font-weight: ____; }\n</style>\n<p class=\"price\">ကော်ဖီ - ၂,၀၀၀ ကျပ်</p>",
+     "solutionCode": "<style>\n.price { color: red; background-color: yellow; font-weight: bold; }\n</style>\n<p class=\"price\">ကော်ဖီ - ၂,၀၀၀ ကျပ်</p>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "class selector က အစက်ဖြင့် စသည်။",
+      "နောက်ခံအရောင်မှာ background-color ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      ".price",
+      "color: red",
+      "background-color: yellow",
+      "font-weight: bold"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-058",
+     "type": "project",
+     "titleMm": "id ဖြင့် header ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "#header ကို နောက်ခံ darkgreen၊ စာလုံး white၊ အလယ်ထား ဖြစ်အောင် ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n____ { background-color: ____; color: ____; text-align: ____; }\n</style>\n<header id=\"header\"><h1>ကျောင်း</h1></header>",
+     "solutionCode": "<style>\n#header { background-color: darkgreen; color: white; text-align: center; }\n</style>\n<header id=\"header\"><h1>ကျောင်း</h1></header>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "id selector က # ဖြင့် စသည်။",
+      "နောက်ခံမှောင်လျှင် စာလုံးအဖြူ ဖတ်ရလွယ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "#header",
+      "background-color: darkgreen",
+      "color: white",
+      "text-align: center"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-059",
+     "type": "project",
+     "titleMm": "profile card အရောင်ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "profile card ဆောက်ပါ။ style ထဲတွင် body နောက်ခံ၊ .card နောက်ခံနှင့် အလယ်စာသား၊ h1 အရောင်၊ .job မီးခိုးရောင် ပါရမည်။ HTML တွင် နာမည်၊ အလုပ်နှင့် မိတ်ဆက် ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<head><style>\n/* ဒီမှာ style ရေးပါ */\n</style></head>\n<body>\n<!-- card ဆောက်ပါ -->\n</body>",
+     "solutionCode": "<head><style>\nbody { background-color: #eef4ff; font-family: sans-serif; }\n.card { background-color: white; text-align: center; }\nh1 { color: darkblue; font-size: 28px; }\n.job { color: gray; }\n</style></head>\n<body>\n<div class=\"card\">\n<h1>မသီတာ</h1>\n<p class=\"job\">ကျောင်းဆရာမ</p>\n<p>မြန်မာစာနှင့် သင်္ချာ သင်ကြားပါသည်။</p>\n</div>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် body နှင့် .card နောက်ခံများကို သတ်မှတ်ပါ။",
+      "အလုပ်စာသားအတွက် .job class သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "background-color: #eef4ff",
+      ".card",
+      "text-align: center",
+      "color: darkblue",
+      ".job",
+      "class=\"card\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-060",
+     "type": "project",
+     "titleMm": "ဆိုင် banner ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "ဆိုင် banner ဆောက်ပါ။ #banner နောက်ခံ orange၊ စာလုံး white၊ အလယ်ထား၊ h1 font-size 36px၊ .slogan font-size 18px ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<head><style>\n/* banner style */\n</style></head>\n<body>\n<!-- banner -->\n</body>",
+     "solutionCode": "<head><style>\n#banner { background-color: orange; color: white; text-align: center; }\nh1 { font-size: 36px; }\n.slogan { font-size: 18px; }\n</style></head>\n<body>\n<header id=\"banner\">\n<h1>နေခြည် စတိုးဆိုင်</h1>\n<p class=\"slogan\">နေ့တိုင်း ဈေးသက်သာ၊ ပစ္စည်းလတ်ဆတ်</p>\n</header>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "banner တစ်ခုတည်းဖြစ်သဖြင့် id သုံးနိုင်သည်။",
+      "ခေါင်းစဉ်ကို slogan ထက် ကြီးအောင် ထားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "#banner",
+      "background-color: orange",
+      "color: white",
+      "font-size: 36px",
+      ".slogan"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "html-07-box-flex",
+   "titleMm": "Box Model နှင့် Flex",
+   "titleEn": "07-box-flex",
+   "exercises": [
+    {
+     "id": "html-061",
+     "type": "project",
+     "titleMm": "margin နှင့် padding ခန့်မှန်းပါ",
+     "titleEn": "",
+     "promptMm": ".card တွင် padding နှင့် margin က ဘယ်နေရာတွင် နေရာလွတ် ဖြစ်စေမည်နည်း ခန့်မှန်းပါ။ border က ဘယ်မှာ ပေါ်မည်နည်း။",
+     "promptEn": "",
+     "starterCode": "<style>\n.card { padding: 16px; margin: 20px; border: 1px solid gray; }\n</style>\n<div class=\"card\">ဆန် - ၃,၅၀၀ ကျပ်</div>",
+     "solutionCode": "<style>\n.card { padding: 16px; margin: 20px; border: 1px solid gray; }\n</style>\n<div class=\"card\">ဆန် - ၃,၅၀၀ ကျပ်</div>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "padding သည် border အတွင်းဘက် နေရာလွတ် ဖြစ်သည်။",
+      "margin သည် border အပြင်ဘက် နေရာလွတ် ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "padding: 16px",
+      "margin: 20px",
+      "border: 1px solid gray"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-062",
+     "type": "project",
+     "titleMm": "flex အတန်း ခန့်မှန်းပါ",
+     "titleEn": "",
+     "promptMm": "display: flex၊ gap နှင့် justify-content: space-between တို့က menu အရာများကို မည်သို့ စီမည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.menu { display: flex; gap: 12px; justify-content: space-between; }\n</style>\n<nav class=\"menu\">\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"menu.html\">menu</a>\n<a href=\"contact.html\">ဆက်သွယ်ရန်</a>\n</nav>",
+     "solutionCode": "<style>\n.menu { display: flex; gap: 12px; justify-content: space-between; }\n</style>\n<nav class=\"menu\">\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"menu.html\">menu</a>\n<a href=\"contact.html\">ဆက်သွယ်ရန်</a>\n</nav>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "flex က အရာများကို တစ်တန်းတည်း စီသည်။",
+      "space-between က ပထမနှင့် နောက်ဆုံးကို အစွန်းသို့ ပို့သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "display: flex",
+      "gap: 12px",
+      "justify-content: space-between",
+      "class=\"menu\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-063",
+     "type": "project",
+     "titleMm": "padding နှင့် margin လွဲမှု ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "card အတွင်း စာသားက border နှင့် ကပ်နေပြီး အပြင်နေရာလွတ် များလွန်းသည်။ padding ကို 20px၊ margin ကို 10px ဖြစ်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.card { padding: 2px; margin: 60px; border: 1px solid gray; }\n</style>\n<div class=\"card\">ကော်ဖီ - ၂,၀၀၀ ကျပ်</div>",
+     "solutionCode": "<style>\n.card { padding: 20px; margin: 10px; border: 1px solid gray; }\n</style>\n<div class=\"card\">ကော်ဖီ - ၂,၀၀၀ ကျပ်</div>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာသားနှင့် border ကြား နေရာမှာ padding ဖြစ်သည်။",
+      "card အပြင် နေရာမှာ margin ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "padding: 20px",
+      "margin: 10px",
+      "border: 1px solid gray"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-064",
+     "type": "project",
+     "titleMm": "flex တန်ဖိုး အမှား ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းကတ်များ တစ်တန်းတည်း မဖြစ်ဘဲ အလယ်တွင်လည်း မရှိပါ။ display နှင့် justify-content တန်ဖိုးများ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.row { display: felx; justify-content: centre; gap: 16px; }\n</style>\n<div class=\"row\"><p>ဆန်</p><p>ဆီ</p><p>ကော်ဖီ</p></div>",
+     "solutionCode": "<style>\n.row { display: flex; justify-content: center; gap: 16px; }\n</style>\n<div class=\"row\"><p>ဆန်</p><p>ဆီ</p><p>ကော်ဖီ</p></div>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "တန်ဖိုးမှာ flex ဖြစ်သည်။",
+      "အလယ်ထားရန် center ဟု ရေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "display: flex",
+      "justify-content: center",
+      "gap: 16px"
+     ],
+     "htmlForbidden": [
+      "felx",
+      "centre"
+     ]
+    },
+    {
+     "id": "html-065",
+     "type": "project",
+     "titleMm": "border စာသားပုံစံ ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "border မပေါ်ပါ။ အထူ၊ ပုံစံနှင့် အရောင် အစဉ်မှန်အောင် 2px solid green ဟု ပြင်ပြီး border-radius 8px ထည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.box { border: green 2px; padding: 12px; }\n</style>\n<div class=\"box\">အထူးဈေး</div>",
+     "solutionCode": "<style>\n.box { border: 2px solid green; border-radius: 8px; padding: 12px; }\n</style>\n<div class=\"box\">အထူးဈေး</div>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "border ပုံစံမှာ အထူ၊ solid၊ အရောင် အစဉ် ဖြစ်သည်။",
+      "solid မပါလျှင် မျဉ်းမပေါ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "border: 2px solid green",
+      "border-radius: 8px",
+      "padding: 12px"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-066",
+     "type": "project",
+     "titleMm": "card box ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "card အတွက် padding 16px၊ margin 12px၊ border 1px solid #ccc၊ border-radius 10px ဖြစ်အောင် ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.card { ____: 16px; ____: 12px; border: ____; ____: 10px; }\n</style>\n<div class=\"card\">စာအုပ် - ၅,၀၀၀ ကျပ်</div>",
+     "solutionCode": "<style>\n.card { padding: 16px; margin: 12px; border: 1px solid #ccc; border-radius: 10px; }\n</style>\n<div class=\"card\">စာအုပ် - ၅,၀၀၀ ကျပ်</div>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အတွင်းနေရာမှာ padding၊ အပြင်နေရာမှာ margin ဖြစ်သည်။",
+      "ထောင့်ဝိုင်းရန် border-radius သုံးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "padding: 16px",
+      "margin: 12px",
+      "border: 1px solid #ccc",
+      "border-radius: 10px"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-067",
+     "type": "project",
+     "titleMm": "flex အတန်း ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "menu လင့်ခ်များကို တစ်တန်းတည်း၊ ကြားနေရာ 16px၊ အလယ်တွင် ရှိအောင် flex property များ ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.menu { display: ____; ____: 16px; ____: center; }\n</style>\n<nav class=\"menu\"><a href=\"index.html\">ပင်မ</a><a href=\"prices.html\">ဈေးနှုန်း</a></nav>",
+     "solutionCode": "<style>\n.menu { display: flex; gap: 16px; justify-content: center; }\n</style>\n<nav class=\"menu\"><a href=\"index.html\">ပင်မ</a><a href=\"prices.html\">ဈေးနှုန်း</a></nav>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "flex စရန် display: flex လိုသည်။",
+      "ကြားနေရာအတွက် gap သုံးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "display: flex",
+      "gap: 16px",
+      "justify-content: center"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-068",
+     "type": "project",
+     "titleMm": "အလယ်ထား container ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "container ကို အကျယ် အများဆုံး 800px၊ ဘယ်ညာ margin အလိုအလျောက် အလယ်ထား၊ padding 20px ဖြစ်အောင် ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.container { ____: 800px; margin: ____; padding: ____; }\n</style>\n<main class=\"container\"><h1>ကျောင်း</h1><p>ကြိုဆိုပါသည်</p></main>",
+     "solutionCode": "<style>\n.container { max-width: 800px; margin: 0 auto; padding: 20px; }\n</style>\n<main class=\"container\"><h1>ကျောင်း</h1><p>ကြိုဆိုပါသည်</p></main>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "max-width က ဖုန်းတွင် အကျယ် မကျော်စေပါ။",
+      "margin: 0 auto က ဘယ်ညာ အလယ်ထားသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "max-width: 800px",
+      "margin: 0 auto",
+      "padding: 20px"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-069",
+     "type": "project",
+     "titleMm": "ပစ္စည်းကတ် အတန်း",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းကတ် ၃ ခု တစ်တန်းတည်း ပြပါ။ .row တွင် display: flex၊ gap 16px၊ justify-content: center၊ .card တွင် padding၊ border၊ border-radius ပါရမည်။ ကတ်တိုင်းတွင် ပစ္စည်းနာမည်နှင့် ဈေးနှုန်း ပါရမည်။",
+     "promptEn": "",
+     "starterCode": "<head><style>\n/* flex style */\n</style></head>\n<body>\n<!-- ကတ်များ -->\n</body>",
+     "solutionCode": "<head><style>\n.row { display: flex; gap: 16px; justify-content: center; }\n.card { padding: 16px; border: 1px solid #ccc; border-radius: 10px; text-align: center; }\n.price { color: red; font-weight: bold; }\n</style></head>\n<body>\n<div class=\"row\">\n<div class=\"card\"><h2>ဆန်</h2><p class=\"price\">၃,၅၀၀ ကျပ်</p></div>\n<div class=\"card\"><h2>ဆီ</h2><p class=\"price\">၆,၀၀၀ ကျပ်</p></div>\n<div class=\"card\"><h2>ကော်ဖီ</h2><p class=\"price\">၂,၀၀၀ ကျပ်</p></div>\n</div>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကတ်အားလုံးကို .row ဖြင့် အုပ်ပါ။",
+      "ကတ်ပုံစံကို .card တွင် တစ်ခါတည်း ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "display: flex",
+      "gap: 16px",
+      "justify-content: center",
+      ".card",
+      "border-radius: 10px",
+      "class=\"row\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-070",
+     "type": "project",
+     "titleMm": "nav bar ကို flex နဲ့ စီပါ",
+     "titleEn": "",
+     "promptMm": "nav bar ဆောက်ပါ။ ဆိုင်နာမည်ဘယ်ဘက်၊ လင့်ခ်များညာဘက် ရှိအောင် display: flex နှင့် justify-content: space-between သုံးပြီး padding၊ background-color ထည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<head><style>\n/* nav style */\n</style></head>\n<body>\n<!-- nav bar -->\n</body>",
+     "solutionCode": "<head><style>\n.bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background-color: darkgreen; color: white; }\n.bar a { color: white; margin-left: 16px; }\n</style></head>\n<body>\n<header class=\"bar\">\n<strong>နေခြည် စတိုးဆိုင်</strong>\n<nav>\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"prices.html\">ဈေးနှုန်း</a>\n<a href=\"contact.html\">ဆက်သွယ်ရန်</a>\n</nav>\n</header>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "space-between က နှစ်ဘက်ကို ခွဲထားသည်။",
+      "align-items: center က အမြင့် အလယ်ထားသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "display: flex",
+      "justify-content: space-between",
+      "align-items: center",
+      "background-color: darkgreen",
+      "class=\"bar\""
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "html-08-layout-project",
+   "titleMm": "စာမျက်နှာ စီမံကိန်း",
+   "titleEn": "08-layout-project",
+   "exercises": [
+    {
+     "id": "html-071",
+     "type": "project",
+     "titleMm": "ဆိုင် စာမျက်နှာ ဖွဲ့စည်းပုံ ခန့်မှန်းပါ",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ ဆိုင်စာမျက်နှာတွင် header၊ nav လင့်ခ်များနှင့် main ကတ်များ မည်သို့ စီမည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<head><style>\nheader { background-color: darkgreen; color: white; text-align: center; padding: 20px; }\n.row { display: flex; gap: 12px; justify-content: center; }\n.card { border: 1px solid #ccc; padding: 12px; border-radius: 8px; }\n</style></head>\n<body>\n<header><h1>ပန်းဆိုင်</h1></header>\n<nav><a href=\"index.html\">ပင်မ</a> <a href=\"prices.html\">ဈေးနှုန်း</a></nav>\n<main class=\"row\">\n<div class=\"card\">နှင်းဆီ - ၂,၀၀၀ ကျပ်</div>\n<div class=\"card\">သစ်ခွ - ၅,၀၀၀ ကျပ်</div>\n</main>\n</body>",
+     "solutionCode": "<head><style>\nheader { background-color: darkgreen; color: white; text-align: center; padding: 20px; }\n.row { display: flex; gap: 12px; justify-content: center; }\n.card { border: 1px solid #ccc; padding: 12px; border-radius: 8px; }\n</style></head>\n<body>\n<header><h1>ပန်းဆိုင်</h1></header>\n<nav><a href=\"index.html\">ပင်မ</a> <a href=\"prices.html\">ဈေးနှုန်း</a></nav>\n<main class=\"row\">\n<div class=\"card\">နှင်းဆီ - ၂,၀၀၀ ကျပ်</div>\n<div class=\"card\">သစ်ခွ - ၅,၀၀၀ ကျပ်</div>\n</main>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "header နောက်ခံက အစိမ်းမှောင် ဖြစ်သည်။",
+      "ကတ်များက flex ကြောင့် တစ်တန်းတည်း ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "background-color: darkgreen",
+      "display: flex",
+      "justify-content: center",
+      "<header>",
+      "<main"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-072",
+     "type": "project",
+     "titleMm": "ဈေးနှုန်းအတန်း flex ခန့်မှန်းပါ",
+     "titleEn": "",
+     "promptMm": ".item တွင် justify-content: space-between က ပစ္စည်းနာမည်နှင့် ဈေးနှုန်းကို မည်သို့ ထားမည်နည်း ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "<head><style>\n.list { max-width: 400px; margin: 0 auto; }\n.item { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #ddd; }\n</style></head>\n<body>\n<div class=\"list\">\n<div class=\"item\"><span>လက်ဖက်ရည်</span><strong>၁,၅၀၀ ကျပ်</strong></div>\n<div class=\"item\"><span>ကော်ဖီ</span><strong>၂,၀၀၀ ကျပ်</strong></div>\n</div>\n</body>",
+     "solutionCode": "<head><style>\n.list { max-width: 400px; margin: 0 auto; }\n.item { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #ddd; }\n</style></head>\n<body>\n<div class=\"list\">\n<div class=\"item\"><span>လက်ဖက်ရည်</span><strong>၁,၅၀၀ ကျပ်</strong></div>\n<div class=\"item\"><span>ကော်ဖီ</span><strong>၂,၀၀၀ ကျပ်</strong></div>\n</div>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "နာမည်က ဘယ်၊ ဈေးက ညာ အစွန်းတွင် ရှိမည်။",
+      "border-bottom က အတန်းခွဲမျဉ်း ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "max-width: 400px",
+      "margin: 0 auto",
+      "display: flex",
+      "justify-content: space-between",
+      "border-bottom"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-073",
+     "type": "project",
+     "titleMm": "ပျက်နေသော ဆိုင်စာမျက်နှာ ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "ဆိုင် စာမျက်နှာတွင် CSS ပိတ်ကွင်း၊ div ပိတ်တက်ဂ်နှင့် img alt လွဲနေသည်။ ကတ်နှစ်ခု မှန်ကန်စွာ ပေါ်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<head><style>\n.row { display: flex; gap: 12px;\n.card { border: 1px solid #ccc; padding: 12px; }\n</style></head>\n<body>\n<div class=\"row\">\n<div class=\"card\"><img src=\"rice.jpg\"><p>ဆန်</p>\n<div class=\"card\"><p>ဆီ</p></div>\n</div>\n</body>",
+     "solutionCode": "<head><style>\n.row { display: flex; gap: 12px; }\n.card { border: 1px solid #ccc; padding: 12px; }\n</style></head>\n<body>\n<div class=\"row\">\n<div class=\"card\"><img src=\"rice.jpg\" alt=\"ဆန်အိတ်\"><p>ဆန်</p></div>\n<div class=\"card\"><p>ဆီ</p></div>\n</div>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "CSS စည်းမျဉ်းတိုင်းကို } ဖြင့် ပိတ်ပါ။",
+      "ကတ်တစ်ခုချင်းစီကို </div> ဖြင့် ပိတ်ပါ။",
+      "ပုံတိုင်းတွင် alt ထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "display: flex; gap: 12px; }",
+      "alt=\"ဆန်အိတ်\"",
+      "<div class=\"card\"><p>ဆီ</p></div>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-074",
+     "type": "project",
+     "titleMm": "menu flex အမှား ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "menu အရာများ ဒေါင်လိုက် ဖြစ်နေပြီး ကြားနေရာ မရှိပါ။ အလျားလိုက် အတန်း၊ gap 20px၊ အလယ်ထား ဖြစ်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.menu { display: flex; flex-direction: column; gap: 0; justify-content: flex-start; }\n</style>\n<nav class=\"menu\">\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"menu.html\">menu</a>\n<a href=\"contact.html\">ဆက်သွယ်ရန်</a>\n</nav>",
+     "solutionCode": "<style>\n.menu { display: flex; flex-direction: row; gap: 20px; justify-content: center; }\n</style>\n<nav class=\"menu\">\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"menu.html\">menu</a>\n<a href=\"contact.html\">ဆက်သွယ်ရန်</a>\n</nav>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "row က အလျားလိုက် စီသည်။",
+      "column က ဒေါင်လိုက် စီသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "flex-direction: row",
+      "gap: 20px",
+      "justify-content: center",
+      "display: flex"
+     ],
+     "htmlForbidden": [
+      "flex-direction: column"
+     ]
+    },
+    {
+     "id": "html-075",
+     "type": "project",
+     "titleMm": "profile card selector ပြင်ပါ",
+     "titleEn": "",
+     "promptMm": "profile card style မသက်ရောက်ပါ။ CSS class နာမည်နှင့် HTML class ကိုက်အောင် ပြင်ပြီး ပုံတွင် alt ထည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<style>\n.profile-card { text-align: center; padding: 20px; border: 1px solid #ccc; }\n</style>\n<div class=\"profile_card\">\n<img src=\"teacher.jpg\">\n<h1>မသီတာ</h1>\n<p>ကျောင်းဆရာမ</p>\n</div>",
+     "solutionCode": "<style>\n.profile-card { text-align: center; padding: 20px; border: 1px solid #ccc; }\n</style>\n<div class=\"profile-card\">\n<img src=\"teacher.jpg\" alt=\"ဆရာမ မသီတာ၏ ပုံ\">\n<h1>မသီတာ</h1>\n<p>ကျောင်းဆရာမ</p>\n</div>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "hyphen နှင့် underscore မတူပါ။",
+      "class နာမည် အတိအကျ ကိုက်ရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      ".profile-card",
+      "class=\"profile-card\"",
+      "alt=\"ဆရာမ မသီတာ၏ ပုံ\"",
+      "text-align: center"
+     ],
+     "htmlForbidden": [
+      "profile_card"
+     ]
+    },
+    {
+     "id": "html-076",
+     "type": "project",
+     "titleMm": "ဆိုင် စာမျက်နှာ အရိုး ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "ဆိုင် စာမျက်နှာအတွက် header၊ nav၊ main၊ footer နှင့် header နောက်ခံအရောင်ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<head><style>\nheader { background-color: ____; color: white; text-align: center; padding: 20px; }\n</style></head>\n<body>\n<____><h1>နေခြည် စတိုးဆိုင်</h1></____>\n<____><a href=\"prices.html\">ဈေးနှုန်း</a></____>\n<____><p>နေ့တိုင်း ဖွင့်ပါသည်။</p></____>\n<____><p>ရန်ကုန်မြို့</p></____>\n</body>",
+     "solutionCode": "<head><style>\nheader { background-color: darkgreen; color: white; text-align: center; padding: 20px; }\n</style></head>\n<body>\n<header><h1>နေခြည် စတိုးဆိုင်</h1></header>\n<nav><a href=\"prices.html\">ဈေးနှုန်း</a></nav>\n<main><p>နေ့တိုင်း ဖွင့်ပါသည်။</p></main>\n<footer><p>ရန်ကုန်မြို့</p></footer>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "semantic အစဉ်ကို မှတ်ပါ။",
+      "စာလုံးအဖြူအတွက် နောက်ခံမှောင် ရွေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "background-color: darkgreen",
+      "<header>",
+      "<nav>",
+      "<main>",
+      "<footer>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-077",
+     "type": "project",
+     "titleMm": "ကျောင်း စာမျက်နှာ ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "ကျောင်းစာမျက်နှာတွင် nav လင့်ခ်များ flex ဖြင့် အလယ်ထားပြီး section ခေါင်းစဉ်များ ပါအောင် တက်ဂ်နှင့် CSS ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<head><style>\nnav { display: ____; gap: 16px; justify-content: ____; }\n</style></head>\n<body>\n<header><h1>ပညာရေး ကျောင်း</h1></header>\n<____>\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"news.html\">သတင်း</a>\n</____>\n<main>\n<____>\n<h2>ကျွန်ုပ်တို့အကြောင်း</h2>\n<p>ကျောင်းသားများ၏ ပညာရေးကို အလေးထားပါသည်။</p>\n</____>\n</main>\n</body>",
+     "solutionCode": "<head><style>\nnav { display: flex; gap: 16px; justify-content: center; }\n</style></head>\n<body>\n<header><h1>ပညာရေး ကျောင်း</h1></header>\n<nav>\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"news.html\">သတင်း</a>\n</nav>\n<main>\n<section>\n<h2>ကျွန်ုပ်တို့အကြောင်း</h2>\n<p>ကျောင်းသားများ၏ ပညာရေးကို အလေးထားပါသည်။</p>\n</section>\n</main>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "nav ကို flex လုပ်လျှင် လင့်ခ်များ တစ်တန်းတည်း ဖြစ်သည်။",
+      "အကြောင်းအရာ အပိုင်းအတွက် section သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "display: flex",
+      "justify-content: center",
+      "<nav>",
+      "<section>",
+      "<h2>ကျွန်ုပ်တို့အကြောင်း</h2>"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-078",
+     "type": "project",
+     "titleMm": "ဈေးနှုန်းစာရင်း style ဖြည့်ပါ",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်းဇယားကို အကျယ်အပြည့်၊ ခေါင်းစဉ်နောက်ခံ အစိမ်း၊ ဆဲလ် padding 10px၊ border ပါအောင် CSS ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "<head><style>\ntable { width: ____; border-collapse: collapse; }\nth { background-color: ____; color: white; padding: ____; }\ntd { padding: 10px; border: ____; }\n</style></head>\n<body>\n<table>\n<tr><th>ပစ္စည်း</th><th>ဈေးနှုန်း</th></tr>\n<tr><td>ဆန်</td><td>၃,၅၀၀ ကျပ်</td></tr>\n</table>\n</body>",
+     "solutionCode": "<head><style>\ntable { width: 100%; border-collapse: collapse; }\nth { background-color: green; color: white; padding: 10px; }\ntd { padding: 10px; border: 1px solid #ccc; }\n</style></head>\n<body>\n<table>\n<tr><th>ပစ္စည်း</th><th>ဈေးနှုန်း</th></tr>\n<tr><td>ဆန်</td><td>၃,၅၀၀ ကျပ်</td></tr>\n</table>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "width: 100% က ဇယားကို အကျယ်အပြည့် ဖြစ်စေသည်။",
+      "border-collapse က မျဉ်းနှစ်ထပ် မဖြစ်စေပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "width: 100%",
+      "background-color: green",
+      "padding: 10px",
+      "border: 1px solid #ccc",
+      "border-collapse: collapse"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-079",
+     "type": "project",
+     "titleMm": "ပြည့်စုံသော ဆိုင် စာမျက်နှာ",
+     "titleEn": "",
+     "promptMm": "ပြည့်စုံသော ဆိုင်စာမျက်နှာ ဆောက်ပါ။ DOCTYPE၊ head style၊ header ဆိုင်နာမည်၊ nav လင့်ခ် ၃ ခု၊ main တွင် menu/ဈေးနှုန်း ကတ် ၃ ခု flex ဖြင့်၊ footer ဆက်သွယ်ရန် ပါရမည်။ CSS တွင် အရောင်၊ padding၊ gap၊ border-radius သုံးပါ။",
+     "promptEn": "",
+     "starterCode": "<!DOCTYPE html>\n<html>\n<head><title>ဆိုင်</title><style>\n/* style ရေးပါ */\n</style></head>\n<body>\n<!-- ဆိုင်စာမျက်နှာ ဆောက်ပါ -->\n</body>\n</html>",
+     "solutionCode": "<!DOCTYPE html>\n<html>\n<head><title>ရွှေမြန်မာ လက်ဖက်ရည်ဆိုင်</title><style>\nbody { font-family: sans-serif; margin: 0; background-color: #fff8ee; }\nheader { background-color: #7a3b00; color: white; text-align: center; padding: 24px; }\nnav { display: flex; gap: 16px; justify-content: center; padding: 12px; }\nmain { max-width: 900px; margin: 0 auto; padding: 20px; }\n.row { display: flex; gap: 16px; justify-content: center; }\n.card { background-color: white; border: 1px solid #e0c9a6; border-radius: 10px; padding: 16px; text-align: center; }\n.price { color: #b35400; font-weight: bold; }\nfooter { text-align: center; padding: 16px; color: gray; }\n</style></head>\n<body>\n<header>\n<h1>ရွှေမြန်မာ လက်ဖက်ရည်ဆိုင်</h1>\n<p>မနက်စာနှင့် လက်ဖက်ရည်</p>\n</header>\n<nav>\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"menu.html\">menu</a>\n<a href=\"contact.html\">ဆက်သွယ်ရန်</a>\n</nav>\n<main>\n<h2>ဒီနေ့ menu</h2>\n<div class=\"row\">\n<div class=\"card\"><h3>မုန့်ဟင်းခါး</h3><p class=\"price\">၂,၅၀၀ ကျပ်</p></div>\n<div class=\"card\"><h3>လက်ဖက်ရည်</h3><p class=\"price\">၁,၅၀၀ ကျပ်</p></div>\n<div class=\"card\"><h3>ပဲပြုတ်ထမင်း</h3><p class=\"price\">၂,၀၀၀ ကျပ်</p></div>\n</div>\n</main>\n<footer><p>ဖုန်း - 09-123456789 | ရန်ကုန်မြို့</p></footer>\n</body>\n</html>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် header နှင့် nav ကို ဆောက်ပါ။",
+      "menu ကတ်များကို .row flex ဖြင့် စီပါ။",
+      "footer တွင် ဆက်သွယ်ရန် ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "<!DOCTYPE html>",
+      "<header>",
+      "<nav>",
+      "display: flex",
+      "gap: 16px",
+      "border-radius: 10px",
+      "<footer>",
+      "menu"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "html-080",
+     "type": "project",
+     "titleMm": "ပြည့်စုံသော ကျောင်း စာမျက်နှာ",
+     "titleEn": "",
+     "promptMm": "ပြည့်စုံသော ကျောင်းစာမျက်နှာ ဆောက်ပါ။ DOCTYPE၊ style၊ header ကျောင်းနာမည်၊ nav လင့်ခ်များ၊ main တွင် အကြောင်း section၊ သတင်း article၊ အချိန်ဇယား table၊ footer ပါရမည်။ CSS တွင် အရောင်၊ max-width အလယ်ထား၊ table padding သုံးပါ။",
+     "promptEn": "",
+     "starterCode": "<!DOCTYPE html>\n<html>\n<head><title>ကျောင်း</title><style>\n/* style ရေးပါ */\n</style></head>\n<body>\n<!-- ကျောင်းစာမျက်နှာ ဆောက်ပါ -->\n</body>\n</html>",
+     "solutionCode": "<!DOCTYPE html>\n<html>\n<head><title>ပညာရေး ကျောင်း</title><style>\nbody { font-family: sans-serif; margin: 0; background-color: #eef4ff; }\nheader { background-color: darkblue; color: white; text-align: center; padding: 24px; }\nnav { display: flex; gap: 16px; justify-content: center; padding: 12px; background-color: white; }\nmain { max-width: 800px; margin: 0 auto; padding: 20px; }\nsection, article { background-color: white; padding: 16px; margin-bottom: 16px; border-radius: 10px; }\ntable { width: 100%; border-collapse: collapse; }\nth, td { padding: 10px; border: 1px solid #ccc; text-align: left; }\nth { background-color: darkblue; color: white; }\nfooter { text-align: center; padding: 16px; color: gray; }\n</style></head>\n<body>\n<header>\n<h1>ပညာရေး ကျောင်း</h1>\n<p>ပညာဖြင့် အနာဂတ်ကို တည်ဆောက်ကြစို့</p>\n</header>\n<nav>\n<a href=\"index.html\">ပင်မ</a>\n<a href=\"news.html\">သတင်း</a>\n<a href=\"contact.html\">ဆက်သွယ်ရန်</a>\n</nav>\n<main>\n<section>\n<h2>ကျွန်ုပ်တို့အကြောင်း</h2>\n<p>ကျောင်းသားတိုင်း အရည်အသွေးပြည့် ပညာရေး ရရှိရန် ကြိုးစားပါသည်။</p>\n</section>\n<article>\n<h2>စာကြည့်တိုက် အသစ် ဖွင့်ပြီ</h2>\n<p>စာအုပ်အသစ်များ ရောက်ရှိလာပါပြီ။</p>\n</article>\n<section>\n<h2>အချိန်ဇယား</h2>\n<table>\n<tr><th>နေ့</th><th>ဘာသာရပ်</th></tr>\n<tr><td>တနင်္လာ</td><td>သင်္ချာ</td></tr>\n<tr><td>အင်္ဂါ</td><td>အင်္ဂလိပ်စာ</td></tr>\n</table>\n</section>\n</main>\n<footer><p>ကျောင်းရုံးခန်း - 09-123456789</p></footer>\n</body>\n</html>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "main ကို max-width နှင့် margin: 0 auto ဖြင့် အလယ်ထားပါ။",
+      "သတင်းအတွက် article၊ အပိုင်းများအတွက် section သုံးပါ။",
+      "ဇယားခေါင်းစဉ်တွင် th သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/css",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "<!DOCTYPE html>",
+      "<header>",
+      "<nav>",
+      "max-width: 800px",
+      "<article>",
+      "<table>",
+      "<footer>",
+      "display: flex"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  }
+ ]
+}
