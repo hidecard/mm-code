@@ -1,0 +1,459 @@
+/// Python runner: Pyodide 314.0.8 (CPython 3.14.2) in a module Worker
+/// inside the hidden WebView, assets served by [LoopbackAssetServer].
+///
+/// Behaviour (adapted from the M0 spike proof):
+///  * The worker loads once and stays alive across runs; the page is
+///    loaded lazily on first use and preloads Pyodide immediately.
+///  * input(): true interactive input via SharedArrayBuffer when the
+///    WebView grants it under cross-origin isolation (COOP/COEP from
+///    the loopback server). Phone-unverified: whether Android WebView
+///    grants SAB here is a spike gate item. Without SAB, input uses
+///    collect-and-re-run (EOF → ask user → re-run with the answer
+///    queued; side effects repeat, label honestly in UI).
+///  * Stop/timeout: graceful interrupt first (SAB byte = 2 →
+///    KeyboardInterrupt, interpreter survives), wait up to 1 s, else
+///    terminate the worker; the next run reloads Pyodide and says so.
+///  * Errors arrive structured: stderr event carries the clean
+///    student-frame traceback plus [RunEvent.errorType]/[RunEvent.errorLine]
+///    for the Burmese explanation mapping.
+///  * Output is coalesced and capped at 2000 lines / 200 KB.
+///  * Project files: [run] accepts [files] written into MEMFS before the
+///    run; changed/new text files come back through [onFilesChanged].
+///    MEMFS vanishes when the worker dies, so sync every run. Limits:
+///    relative names only, 50 files, 64 KB each, 256 KB total, binary
+///    skipped, deletions not reported.
+///  * open() is ALLOWED inside the MEMFS sandbox (Python ch.09 file
+///    exercises depend on it); persistence is the file sync above.
+///  * turtle/tkinter do not exist in Pyodide; importing them gets an
+///    honest Burmese/English note appended to stderr.
+///  * If the Pyodide assets are missing from the bundle, the runner
+///    reports that clearly and never fakes execution.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+
+import 'loopback_server.dart';
+import 'runtime_types.dart';
+import 'webview_host.dart';
+
+class PythonRunner implements CodeRunner {
+  PythonRunner(this.host, this.server) {
+    _subscription = host.messages.listen(_onMessage);
+  }
+
+  final WebViewHostController host;
+  final LoopbackAssetServer server;
+
+  /// Called with changed/new project text files after each run
+  /// (see library doc for limits). May be null.
+  void Function(Map<String, String> files)? onFilesChanged;
+
+  late final StreamSubscription<String> _subscription;
+  bool _pageLoaded = false;
+  bool _disposed = false;
+  bool _needsReloadInfo = false;
+
+  // Diagnostics from the worker 'ready' message.
+  int? _lastLoadMs;
+  bool? _sabAvailable;
+  bool? _crossOriginIsolated;
+  String? _pythonVersion;
+  Completer<void>? _readyCompleter;
+
+  /// Milliseconds the last Pyodide load took, once known.
+  int? get lastLoadMs => _lastLoadMs;
+
+  /// Whether SharedArrayBuffer interactive input is available, once known.
+  bool? get sabAvailable => _sabAvailable;
+
+  /// Whether the runner page is cross-origin isolated, once known.
+  bool? get crossOriginIsolated => _crossOriginIsolated;
+
+  StreamController<RunEvent>? _controller;
+  String _code = '';
+  Duration _timeout = const Duration(seconds: 5);
+  List<String> _inputs = [];
+  Map<String, String> _files = const {};
+  bool _waitingInput = false;
+  bool _waitingInteractive = false;
+  bool _stopRequested = false;
+  bool _timeoutRequested = false;
+  Timer? _timer;
+  Timer? _escalateTimer;
+
+  String? _nextErrorType;
+  String? _nextErrorMsg;
+  int? _nextErrorLine;
+
+  int _outputChars = 0;
+  int _outputLines = 0;
+  final StringBuffer _pendingStdout = StringBuffer();
+  Timer? _flushTimer;
+
+  @override
+  bool get isRunning => _controller != null;
+
+  @override
+  Stream<RunEvent> run(
+    String code, {
+    required Duration timeout,
+    List<String> stdin = const [],
+    Map<String, String> files = const {},
+  }) {
+    if (isRunning) {
+      return Stream.fromIterable(const [
+        RunEvent(RunEventKind.stderr,
+            'Program တစ်ခု run နေဆဲဖြစ်ပါသည် (A program is already running)\n'),
+        RunEvent(RunEventKind.done, '', exitCode: -1),
+      ]);
+    }
+    _code = code;
+    _timeout = timeout;
+    _inputs = List<String>.of(stdin);
+    _files = files;
+    _waitingInput = false;
+    _waitingInteractive = false;
+    _stopRequested = false;
+    _timeoutRequested = false;
+    _nextErrorType = null;
+    _nextErrorMsg = null;
+    _nextErrorLine = null;
+    final controller = StreamController<RunEvent>();
+    _controller = controller;
+    unawaited(_start());
+    return controller.stream;
+  }
+
+  /// Loads Python if needed and reports runtime facts for the
+  /// diagnostics screen: loadMs, sabAvailable, crossOriginIsolated,
+  /// pythonVersion, ready. Never throws; failures come back as
+  /// `{'ready': false, 'error': ...}`.
+  Future<Map<String, Object?>> diagnostics() async {
+    try {
+      await _ensurePage();
+      if (_lastLoadMs == null) {
+        _readyCompleter ??= Completer<void>();
+        await _readyCompleter!.future
+            .timeout(const Duration(seconds: 60));
+      }
+      return {
+        'ready': _lastLoadMs != null,
+        'loadMs': _lastLoadMs,
+        'sabAvailable': _sabAvailable,
+        'crossOriginIsolated': _crossOriginIsolated,
+        'pythonVersion': _pythonVersion,
+      };
+    } catch (error) {
+      return {'ready': false, 'error': '$error'};
+    }
+  }
+
+  Future<void> _ensurePage() async {
+    if (_pageLoaded) return;
+    // Never fake execution: if the bundled assets are absent, say so.
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final assets = manifest.listAssets();
+    const required = [
+      'assets/pyodide/pyodide.mjs',
+      'assets/pyodide/pyodide.asm.mjs',
+      'assets/pyodide/pyodide.asm.wasm',
+      'assets/pyodide/python_stdlib.zip',
+    ];
+    final missing = required.where((a) => !assets.contains(a)).toList();
+    if (missing.isNotEmpty) {
+      throw StateError(
+        'Python asset မတွေ့ပါ (Pyodide assets missing from app bundle: '
+        '${missing.join(', ')})',
+      );
+    }
+    await server.start();
+    await host.loadUrl(server.url('runner/python.html'));
+    _pageLoaded = true;
+  }
+
+  Future<void> _start() async {
+    try {
+      await _ensurePage();
+      if (!isRunning || _stopRequested) return; // stopped while loading
+      if (_needsReloadInfo) {
+        _needsReloadInfo = false;
+        _emit(const RunEvent(RunEventKind.info,
+            'Python ကို ပြန်စတင်နေပါသည်… (Reloading Python…)\n'));
+      }
+      await _attempt();
+    } catch (error) {
+      _emit(RunEvent(RunEventKind.stderr, '$error\n'));
+      _finish(-1);
+    }
+  }
+
+  Future<void> _attempt() async {
+    _outputChars = 0;
+    _outputLines = 0;
+    _armTimer();
+    await host.runJs(
+      'window.mmRun(${jsonEncode(_code)}, ${jsonEncode(_inputs)}, '
+      '${jsonEncode(_files)});',
+    );
+  }
+
+  void _armTimer() {
+    _timer?.cancel();
+    // Paused while waiting for input; re-armed on answer / re-run.
+    _timer = Timer(_timeout, () {
+      _timeoutRequested = true;
+      unawaited(_gracefulThenEscalate());
+    });
+  }
+
+  /// Graceful interrupt, then hard terminate if the run has not
+  /// finished within 1 s. Used by both Stop and timeout.
+  Future<void> _gracefulThenEscalate() async {
+    try {
+      await host.runJs('if (window.mmStop) window.mmStop();');
+    } catch (_) {
+      // Page not ready; escalation below still terminates.
+    }
+    _escalateTimer?.cancel();
+    _escalateTimer = Timer(const Duration(seconds: 1), () {
+      if (!isRunning) return;
+      unawaited(host.runJs('if (window.mmTerminate) window.mmTerminate();'));
+      _needsReloadInfo = true;
+      _lastLoadMs = null;
+      _readyCompleter = null;
+      _finishStopOrTimeout();
+    });
+  }
+
+  void _finishStopOrTimeout() {
+    _flushStdout();
+    if (_timeoutRequested) {
+      _emit(RunEvent(
+        RunEventKind.stderr,
+        'အချိန်ကုန်သွားပါပြီ — program ကို ရပ်လိုက်ပါသည် '
+        '(Timeout: program stopped after ${_timeout.inSeconds}s) '
+        '[$kTimeoutMarker]\n',
+      ));
+      _finish(-1);
+    } else {
+      _emit(const RunEvent(RunEventKind.info, 'ရပ်လိုက်ပါပြီ (Stopped)\n'));
+      _finish(-2);
+    }
+  }
+
+  void _onMessage(String raw) {
+    if (_disposed) return;
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } catch (_) {
+      return;
+    }
+    if (decoded is! Map) return;
+    final type = decoded['type'];
+
+    if (type == 'ready') {
+      _lastLoadMs = (decoded['loadMs'] as num?)?.toInt();
+      _sabAvailable = decoded['sab'] == true;
+      _crossOriginIsolated = decoded['crossOriginIsolated'] == true;
+      _pythonVersion = '${decoded['pythonVersion'] ?? ''}';
+      final completer = _readyCompleter;
+      if (completer != null && !completer.isCompleted) completer.complete();
+      if (isRunning) {
+        _emit(RunEvent(
+          RunEventKind.info,
+          'Python အဆင်သင့်ဖြစ်ပါပြီ (Python $_pythonVersion ready, '
+          'loaded in ${_lastLoadMs}ms)\n',
+        ));
+      }
+      return;
+    }
+
+    if (!isRunning) return;
+    final suppressing = _stopRequested || _timeoutRequested;
+    switch (type) {
+      case 'stdout':
+        if (!suppressing) {
+          _onOutput(RunEventKind.stdout, '${decoded['text'] ?? ''}');
+        }
+      case 'stderr':
+        _flushStdout();
+        if (!suppressing) {
+          _onOutput(
+            RunEventKind.stderr,
+            '${decoded['text'] ?? ''}',
+            errorType: _nextErrorType,
+            errorLine: _nextErrorLine,
+          );
+          _maybeTurtleNote();
+        }
+        _nextErrorType = null;
+        _nextErrorMsg = null;
+        _nextErrorLine = null;
+      case 'pyError':
+        _nextErrorType = '${decoded['errorType'] ?? 'Error'}';
+        _nextErrorMsg = '${decoded['msg'] ?? ''}';
+        _nextErrorLine = (decoded['line'] as num?)?.toInt();
+      case 'info':
+        _flushStdout();
+        _emit(RunEvent(RunEventKind.info, '${decoded['text'] ?? ''}'));
+      case 'needInput':
+        _flushStdout();
+        _timer?.cancel();
+        _waitingInput = true;
+        _waitingInteractive = decoded['interactive'] == true;
+        _emit(RunEvent(RunEventKind.inputRequest, '',
+            prompt: '${decoded['prompt'] ?? ''}'));
+      case 'done':
+        _flushStdout();
+        final files = decoded['files'];
+        if (files is Map && files.isNotEmpty) {
+          onFilesChanged?.call(
+            files.map((k, v) => MapEntry('$k', '$v')),
+          );
+        }
+        if (suppressing) {
+          _escalateTimer?.cancel();
+          _finishStopOrTimeout();
+        } else {
+          _finish((decoded['exitCode'] as num?)?.toInt() ?? 0);
+        }
+    }
+  }
+
+  void _maybeTurtleNote() {
+    if (_nextErrorType != 'ModuleNotFoundError') return;
+    final msg = _nextErrorMsg ?? '';
+    if (!msg.contains('turtle') && !msg.contains('tkinter')) return;
+    _emit(const RunEvent(
+      RunEventKind.stderr,
+      'မှတ်ချက်: turtle/tkinter ကို Mm Code တွင် run ၍ မရပါ '
+      '(Note: turtle/tkinter cannot run in Mm Code — there is no GUI '
+      'window here. Read the AtuThin lesson explanation instead.)\n',
+    ));
+  }
+
+  void _onOutput(
+    RunEventKind kind,
+    String text, {
+    String? errorType,
+    int? errorLine,
+  }) {
+    if (text.isEmpty) return;
+    _outputChars += text.length;
+    _outputLines += '\n'.allMatches(text).length;
+    if (_outputChars > kMaxOutputChars || _outputLines > kMaxOutputLines) {
+      final excess = _outputChars - kMaxOutputChars;
+      final keep = excess > 0 && excess < text.length
+          ? text.substring(0, text.length - excess)
+          : (excess >= text.length ? '' : text);
+      if (keep.isNotEmpty) {
+        if (kind == RunEventKind.stdout) {
+          _pendingStdout.write(keep);
+          _flushStdout();
+        } else {
+          _emit(RunEvent(kind, keep,
+              errorType: errorType, errorLine: errorLine));
+        }
+      }
+      // Flood: hard-terminate; a graceful interrupt may never be
+      // reached between prints, and the worker must stop now.
+      unawaited(host.runJs('if (window.mmTerminate) window.mmTerminate();'));
+      _needsReloadInfo = true;
+      _lastLoadMs = null;
+      _readyCompleter = null;
+      _emit(const RunEvent(
+        RunEventKind.stderr,
+        '\nOutput များလွန်းသဖြင့် ရပ်လိုက်ပါသည် '
+        '(Output limit reached: 2000 lines / 200 KB — program stopped)\n',
+      ));
+      _finish(1);
+      return;
+    }
+    if (kind == RunEventKind.stdout) {
+      _pendingStdout.write(text);
+      _flushTimer ??= Timer(const Duration(milliseconds: 16), _flushStdout);
+    } else {
+      _emit(RunEvent(kind, text, errorType: errorType, errorLine: errorLine));
+    }
+  }
+
+  void _flushStdout() {
+    _flushTimer?.cancel();
+    _flushTimer = null;
+    if (_pendingStdout.isEmpty) return;
+    final text = _pendingStdout.toString();
+    _pendingStdout.clear();
+    _emit(RunEvent(RunEventKind.stdout, text));
+  }
+
+  @override
+  void sendInput(String line) {
+    if (!isRunning || !_waitingInput) return;
+    _waitingInput = false;
+    if (_waitingInteractive) {
+      // SAB path: program continues where it blocked; no re-run.
+      _waitingInteractive = false;
+      _armTimer();
+      unawaited(host.runJs('window.mmAnswerInput(${jsonEncode(line)});'));
+    } else {
+      // Re-run fallback: whole program from the top, answer queued.
+      _inputs = [..._inputs, line];
+      _emit(const RunEvent(RunEventKind.clear, ''));
+      unawaited(_attempt().catchError((Object error) {
+        _emit(RunEvent(RunEventKind.stderr, 'Run error: $error\n'));
+        _finish(-1);
+      }));
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    if (!isRunning || _stopRequested) return;
+    _stopRequested = true;
+    _timer?.cancel();
+    if (_waitingInput && !_waitingInteractive) {
+      // Re-run fallback: the program already ended at EOF and the
+      // worker is idle. Sending an interrupt now would poison the
+      // next run, so just finish.
+      _finishStopOrTimeout();
+      return;
+    }
+    await _gracefulThenEscalate();
+  }
+
+  void _emit(RunEvent event) {
+    final controller = _controller;
+    if (controller != null && !controller.isClosed) controller.add(event);
+  }
+
+  void _finish(int exitCode) {
+    _timer?.cancel();
+    _timer = null;
+    _escalateTimer?.cancel();
+    _escalateTimer = null;
+    _flushTimer?.cancel();
+    _flushTimer = null;
+    _pendingStdout.clear();
+    _waitingInput = false;
+    _waitingInteractive = false;
+    _stopRequested = false;
+    _timeoutRequested = false;
+    final controller = _controller;
+    _controller = null;
+    if (controller != null && !controller.isClosed) {
+      controller.add(RunEvent(RunEventKind.done, '', exitCode: exitCode));
+      unawaited(controller.close());
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    unawaited(_subscription.cancel());
+    if (isRunning) _finish(-2);
+  }
+}

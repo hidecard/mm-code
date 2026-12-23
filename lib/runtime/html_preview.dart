@@ -1,0 +1,186 @@
+/// HTML/CSS/JS preview: learner code in a visible WebView, fully
+/// offline.
+///
+/// The document is assembled by [buildHtmlDocument]: learner CSS inlined
+/// in a `<style>` tag, learner HTML as the body, learner JS in a
+/// `<script>` at the end of the body. A CSP meta tag blocks all network
+/// access (`default-src 'none'`; only inline style/script and data:
+/// images/fonts), and the WebView host additionally blocks navigation
+/// away from about:blank/data:/127.0.0.1. Console output and page errors
+/// are captured and posted through the `MmCode` channel as
+/// {"type":"console","level":...,"text":...} so the UI can show a
+/// console pane under the preview.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/widgets.dart';
+
+import 'webview_host.dart';
+
+/// Console/error capture injected before learner code runs.
+const String _kConsoleCaptureJs = r'''
+(function () {
+  function send(level, text) {
+    try {
+      if (window.MmCode && window.MmCode.postMessage) {
+        window.MmCode.postMessage(JSON.stringify(
+          { type: 'console', level: level, text: text }));
+      }
+    } catch (e) { /* channel absent: stay silent */ }
+  }
+  function fmt(a) {
+    if (typeof a === 'string') return a;
+    if (a === undefined) return 'undefined';
+    if (a === null) return 'null';
+    if (a instanceof Error) return a.name + ': ' + a.message;
+    if (typeof a === 'object') {
+      try { return JSON.stringify(a); } catch (e) { return String(a); }
+    }
+    return String(a);
+  }
+  ['log', 'info', 'warn', 'error', 'debug'].forEach(function (level) {
+    var original = console[level] ? console[level].bind(console) : null;
+    console[level] = function () {
+      var parts = [];
+      for (var i = 0; i < arguments.length; i++) parts.push(fmt(arguments[i]));
+      send(level, parts.join(' '));
+      if (original) original.apply(null, arguments);
+    };
+  });
+  window.addEventListener('error', function (e) {
+    send('error', (e.message || 'Error') +
+      (e.lineno ? ' (line ' + e.lineno + ')' : ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    send('error', 'Unhandled promise rejection: ' + fmt(e.reason));
+  });
+})();
+''';
+
+String _escapeClosingTag(String code, String tag) {
+  // A literal </script> inside learner JS would end the script element
+  // early; <\/script> is equivalent inside JS strings/comments and
+  // harmless elsewhere in practice. Same for </style> in CSS.
+  return code.replaceAllMapped(
+    RegExp('</$tag', caseSensitive: false),
+    (match) => '<\\/$tag',
+  );
+}
+
+/// Builds the full preview document from learner [html] (body fragment),
+/// [css] and [js]. Pure function — unit-tested.
+String buildHtmlDocument({
+  required String html,
+  required String css,
+  required String js,
+}) {
+  final safeCss = _escapeClosingTag(css, 'style');
+  final safeJs = _escapeClosingTag(js, 'script');
+  return '''
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:">
+<style>
+$safeCss
+</style>
+<script>
+$_kConsoleCaptureJs
+</script>
+</head>
+<body>
+$html
+<script>
+$safeJs
+</script>
+</body>
+</html>
+''';
+}
+
+/// Visible preview of learner HTML/CSS/JS with console capture.
+///
+/// Reloads only when the content actually changes (compared by value),
+/// so rebuilds with the same code do not restart the page.
+class HtmlPreview extends StatefulWidget {
+  final String html;
+  final String css;
+  final String js;
+
+  /// Called for console.log/info/warn/error/debug and page errors.
+  final void Function(String level, String text)? onConsole;
+
+  const HtmlPreview({
+    super.key,
+    required this.html,
+    required this.css,
+    required this.js,
+    this.onConsole,
+  });
+
+  @override
+  State<HtmlPreview> createState() => _HtmlPreviewState();
+}
+
+class _HtmlPreviewState extends State<HtmlPreview> {
+  final WebViewHostController _controller = WebViewHostController();
+  StreamSubscription<String>? _subscription;
+  String _loadedDocument = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = _controller.messages.listen(_onMessage);
+    _loadIfChanged();
+  }
+
+  @override
+  void didUpdateWidget(HtmlPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _loadIfChanged();
+  }
+
+  void _loadIfChanged() {
+    final document = buildHtmlDocument(
+      html: widget.html,
+      css: widget.css,
+      js: widget.js,
+    );
+    // Content-hash comparison: identical code must not reload the page.
+    if (document.hashCode == _loadedDocument.hashCode &&
+        document == _loadedDocument) {
+      return;
+    }
+    _loadedDocument = document;
+    unawaited(_controller.loadHtml(document));
+  }
+
+  void _onMessage(String raw) {
+    final callback = widget.onConsole;
+    if (callback == null) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map && decoded['type'] == 'console') {
+        callback('${decoded['level'] ?? 'log'}', '${decoded['text'] ?? ''}');
+      }
+    } catch (_) {
+      // Not a console message; ignore.
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_subscription?.cancel() ?? Future<void>.value());
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return WebViewHost(controller: _controller, visible: true);
+  }
+}
