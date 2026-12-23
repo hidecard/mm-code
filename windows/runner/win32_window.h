@@ -28,10 +28,15 @@ class Win32Window {
   Win32Window();
   virtual ~Win32Window();
 
-  // Creates a win32 window with |title|, at |origin| and |size|.
+  // Creates a win32 window with |title| that is positioned and sized using
+  // |origin| and |size|. New windows are created on the default monitor. Window
+  // sizes are specified to the OS in physical pixels, hence to ensure a
+  // consistent size this function will scale the inputted width and height as
+  // as appropriate for the default monitor. The window is invisible until
+  // |Show| is called. Returns true if the window was created successfully.
   bool Create(const std::wstring& title, const Point& origin, const Size& size);
 
-  // Show the current window.
+  // Show the current window. Returns true if the window was successfully shown.
   bool Show();
 
   // Release OS resources associated with window.
@@ -40,38 +45,46 @@ class Win32Window {
   // Inserts |content| into the window tree.
   void SetChildContent(HWND content);
 
-  // Returns the backing HWND for this window.
+  // Returns the backing Window handle to enable clients to set icon and other
+  // window properties. Returns nullptr if the window has been destroyed.
   HWND GetHandle();
 
-  // Sets whether the window should quit the application when closed.
+  // If true, closing this window will quit the application.
   void SetQuitOnClose(bool quit_on_close);
 
-  // Returns the size of the client area of the window.
+  // Return a RECT representing the bounds of the current client area.
   RECT GetClientArea();
 
  protected:
-  // Processes and route messages to the appropriate handlers. The message
-  // handler is the callback used by the windows message loop, where it is
-  // expected to handle window messages.
-  virtual LRESULT MessageHandler(HWND window, UINT const message,
+  // Processes and route salient window messages for mouse handling,
+  // size change and DPI. Delegates handling of these to member overloads that
+  // inheriting classes can handle.
+  virtual LRESULT MessageHandler(HWND window,
+                                 UINT const message,
                                  WPARAM const wparam,
                                  LPARAM const lparam) noexcept;
 
-  // Called when window is created. Return true if creation succeeded.
+  // Called when CreateAndShow is called, allowing subclass window-related
+  // setup. Subclasses should return false if setup fails.
   virtual bool OnCreate();
 
-  // Called when window is destroyed.
+  // Called when Destroy is called.
   virtual void OnDestroy();
 
  private:
   friend class WindowClassRegistrar;
 
-  // Windows message callback for the window.
-  static LRESULT CALLBACK WndProc(HWND const window, UINT const message,
+  // OS callback called by message pump. Handles the WM_NCCREATE message which
+  // is passed when the non-client area is being created and enables automatic
+  // non-client DPI scaling so that the non-client area automatically
+  // responds to changes in DPI. All other messages are handled by
+  // MessageHandler.
+  static LRESULT CALLBACK WndProc(HWND const window,
+                                  UINT const message,
                                   WPARAM const wparam,
                                   LPARAM const lparam) noexcept;
 
-  // Retrieves a class instance pointer for the window.
+  // Retrieves a class instance pointer for |window|
   static Win32Window* GetThisFromHandle(HWND const window) noexcept;
 
   // Update the window frame's theme to match the system theme.
@@ -79,10 +92,10 @@ class Win32Window {
 
   bool quit_on_close_ = false;
 
-  // Window handle for top level window.
+  // window handle for top level window.
   HWND window_handle_ = nullptr;
 
-  // Window handle for child content.
+  // window handle for hosted content.
   HWND child_content_ = nullptr;
 };
 
