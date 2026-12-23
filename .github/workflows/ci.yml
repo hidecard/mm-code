@@ -57,6 +57,8 @@ jobs:
         run: flutter create --platforms=windows --project-name mm_code --org com.hidecard .
       - run: flutter pub get
       - run: flutter build windows --release
+        env:
+          CMAKE_GENERATOR: Visual Studio 17 2022
       - name: Zip release build
         shell: pwsh
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath mm-code-windows.zip
@@ -67,7 +69,7 @@ jobs:
 
   build-macos:
     needs: analyze-test
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
