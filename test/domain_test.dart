@@ -91,7 +91,7 @@ void main() {
         '<div class="x',
         '<style>body { color:',
         "SELECT * FROM t WHERE x = 'open",
-        '`template ${x}',
+        '`template \${x}',
         'a = 1e+',
         '# only a comment',
       ];
