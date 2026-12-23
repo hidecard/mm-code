@@ -1,0 +1,511 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		33CC11022044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* AppDelegate.swift */; };
+		33CC11032044A3C60003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F52044A3C60003C045 /* MainFlutterWindow.swift */; };
+		33CC11042044A3C60003C045 /* GeneratedPluginRegistrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F62044A3C60003C045 /* GeneratedPluginRegistrant.swift */; };
+		33CC11052044A3C60003C045 /* Assets.xcassets in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F72044A3C60003C045 /* Assets.xcassets */; };
+		33CC11062044A3C60003C045 /* MainMenu.xib in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F82044A3C60003C045 /* MainMenu.xib */; };
+		33CC11072044A3C60003C045 /* Pods_Runner.framework in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11002044A3C60003C045 /* Pods_Runner.framework */; };
+		33CC11092044A3C60003C045 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10FE2044A3C60003C045 /* RunnerTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		33CC11142044A3C60003C045 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 33CC10E82044A3C60003C045 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 33CC10ED2044A3C60003C045;
+			remoteInfo = Runner;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		33CC10EE2044A3C60003C045 /* Mm Code.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = "Mm Code.app"; path = "Mm Code.app"; sourceTree = "BUILT_PRODUCTS_DIR"; };
+		33CC10F32044A3C60003C045 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; name = RunnerTests.xctest; path = "RunnerTests.xctest"; sourceTree = "BUILT_PRODUCTS_DIR"; };
+		33CC10F42044A3C60003C045 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate.swift"; sourceTree = "<group>"; };
+		33CC10F52044A3C60003C045 /* MainFlutterWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MainFlutterWindow.swift"; sourceTree = "<group>"; };
+		33CC10F62044A3C60003C045 /* GeneratedPluginRegistrant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GeneratedPluginRegistrant.swift"; sourceTree = "<group>"; };
+		33CC10F72044A3C60003C045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		33CC10F82044A3C60003C045 /* MainMenu.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = "MainMenu.xib"; sourceTree = "<group>"; };
+		33CC10F92044A3C60003C045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		33CC10FA2044A3C60003C045 /* DebugProfile.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "DebugProfile.entitlements"; sourceTree = "<group>"; };
+		33CC10FB2044A3C60003C045 /* Release.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Release.entitlements"; sourceTree = "<group>"; };
+		33CC10FC2044A3C60003C045 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Debug.xcconfig"; sourceTree = "<group>"; };
+		33CC10FD2044A3C60003C045 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Release.xcconfig"; sourceTree = "<group>"; };
+		33CC10FE2044A3C60003C045 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RunnerTests.swift"; sourceTree = "<group>"; };
+		33CC10FF2044A3C60003C045 /* Podfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = "../Podfile"; sourceTree = "<group>"; };
+		33CC11002044A3C60003C045 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = Pods_Runner.framework; path = "Pods_Runner.framework"; sourceTree = "BUILT_PRODUCTS_DIR"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		33CC110C2044A3C60003C045 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33CC11072044A3C60003C045 /* Pods_Runner.framework */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		33CC11112044A3C60003C045 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		33CC10E72044A3C60003C045 = {
+			isa = PBXGroup;
+			children = (
+				33CC10EF2044A3C60003C045 /* Runner */,
+				33CC10F02044A3C60003C045 /* Flutter */,
+				33CC10F12044A3C60003C045 /* RunnerTests */,
+				33CC10EC2044A3C60003C045 /* Products */,
+				33CC10FF2044A3C60003C045 /* Podfile */,
+			);
+			sourceTree = "<group>";
+		};
+		33CC10EF2044A3C60003C045 = {
+			isa = PBXGroup;
+			children = (
+				33CC10F42044A3C60003C045 /* AppDelegate.swift */,
+				33CC10F52044A3C60003C045 /* MainFlutterWindow.swift */,
+				33CC10F72044A3C60003C045 /* Assets.xcassets */,
+				33CC10F82044A3C60003C045 /* MainMenu.xib */,
+				33CC10F92044A3C60003C045 /* Info.plist */,
+				33CC10FA2044A3C60003C045 /* DebugProfile.entitlements */,
+				33CC10FB2044A3C60003C045 /* Release.entitlements */,
+			);
+			name = Runner;
+			path = Runner;
+			sourceTree = "<group>";
+		};
+		33CC10F02044A3C60003C045 = {
+			isa = PBXGroup;
+			children = (
+				33CC10FC2044A3C60003C045 /* Debug.xcconfig */,
+				33CC10FD2044A3C60003C045 /* Release.xcconfig */,
+				33CC10F62044A3C60003C045 /* GeneratedPluginRegistrant.swift */,
+			);
+			name = Flutter;
+			path = Flutter;
+			sourceTree = "<group>";
+		};
+		33CC10F12044A3C60003C045 = {
+			isa = PBXGroup;
+			children = (
+				33CC10FE2044A3C60003C045 /* RunnerTests.swift */,
+			);
+			name = RunnerTests;
+			path = RunnerTests;
+			sourceTree = "<group>";
+		};
+		33CC10EC2044A3C60003C045 = {
+			isa = PBXGroup;
+			children = (
+				33CC10EE2044A3C60003C045 /* Mm Code.app */,
+				33CC10F32044A3C60003C045 /* RunnerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		33CC10ED2044A3C60003C045 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 33CC111F2044A3C60003C045 /* Build configuration list for PBXNativeTarget "Runner" */;
+			buildPhases = (
+				33CC110A2044A3C60003C045 /* [CP] Check Pods Manifest.lock */,
+				33CC110B2044A3C60003C045 /* Sources */,
+				33CC110C2044A3C60003C045 /* Frameworks */,
+				33CC110D2044A3C60003C045 /* Resources */,
+				33CC110E2044A3C60003C045 /* [CP] Embed Pods Frameworks */,
+				33CC110F2044A3C60003C045 /* Run Script */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Runner;
+			productName = Runner;
+			productReference = 33CC10EE2044A3C60003C045 /* Mm Code.app */;
+			productType = "com.apple.product-type.application";
+		};
+		33CC10F22044A3C60003C045 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 33CC11202044A3C60003C045 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
+			buildPhases = (
+				33CC11102044A3C60003C045 /* Sources */,
+				33CC11112044A3C60003C045 /* Frameworks */,
+				33CC11122044A3C60003C045 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				33CC11132044A3C60003C045 /* PBXTargetDependency */,
+			);
+			name = RunnerTests;
+			productName = RunnerTests;
+			productReference = 33CC10F32044A3C60003C045 /* RunnerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		33CC10E82044A3C60003C045 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1430;
+				LastUpgradeCheck = 1430;
+				ORGANIZATIONNAME = "";
+				TargetAttributes = {
+					33CC10ED2044A3C60003C045 = {
+						CreatedOnToolsVersion = 14.3;
+					};
+					33CC10F22044A3C60003C045 = {
+						CreatedOnToolsVersion = 14.3;
+						TestTargetID = 33CC10ED2044A3C60003C045;
+					};
+				};
+			};
+			buildConfigurationList = 33CC111E2044A3C60003C045 /* Build configuration list for PBXProject "Runner" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 33CC10E72044A3C60003C045;
+			productRefGroup = 33CC10EC2044A3C60003C045 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				33CC10ED2044A3C60003C045 /* Runner */,
+				33CC10F22044A3C60003C045 /* RunnerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		33CC110D2044A3C60003C045 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33CC11052044A3C60003C045 /* Assets.xcassets */,
+				33CC11062044A3C60003C045 /* MainMenu.xib */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		33CC11122044A3C60003C045 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		33CC110A2044A3C60003C045 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/../Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Runner-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_ROOT}/../Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase when nothing has changed.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+		};
+		33CC110E2044A3C60003C045 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks.sh\"\n";
+		};
+		33CC110F2044A3C60003C045 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Run Script";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$FLUTTER_ROOT/packages/flutter_tools/bin/macos_assemble.sh\" embed";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		33CC110B2044A3C60003C045 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33CC11022044A3C60003C045 /* AppDelegate.swift */,
+				33CC11032044A3C60003C045 /* MainFlutterWindow.swift */,
+				33CC11042044A3C60003C045 /* GeneratedPluginRegistrant.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		33CC11102044A3C60003C045 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33CC11092044A3C60003C045 /* RunnerTests.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		33CC11132044A3C60003C045 = {
+			isa = PBXTargetDependency;
+			target = 33CC10ED2044A3C60003C045 /* Runner */;
+			targetProxy = 33CC11142044A3C60003C045 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		33CC11152044A3C60003C045 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		33CC11162044A3C60003C045 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		33CC11172044A3C60003C045 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Profile;
+		};
+		33CC11182044A3C60003C045 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 33CC10FC2044A3C60003C045 /* Debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/DebugProfile.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Runner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hidecard.mmcode;
+				PRODUCT_NAME = "Mm Code";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		33CC11192044A3C60003C045 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 33CC10FD2044A3C60003C045 /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Release.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Runner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hidecard.mmcode;
+				PRODUCT_NAME = "Mm Code";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		33CC111A2044A3C60003C045 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 33CC10FD2044A3C60003C045 /* Profile.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/DebugProfile.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Runner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hidecard.mmcode;
+				PRODUCT_NAME = "Mm Code";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Profile;
+		};
+		33CC111B2044A3C60003C045 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hidecard.mmcode.RunnerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mm Code.app/Contents/MacOS/Mm Code";
+			};
+			name = Debug;
+		};
+		33CC111C2044A3C60003C045 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hidecard.mmcode.RunnerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mm Code.app/Contents/MacOS/Mm Code";
+			};
+			name = Release;
+		};
+		33CC111D2044A3C60003C045 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hidecard.mmcode.RunnerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mm Code.app/Contents/MacOS/Mm Code";
+			};
+			name = Profile;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		33CC111E2044A3C60003C045 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				33CC11152044A3C60003C045 /* Debug */,
+				33CC11162044A3C60003C045 /* Release */,
+				33CC11172044A3C60003C045 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		33CC111F2044A3C60003C045 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				33CC11182044A3C60003C045 /* Debug */,
+				33CC11192044A3C60003C045 /* Release */,
+				33CC111A2044A3C60003C045 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		33CC11202044A3C60003C045 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				33CC111B2044A3C60003C045 /* Debug */,
+				33CC111C2044A3C60003C045 /* Release */,
+				33CC111D2044A3C60003C045 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 33CC10E82044A3C60003C045 /* Project object */;
+}
+
