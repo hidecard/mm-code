@@ -1,0 +1,83 @@
+# Mm Code
+
+**Offline coding playground for Myanmar learners** — write and really run
+Python, JavaScript, HTML/CSS and SQL on your phone or computer, with Burmese
+exercises, Burmese error explanations and AtuThin lesson links. No account,
+no cloud, no API key. Android + Windows + macOS (Flutter).
+
+**မြန်မာလို အကျဉ်း:** ဖုန်း/ကွန်ပျူတာပေါ်မှာ Python, JavaScript, HTML/CSS, SQL
+code ကို internet မလိုဘဲ အစစ်အမှန် run လို့ရတဲ့ app ပါ။ မြန်မာလို လေ့ကျင့်ခန်း
+၄၆၀ ခု (auto-check ပါ), error ဖြစ်ရင် မြန်မာလို ရှင်းပြချက်, AtuThin
+သင်ခန်းစာ link တွေ ပါပါတယ်။ Editor + Run က Free ထာဝရ၊ Pro က Lifetime
+တစ်ခါဝယ် 19,000 MMK (V1 build မှာ feature တွေ မပိတ်ထားသေးပါ — licence
+screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ်)။
+
+## Features (V1)
+
+- **Playground** — editor with syntax highlighting (Python/JS/HTML/CSS/SQL),
+  line numbers, auto-indent, bracket auto-close, undo/redo, symbol keyboard
+  row for phones, font-size setting. Light/dark follows the system.
+- **Real execution, offline** — Python 3.14.2 via bundled Pyodide (WASM
+  CPython) in a Web Worker; JavaScript in a Web Worker (console only, no
+  DOM/Node); HTML/CSS/JS 3-file live preview in a sandboxed WebView
+  (network blocked by CSP + navigation allowlist); SQL on bundled SQLite
+  sample databases (shop + students, Myanmar-context data, copy-on-reset
+  sandbox).
+- **460 Burmese exercises** — Python 180, JavaScript 120, HTML/CSS 80,
+  SQL 80 across 38 chapters: predict-output, fix-the-bug, fill-the-blank,
+  write-a-function (hidden tests), project tasks, HTML fragment checks and
+  SQL verify-query checks. Progressive Burmese hints, solution reveal,
+  wrong-question book + spaced repetition, streak, chapter progress.
+- **Burmese error explanations** — common Python/JS/SQL errors explained in
+  Burmese: what happened, how to fix it, AtuThin course link
+  (atuthin.com/python, /js, /html, /css, /mysql).
+- **Projects** — save/open/rename/delete, templates (calculator, quiz game,
+  to-do, shop stock, SQL queries, HTML page), export `.py/.js/.html/.sql`
+  or `.zip`, import code files, share as text, backup/restore of app data.
+- **Diagnostics screen** — runtime/phone-gate measurements (Python cold/warm
+  load, Stop timing, memory, SAB availability, benchmarks, output flood,
+  JS smoke tests), shareable as text.
+
+## Honest limitations
+
+- Python is **stdlib only** — no `pip install`, no tkinter/turtle (no GUI in
+  the WASM sandbox). First Python load takes seconds (WASM compile); the
+  worker then stays alive across runs.
+- Interactive `input()` is truly interactive only when the device WebView
+  grants SharedArrayBuffer (cross-origin isolation via COOP/COEP headers
+  from the app's loopback asset server); otherwise the app collects input
+  and re-runs from the start with the queued lines (side effects repeat).
+- Stop: graceful interrupt (KeyboardInterrupt) when SAB is available,
+  otherwise worker termination + Python reload.
+- JavaScript console has no DOM/Node APIs. HTML preview is the place for DOM.
+- No Java/C/C++ in V1 — those need a laptop toolchain.
+- Android manifest includes the INTERNET permission **only** so the app can
+  talk to its own loopback (127.0.0.1) asset server that serves the bundled
+  Pyodide runtime to the WebView. The app contacts no external network:
+  navigation is allowlisted to loopback/about/data, HTML preview has a
+  `default-src 'none'` CSP, and nothing downloads at runtime. (A native
+  asset-interceptor design could drop the permission; it needs hand-written
+  per-platform WebView hosts and is documented as future work in
+  `docs/ARCHITECTURE.md`.)
+
+## Build
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release      # Android
+flutter build windows --release  # Windows (WebView2 runtime required)
+flutter build macos --release    # macOS
+```
+
+CI (`.github/workflows/ci.yml`) runs analyze + test, then builds all three
+platforms. Content packs live in `assets/content/*.json`
+(schema: `docs/CONTENT_SCHEMA.md`); sample DB seeds in `assets/db/`;
+Pyodide core assets (pinned 314.0.8, MPL-2.0) in `assets/pyodide/`
+(re-fetch: `tools/fetch-pyodide.sh`).
+
+## Licence
+
+MIT — see `LICENSE`. Bundled third-party components and their licences:
+`THIRD_PARTY_NOTICES.md`.
