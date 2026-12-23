@@ -60,10 +60,9 @@ jobs:
         shell: pwsh
         run: |
           $dst = "$env:FLUTTER_ROOT\bin\cache\artifacts\engine\windows-x64\cpp_client_wrapper"
-          if (-not (Test-Path $dst)) {
-            Copy-Item -Recurse windows\flutter\ephemeral\cpp_client_wrapper $dst
-          }
-          Get-ChildItem $dst
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Copy-Item -Recurse -Force windows\flutter\ephemeral\cpp_client_wrapper\* $dst
+          Get-ChildItem -Recurse $dst | Select-Object FullName
       - run: flutter build windows --release
         env:
           CMAKE_GENERATOR: Visual Studio 17 2022
@@ -88,6 +87,8 @@ jobs:
       - name: Regenerate macOS platform template
         run: flutter create --platforms=macos --project-name mm_code --org com.hidecard .
       - run: flutter pub get
+      - name: Place MainMenu.xib where project expects it
+        run: cp macos/Runner/Base.lproj/MainMenu.xib macos/Runner/MainMenu.xib
       - name: Write Flutter-Generated.xcconfig
         run: |
           mkdir -p macos/Flutter
