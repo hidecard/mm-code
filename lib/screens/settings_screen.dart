@@ -1,0 +1,284 @@
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../app.dart';
+import '../domain/licence.dart';
+import '../widgets/common.dart';
+import 'diagnostics_screen.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  final TextEditingController _licenceController = TextEditingController();
+  bool _licenceLoaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_licenceLoaded) {
+      _licenceLoaded = true;
+      _licenceController.text = AppScope.of(context).licenceKey ?? '';
+    }
+  }
+
+  @override
+  void dispose() {
+    _licenceController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveLicence() async {
+    final state = AppScope.of(context);
+    final s = state.s;
+    final raw = _licenceController.text.trim();
+    if (raw.isEmpty) {
+      await state.setLicence(null);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(s.licenceSaved)));
+      }
+      return;
+    }
+    if (!isValidLicenceFormat(raw)) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.licenceInvalid)));
+      return;
+    }
+    final normalized = normalizeLicence(raw);
+    _licenceController.text = normalized;
+    await state.setLicence(normalized);
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.licenceSaved)));
+    }
+  }
+
+  Future<void> _backup() async {
+    final state = AppScope.of(context);
+    final s = state.s;
+    try {
+      final location = await getSaveLocation(
+        acceptedTypeGroups: const [
+          XTypeGroup(label: 'Mm Code backup', extensions: ['db']),
+        ],
+        suggestedName: 'mm-code-backup.db',
+      );
+      if (location == null) return;
+      await state.repo.exportBackupTo(location.path);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(s.backupDone)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(s.exportFailed)));
+      }
+    }
+  }
+
+  Future<void> _restore() async {
+    final state = AppScope.of(context);
+    final s = state.s;
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(label: 'Mm Code backup', extensions: ['db']),
+      ],
+    );
+    if (file == null || !mounted) return;
+    final confirmed = await confirmDialog(
+      context,
+      s: s,
+      message: s.restoreConfirm,
+      confirmLabel: s.restore,
+    );
+    if (!confirmed || !mounted) return;
+    final ok = await state.repo.importBackupFrom(file.path);
+    if (!mounted) return;
+    if (ok) {
+      await state.reloadFromDb();
+      _licenceController.text = state.licenceKey ?? '';
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(s.restoreDone)));
+      }
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.restoreFailed)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final s = state.s;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.settings)),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          SectionHeader(text: s.language),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: true, label: Text('မြန်မာ')),
+                ButtonSegment(value: false, label: Text('English')),
+              ],
+              selected: {state.myanmar},
+              onSelectionChanged: (selection) {
+                state.setMyanmar(selection.first);
+              },
+            ),
+          ),
+          SectionHeader(text: s.fontSize),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const Text('A', style: TextStyle(fontSize: 12)),
+                Expanded(
+                  child: Slider(
+                    value: state.fontSize,
+                    min: 12,
+                    max: 22,
+                    divisions: 10,
+                    label: state.fontSize.round().toString(),
+                    onChanged: (v) => state.setFontSize(v),
+                  ),
+                ),
+                const Text('A', style: TextStyle(fontSize: 22)),
+                const SizedBox(width: 12),
+                Text(state.fontSize.round().toString()),
+              ],
+            ),
+          ),
+          SectionHeader(text: s.timeout),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Slider(
+                    value: state.timeoutSeconds.toDouble(),
+                    min: 2,
+                    max: 30,
+                    divisions: 28,
+                    label: '${state.timeoutSeconds}',
+                    onChanged: (v) => state.setTimeout(v.round()),
+                  ),
+                ),
+                Text('${state.timeoutSeconds} ${s.seconds}'),
+              ],
+            ),
+          ),
+          SectionHeader(text: s.proLifetime),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(s.proNote),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _licenceController,
+                  decoration: InputDecoration(
+                    labelText: s.licence,
+                    hintText: s.licenceHint,
+                    border: const OutlineInputBorder(),
+                  ),
+                  autocorrect: false,
+                  textCapitalization: TextCapitalization.characters,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    FilledButton(
+                      onPressed: _saveLicence,
+                      child: Text(s.save),
+                    ),
+                    const SizedBox(width: 8),
+                    if (state.licenceKey != null &&
+                        state.licenceKey!.isNotEmpty)
+                      OutlinedButton(
+                        onPressed: () async {
+                          _licenceController.clear();
+                          await state.setLicence(null);
+                        },
+                        child: Text(s.licenceRemove),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          SectionHeader(text: s.backup),
+          ListTile(
+            leading: const Icon(Icons.file_download_outlined),
+            title: Text(s.backup),
+            onTap: _backup,
+          ),
+          ListTile(
+            leading: const Icon(Icons.file_upload_outlined),
+            title: Text(s.restore),
+            onTap: _restore,
+          ),
+          SectionHeader(text: s.diagnostics),
+          ListTile(
+            leading: const Icon(Icons.speed_outlined),
+            title: Text(s.diagnostics),
+            subtitle: Text(s.diagnosticsNote),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const DiagnosticsScreen(),
+                ),
+              );
+            },
+          ),
+          SectionHeader(text: s.about),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${s.appName} • ${s.version} 1.0.0'),
+                const SizedBox(height: 8),
+                Text(s.offlineNote),
+                const SizedBox(height: 8),
+                Text(s.pythonNote),
+                const SizedBox(height: 8),
+                Text(s.sampleDataNote),
+                const SizedBox(height: 8),
+                Text(s.themeNote),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final ok = await launchUrl(
+                      Uri.parse('https://www.atuthin.com/'),
+                      mode: LaunchMode.externalApplication,
+                    );
+                    if (!ok && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(s.lessonLinkFailed)),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: Text(s.lessonLink),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
