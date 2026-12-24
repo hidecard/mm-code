@@ -32,6 +32,7 @@ List<CodeToken> tokenize(String code, EditorLanguage lang) {
       case EditorLanguage.python:
         return _Scanner(code, _pythonRules).run();
       case EditorLanguage.javascript:
+      case EditorLanguage.webJavascript:
         return _Scanner(code, _jsRules).run();
       case EditorLanguage.sql:
         return _Scanner(code, _sqlRules).run();

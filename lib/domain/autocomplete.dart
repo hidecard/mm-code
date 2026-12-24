@@ -286,6 +286,7 @@ List<CompletionItem> suggestionsFor(
     case EditorLanguage.python:
       pool = _python;
     case EditorLanguage.javascript:
+    case EditorLanguage.webJavascript:
       pool = _javascript;
     case EditorLanguage.sql:
       pool = _sql;
