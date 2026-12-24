@@ -263,6 +263,8 @@ String? _lineCommentPrefix(EditorLanguage language) {
       return '--';
     case EditorLanguage.javascript:
     case EditorLanguage.webJavascript:
+    case EditorLanguage.react:
+    case EditorLanguage.vue:
       return '//';
     case EditorLanguage.css:
     case EditorLanguage.html:

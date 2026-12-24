@@ -5,6 +5,79 @@ import '../domain/error_explain.dart';
 import '../l10n/strings.dart';
 import '../models/models.dart';
 
+/// Category colour/icon for Learn cards and project avatars
+/// (python/javascript/html/sql/react/vue/vite + future categories).
+Color categoryColor(String categoryId) {
+  switch (categoryId) {
+    case 'python':
+      return const Color(0xFF3776AB);
+    case 'javascript':
+      return const Color(0xFFD97706);
+    case 'html':
+      return const Color(0xFFE34F26);
+    case 'sql':
+      return const Color(0xFF00758F);
+    case 'react':
+      return const Color(0xFF0891B2);
+    case 'vue':
+      return const Color(0xFF2F9E6E);
+    case 'vite':
+      return const Color(0xFF646CFF);
+    default:
+      return const Color(0xFF00897B);
+  }
+}
+
+IconData categoryIcon(String categoryId) {
+  switch (categoryId) {
+    case 'python':
+      return Icons.terminal_outlined;
+    case 'javascript':
+      return Icons.javascript;
+    case 'html':
+      return Icons.html;
+    case 'sql':
+      return Icons.storage_outlined;
+    case 'react':
+      return Icons.hub_outlined;
+    case 'vue':
+      return Icons.eco_outlined;
+    case 'vite':
+      return Icons.bolt_outlined;
+    default:
+      return Icons.code_outlined;
+  }
+}
+
+/// Coloured rounded-square category avatar.
+class CategoryAvatar extends StatelessWidget {
+  final String categoryId;
+  final double size;
+
+  const CategoryAvatar({
+    super.key,
+    required this.categoryId,
+    this.size = 52,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: categoryColor(categoryId),
+        borderRadius: BorderRadius.circular(size * 0.28),
+      ),
+      child: Icon(
+        categoryIcon(categoryId),
+        color: Colors.white,
+        size: size * 0.52,
+      ),
+    );
+  }
+}
+
 class SectionHeader extends StatelessWidget {
   final String text;
   final Widget? trailing;
@@ -17,6 +90,15 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
       child: Row(
         children: [
+          Container(
+            width: 4,
+            height: 20,
+            margin: const EdgeInsets.only(right: 10),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
           Expanded(
             child: Text(
               text,
@@ -65,8 +147,14 @@ class EmptyState extends StatelessWidget {
 class ProgressBar extends StatelessWidget {
   final int done;
   final int total;
+  final Color? color;
 
-  const ProgressBar({super.key, required this.done, required this.total});
+  const ProgressBar({
+    super.key,
+    required this.done,
+    required this.total,
+    this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +167,7 @@ class ProgressBar extends StatelessWidget {
             child: LinearProgressIndicator(
               value: value,
               minHeight: 8,
+              color: color,
             ),
           ),
         ),
@@ -207,6 +296,9 @@ class ErrorExplainCard extends StatelessWidget {
         }
         return explainPythonError(stderr);
       case CodeLanguage.javascript:
+      case CodeLanguage.react:
+      case CodeLanguage.vue:
+      case CodeLanguage.vite:
         return explainJsError(stderr);
       case CodeLanguage.sql:
         return explainSqlError(stderr);
@@ -221,6 +313,9 @@ class ErrorExplainCard extends StatelessWidget {
       case CodeLanguage.python:
         return extractPythonErrorLine(stderr);
       case CodeLanguage.javascript:
+      case CodeLanguage.react:
+      case CodeLanguage.vue:
+      case CodeLanguage.vite:
         return extractJsErrorLine(stderr);
       case CodeLanguage.sql:
       case CodeLanguage.html:
