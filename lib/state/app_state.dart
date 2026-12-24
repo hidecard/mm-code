@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/content_loader.dart';
 import '../data/repository.dart';
+import '../domain/editor_settings.dart';
 import '../domain/srs.dart';
 import '../l10n/strings.dart';
 import '../models/models.dart';
@@ -13,7 +16,16 @@ class AppState extends ChangeNotifier {
   final Repository repo;
 
   bool myanmar = true;
+
+  /// Legacy editor font size, kept in sync with
+  /// [editorSettings.fontSize] (console/exercise text still read
+  /// this field).
   double fontSize = 15;
+
+  /// Editor appearance/behaviour (theme, wrap, line numbers, tab
+  /// size, auto-save). Persisted as JSON in the settings table
+  /// under 'editorSettings'.
+  EditorSettings editorSettings = const EditorSettings();
   int timeoutSeconds = 5;
   String? licenceKey;
   int streak = 0;
@@ -29,6 +41,26 @@ class AppState extends ChangeNotifier {
       if (mm != null) myanmar = mm != '0';
       final fs = await repo.getSetting('fontSize');
       if (fs != null) fontSize = double.tryParse(fs) ?? fontSize;
+      final es = await repo.getSetting('editorSettings');
+      if (es != null && es.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(es);
+          if (decoded is Map) {
+            editorSettings = EditorSettings.fromMap(
+              decoded.map((k, v) => MapEntry(k.toString(), v)),
+            );
+            // Editor settings are the source of truth once saved.
+            fontSize = editorSettings.fontSize;
+          }
+        } catch (e) {
+          debugPrint('Mm Code: bad editorSettings, using defaults: $e');
+          editorSettings =
+              const EditorSettings().copyWith(fontSize: fontSize);
+        }
+      } else {
+        editorSettings =
+            const EditorSettings().copyWith(fontSize: fontSize);
+      }
       final to = await repo.getSetting('timeoutSeconds');
       if (to != null) timeoutSeconds = int.tryParse(to) ?? timeoutSeconds;
       licenceKey = await repo.getSetting('licenceKey');
@@ -58,8 +90,27 @@ class AppState extends ChangeNotifier {
 
   Future<void> setFontSize(double value) async {
     fontSize = value;
+    editorSettings = editorSettings.copyWith(fontSize: value);
     notifyListeners();
     await repo.setSetting('fontSize', value.toString());
+    await repo.setSetting(
+      'editorSettings',
+      jsonEncode(editorSettings.toMap()),
+    );
+  }
+
+  /// Replace the whole editor-settings value (settings screen
+  /// passes `state.editorSettings.copyWith(...)`). Keeps the legacy
+  /// [fontSize] field in sync.
+  Future<void> setEditorSettings(EditorSettings value) async {
+    editorSettings = value;
+    fontSize = value.fontSize;
+    notifyListeners();
+    await repo.setSetting(
+      'editorSettings',
+      jsonEncode(value.toMap()),
+    );
+    await repo.setSetting('fontSize', value.fontSize.toString());
   }
 
   Future<void> setTimeout(int seconds) async {
