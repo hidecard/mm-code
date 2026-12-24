@@ -14,13 +14,7 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51647872238
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: artifacts
-      - name: Download Admin CI artifacts
-        uses: actions/download-artifact@v4
-        with:
-          run-id: 51644553233
+          run-id: 51668619804
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -35,29 +29,30 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.0
-          name: Mm Code v1.3.0
+          tag_name: v1.3.2
+          name: Mm Code v1.3.2
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
-            mm-code-admin-android.zip
-            mm-code-admin-windows.zip
           body: |
-            Mm Code v1.3.0 — editor, lessons, pip, React/Vue/Vite, device licence.
+            Mm Code v1.3.2 — Python/Enter/React fixes + 284 lessons.
+
+            ## Fixed
+            - Python never-ready deadlock (worker auto-start, load stages shown)
+            - Keyboard Enter on Myanmar keyboards
+            - React preview export SyntaxError
+            - npm install updates package.json (tab refresh + real version)
+            - Vue EvalError, Python cold-load timeout, full template files (from v1.3.1, unreleased)
 
             ## New
-            - Closable tabs, template isolation, full-screen Run result page
-            - File/folder tree, create/rename/delete, images and fonts in projects
-            - Lesson category cards, first 30 lessons free, 129 lessons, 860 exercises
-            - Pip install (micropip, internet required), React + Vue offline preview, Vite template
-            - Pro licence: 1 device 1 key (Ed25519) + Mm Code Admin app (PIN, sales log, CSV)
+            - Terminal: pip/npm/git commands; npm packages in preview
+            - GitHub connect: token, clone, push, pull
+            - 284 lessons (30 free per category), 915 exercises
 
             ## Downloads
             - Android: mm-code-android-apk.zip (APK inside, debug-signed)
             - Windows: mm-code-windows.zip (WebView2 runtime required)
-            - macOS: mm-code-macos.zip (unsigned; right-click -> Open on first launch)
-            - Admin: mm-code-admin-android.zip / mm-code-admin-windows.zip
-
-            Free editor and runner. Lessons: atuthin.com
+            - macOS: mm-code-macos.zip (unsigned; right-click -> Open)
+            - Admin app: see v1.3.0 release assets
