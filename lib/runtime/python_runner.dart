@@ -79,6 +79,19 @@ class PythonRunner implements CodeRunner {
   String? _pythonVersion;
   Completer<void>? _readyCompleter;
 
+  /// Load stages seen from the page/worker (server-started,
+  /// page-loaded, worker-starting, worker-started,
+  /// pyodide-importing, pyodide-imported, pyodide-loading,
+  /// pyodide-loaded, ready) with elapsed ms. Shown in run output
+  /// and diagnostics so a phone screenshot pinpoints where load
+  /// stops (Smith v1.3.1: silent 60s timeout).
+  final List<String> loadStages = [];
+  final Stopwatch _stageWatch = Stopwatch();
+  String? _lastLoadError;
+
+  String get lastLoadStage =>
+      loadStages.isEmpty ? 'none' : loadStages.last;
+
   /// Milliseconds the last Pyodide load took, once known.
   int? get lastLoadMs => _lastLoadMs;
 
@@ -166,6 +179,11 @@ class PythonRunner implements CodeRunner {
         'sabAvailable': _sabAvailable,
         'crossOriginIsolated': _crossOriginIsolated,
         'pythonVersion': _pythonVersion,
+        'stages': List<String>.of(loadStages),
+        'lastStage': lastLoadStage,
+        'lastLoadError': _lastLoadError,
+        'serverPort': server.port,
+        'serverRequests': List<String>.of(server.requestLog),
       };
     } catch (error) {
       return {'ready': false, 'error': '$error'};
@@ -190,9 +208,45 @@ class PythonRunner implements CodeRunner {
         '${missing.join(', ')})',
       );
     }
+    _stageWatch
+      ..reset()
+      ..start();
+    loadStages.clear();
+    _lastLoadError = null;
     await server.start();
+    _recordStage('server-started', 'port ${server.port}');
     await host.loadUrl(server.url('runner/python.html'));
     _pageLoaded = true;
+    // Belt-and-braces: page auto-starts the worker on load, but
+    // ask explicitly too (older cached page / race safety).
+    try {
+      await host.runJs('window.mmPreload && window.mmPreload();');
+    } catch (_) {
+      // Page may still be navigating; its own auto-start covers it.
+    }
+  }
+
+  void _recordStage(String stage, [String detail = '']) {
+    final entry = '$stage @${_stageWatch.elapsedMilliseconds}ms'
+        '${detail.isEmpty ? '' : ' ($detail)'}';
+    if (loadStages.isEmpty || loadStages.last != entry) {
+      loadStages.add(entry);
+    }
+    if (isRunning && _lastLoadMs == null) {
+      _emit(RunEvent(RunEventKind.info, 'Python stage: $entry\n'));
+    }
+  }
+
+  /// Reset so the next run reloads page+worker from scratch
+  /// (retry after a load timeout/error instead of waiting on a
+  /// dead page forever).
+  void _resetForRetry() {
+    _pageLoaded = false;
+    _lastLoadMs = null;
+    _readyCompleter = null;
+    _restoreStarted = false;
+    unawaited(host.runJs('if (window.mmTerminate) window.mmTerminate();')
+        .catchError((Object _) {}));
   }
 
   Future<void> _start() async {
@@ -209,8 +263,19 @@ class PythonRunner implements CodeRunner {
             'Python ပြင်နေတယ်… (Preparing Python, first run '
             'takes a few seconds)\n'));
         _readyCompleter ??= Completer<void>();
-        await _readyCompleter!.future
-            .timeout(const Duration(seconds: 60));
+        try {
+          await _readyCompleter!.future
+              .timeout(const Duration(seconds: 60));
+        } on TimeoutException {
+          final stages = loadStages.join(' → ');
+          _resetForRetry();
+          throw StateError(
+            'Python စတင်တာ အချိန်ကုန်သွားပါပြီ (Python load timed '
+            'out after 60s). Last stage: $lastLoadStage. '
+            'Stages: ${stages.isEmpty ? 'none — page never reported' : stages}. '
+            'Run ကို ထပ်နှိပ်ပြီး ပြန်ကြိုးစားပါ (tap Run to retry).',
+          );
+        }
         if (!isRunning || _stopRequested) return;
       }
       if (_needsReloadInfo) {
@@ -292,6 +357,7 @@ class PythonRunner implements CodeRunner {
     final type = decoded['type'];
 
     if (type == 'ready') {
+      _recordStage('ready');
       _lastLoadMs = (decoded['loadMs'] as num?)?.toInt();
       _sabAvailable = decoded['sab'] == true;
       _crossOriginIsolated = decoded['crossOriginIsolated'] == true;
@@ -309,9 +375,18 @@ class PythonRunner implements CodeRunner {
       return;
     }
 
+    if (type == 'stage') {
+      _recordStage('${decoded['stage'] ?? 'unknown'}',
+          '${decoded['detail'] ?? ''}');
+      return;
+    }
+
     if (type == 'loadError') {
+      _lastLoadError = '${decoded['error'] ?? 'unknown'}';
+      _recordStage('load-error', _lastLoadError!);
       final completer = _readyCompleter;
       _readyCompleter = null;
+      _pageLoaded = false; // next run reloads the page (retry)
       if (completer != null && !completer.isCompleted) {
         completer.completeError(StateError(
             'Python စတင်လို့ မရပါ (Python failed to load: '
@@ -536,9 +611,10 @@ class PythonRunner implements CodeRunner {
         await _readyCompleter!.future
             .timeout(const Duration(seconds: 60));
       } on TimeoutException {
-        _readyCompleter = null;
-        throw StateError('Python ပြင်တာ ကြာနေပါတယ် — ခဏစောင့်ပြီး '
-            'ပြန်စမ်းပါ (Python is still loading; wait and retry)');
+        _resetForRetry();
+        throw StateError('Python စတင်တာ အချိန်ကုန်သွားပါပြီ '
+            '(Python load timed out). Last stage: $lastLoadStage. '
+            'ထပ်ကြိုးစားပါ (retry).');
       }
     }
   }

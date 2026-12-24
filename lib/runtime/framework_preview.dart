@@ -222,7 +222,13 @@ String buildReactDocument({
   /// `vendor/` folder; learner imports are rewritten to them.
   Map<String, String> npmBundles = const {},
 }) {
-  final stripped = applyNpmImports(_stripFrameworkImports(code), npmBundles);
+  // Strip module syntax first (export default App etc. — Smith
+  // v1.3.2 SyntaxError 'export'), rewrite imports, JSX-transform
+  // ONLY the learner code. Vendor bundles go in the registry
+  // prelude untransformed (running the JSX transformer over a
+  // minified bundle can mangle it).
+  final stripped =
+      rewriteNpmImports(_stripFrameworkImports(stripModuleExports(code)));
   String learnerJs;
   try {
     learnerJs = transformJsx(stripped);
@@ -231,8 +237,9 @@ String buildReactDocument({
     // throwing: the learner sees what to fix.
     learnerJs = 'throw new Error(${jsonEncode(error.message)});';
   }
-  final autoRender =
-      _definesApp(stripped) &&
+  final hasApp = _definesApp(stripped);
+  final hasDefault = stripped.contains('__mmDefaultExport');
+  final autoRender = (hasApp || hasDefault) &&
       !stripped.contains('createRoot') &&
       !stripped.contains('ReactDOM.render');
   final script = StringBuffer()
@@ -240,11 +247,12 @@ String buildReactDocument({
       'const {useState, useEffect, useRef, useMemo, useCallback, '
       'useContext, createContext, Fragment} = React;',
     )
+    ..writeln(npmRegistryPrelude(stripped, npmBundles))
     ..writeln(learnerJs);
   if (autoRender) {
     script.writeln(
       "ReactDOM.createRoot(document.getElementById('root'))"
-      '.render(React.createElement(App));',
+      '.render(React.createElement(${hasApp ? 'App' : '__mmDefaultExport'}));',
     );
   }
   return _document(
@@ -274,8 +282,8 @@ String buildVueDocument({
   Map<String, String> npmBundles = const {},
 }) {
   final sfc = transformVueSfc(code);
-  final learnerJs =
-      applyNpmImports(_stripFrameworkImports(sfc.js), npmBundles);
+  final learnerJs = rewriteNpmImports(
+      _stripFrameworkImports(stripModuleExports(sfc.js)));
   final mergedCss = [css, sfc.css].where((part) => part.isNotEmpty).join('\n');
   final autoMount =
       _definesApp(learnerJs) &&
@@ -285,6 +293,7 @@ String buildVueDocument({
     ..writeln(
       'const {createApp, ref, reactive, computed, watch, onMounted} = Vue;',
     )
+    ..writeln(npmRegistryPrelude(learnerJs, npmBundles))
     ..writeln(learnerJs);
   if (autoMount) {
     script.writeln("Vue.createApp(App).mount('#root');");

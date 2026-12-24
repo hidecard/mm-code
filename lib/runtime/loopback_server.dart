@@ -47,6 +47,12 @@ class LoopbackAssetServer {
   HttpServer? _server;
   String _token = '';
 
+  /// Recent requests as `GET runner/python.html -> 200` (token
+  /// never logged). Diagnostics: if this stays empty on the
+  /// phone, the WebView never reached the server (cleartext /
+  /// navigation block); 404s pinpoint missing assets.
+  final List<String> requestLog = [];
+
   /// Whether the server is currently listening.
   bool get isRunning => _server != null;
 
@@ -154,6 +160,12 @@ class LoopbackAssetServer {
     String contentType,
     List<int> body,
   ) async {
+    final route =
+        request.uri.path.replaceFirst(RegExp(r'^/t/[^/]+/'), '');
+    requestLog.add('${request.method} $route -> $status');
+    if (requestLog.length > 40) {
+      requestLog.removeRange(0, requestLog.length - 40);
+    }
     final response = request.response;
     response.statusCode = status;
     response.headers.contentType = ContentType.parse(contentType);

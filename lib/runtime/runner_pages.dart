@@ -200,10 +200,31 @@ function mmForward(msg) {
   }
 }
 
+function mmStage(stage, detail) {
+  mmForward({ type: 'stage', stage: stage, detail: detail || '' });
+}
+window.addEventListener('error', function (e) {
+  mmForward({ type: 'loadError',
+    error: 'page error: ' + (e.message || 'unknown') +
+      (e.filename ? ' @ ' + e.filename + ':' + e.lineno : '') });
+});
+window.addEventListener('unhandledrejection', function (e) {
+  var r = e.reason;
+  mmForward({ type: 'loadError',
+    error: 'page rejection: ' + ((r && r.message) || r || 'unknown') });
+});
+
 function mmEnsureWorker() {
   if (mmWorker) return mmWorker;
   mmReady = false;
-  mmWorker = new Worker('pyworker.js', { type: 'module' });
+  mmStage('worker-starting');
+  try {
+    mmWorker = new Worker('pyworker.js', { type: 'module' });
+  } catch (err) {
+    mmForward({ type: 'loadError',
+      error: 'Worker create failed: ' + ((err && err.message) || err) });
+    throw err;
+  }
   mmWorker.onmessage = function (e) {
     var m = e.data || {};
     if (m.type === 'ready') {
@@ -226,6 +247,10 @@ function mmEnsureWorker() {
       // Interactive SAB input: the worker is blocked in Atomics.wait.
       mmWaitingInput = true;
       mmForward({ type: 'needInput', prompt: m.prompt || '', interactive: true });
+      return;
+    }
+    if (m.type === 'stage' || m.type === 'loadError') {
+      mmForward(m);
       return;
     }
     if (m.type === 'pip-result' || m.type === 'pip-list') {
@@ -251,9 +276,15 @@ function mmEnsureWorker() {
     }
     mmForward(m); // stdout / stderr / info pass through
   };
+  mmWorker.onmessageerror = function () {
+    mmForward({ type: 'loadError', error: 'worker messageerror (clone failed)' });
+  };
   mmWorker.onerror = function (e) {
     if (!mmReady) {
-      mmForward({ type: 'loadError', error: e.message || 'unknown' });
+      mmForward({ type: 'loadError',
+        error: (e.message || 'worker error (no message — module import ' +
+          'or CSP failure is likely)') +
+          (e.filename ? ' @ ' + e.filename + ':' + e.lineno : '') });
       return;
     }
     mmForward({ type: 'stderr', text: 'Python worker error: ' + (e.message || 'unknown') + '\n' });
@@ -316,6 +347,14 @@ window.mmTerminate = function () {
   mmInterruptSab = null;
   mmWaitingInput = false;
 };
+
+// Preload immediately (v1.3.2 fix): the worker must start when the
+// page loads, NOT on first mmRun. Dart waits for 'ready' before
+// calling mmRun, so lazy creation deadlocked Python forever
+// (Smith phone v1.3.1: 60s TimeoutException, never ready).
+window.mmPreload = function () { mmEnsureWorker(); };
+mmStage('page-loaded', location.href.replace(/\/t\/[^/]+\//, '/t/<token>/'));
+mmEnsureWorker();
 </script>
 </body>
 </html>
@@ -338,7 +377,24 @@ window.mmTerminate = function () {
 /// Pyodide already runs inside the WebView sandbox with an in-memory
 /// filesystem. Do not rely on the blocklist for safety.
 const String kPythonWorkerJs = r'''// Mm Code Python worker (Pyodide 314.0.8 / CPython 3.14.2, module worker).
-import { loadPyodide } from '../pyodide/pyodide.mjs';
+// Dynamic import (not static) so stage messages can be posted before
+// and during the import, and import failures surface as loadError
+// with a real message instead of a silent worker death.
+function mmPostStage(stage, detail) {
+  self.postMessage({ type: 'stage', stage: stage, detail: detail || '' });
+}
+mmPostStage('worker-started');
+let loadPyodide;
+try {
+  mmPostStage('pyodide-importing');
+  ({ loadPyodide } = await import('../pyodide/pyodide.mjs'));
+  mmPostStage('pyodide-imported');
+} catch (err) {
+  self.postMessage({ type: 'loadError',
+    error: 'pyodide.mjs import failed: ' +
+      String((err && err.stack) || (err && err.message) || err) });
+  throw err;
+}
 
 const INDEX_URL = new URL('../pyodide/', self.location.href).href;
 const sabAvailable =
@@ -381,8 +437,18 @@ self.mmTakeInput = function (promptText) {
 };
 
 post('info', { text: 'Python ကို စတင်နေပါသည်… (Loading Python…)\n' });
+mmPostStage('pyodide-loading', INDEX_URL.replace(/\/t\/[^/]+\//, '/t/<token>/'));
 const t0 = performance.now();
-const pyodide = await loadPyodide({ indexURL: INDEX_URL });
+let pyodide;
+try {
+  pyodide = await loadPyodide({ indexURL: INDEX_URL });
+} catch (err) {
+  self.postMessage({ type: 'loadError',
+    error: 'loadPyodide failed: ' +
+      String((err && err.stack) || (err && err.message) || err) });
+  throw err;
+}
+mmPostStage('pyodide-loaded');
 const loadMs = Math.round(performance.now() - t0);
 
 // Exact-byte stdout/stderr (preserves prompts without newline and
