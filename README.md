@@ -9,18 +9,68 @@ no cloud, no API key. Android + Windows + macOS (Flutter).
 code ကို internet မလိုဘဲ အစစ်အမှန် run လို့ရတဲ့ app ပါ။ မြန်မာလို လေ့ကျင့်ခန်း
 ၄၆၀ ခု (auto-check ပါ), error ဖြစ်ရင် မြန်မာလို ရှင်းပြချက်, AtuThin
 သင်ခန်းစာ link တွေ ပါပါတယ်။ Editor + Run က Free ထာဝရ၊ Pro က Lifetime
-တစ်ခါဝယ် 19,000 MMK (V1 build မှာ feature တွေ မပိတ်ထားသေးပါ — licence
-screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ်)။
+တစ်ခါဝယ် 19,000 MMK — Ed25519 device-bound key (1 device 1 key):
+Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 ကို ပို့ဝယ်ရပါတယ်။
+အဟောင်း format-only key တွေ အလုပ်မလုပ်တော့ပါ။
 
 ## Changelog
 
+- **v1.3.0** — Smith phone-feedback batch: every editor tab is
+  closable (starter tabs included; reopen from the + menu or file
+  explorer; closing the last tab shows an empty state with reopen
+  choices; dirty tabs confirm). Opening a template/project shows
+  ONLY its own files (no unrelated starters; web trio only for web
+  projects). Run/Preview opens a full-screen result page
+  (output/console/preview, input bar, Stop, re-run, back to editor)
+  for Python/JS/SQL/HTML/React/Vue — no inline panel taking editor
+  space, just a mini result status in the editor. File explorer is
+  a folder tree: create file (any name/extension, language by
+  extension) and folder inside a project, rename/delete
+  file/folder, reopen folders. Images/fonts can be added to a
+  project (stored as data URIs in the project files map, 2 MB per
+  file / 8 MB per project; preview inlines `<img src="images/x.png">`
+  and `@font-face url('fonts/x.ttf')` references; export decodes
+  them back to real files in the ZIP). Learn tab starts with
+  category cards (Python/JavaScript/HTML-CSS/SQL, React/Vue/Vite
+  when content arrives) for both Lessons and Exercises; tap a
+  category to see its chapters. First 30 lessons in curriculum
+  order are free, the rest Pro (code rule overrides asset flags).
+  UI refresh: category colours/icons, rounded cards, bottom-nav /
+  navigation-rail polish, desktop max-width layouts, light+dark.
+
+- **Unreleased (runtimes)** — Python **pip install** via Pyodide
+  micropip (Packages button on the Python page: install by name,
+  quick-picks numpy/pandas/matplotlib/beautifulsoup4/sympy/pillow/
+  requests, installed list, Burmese error explanations; persisted
+  list re-installs on Python restart). Installing downloads wheels
+  and **needs internet**; only pure-Python / Pyodide-built packages
+  work, and `requests` is CORS-limited in the browser sandbox.
+  **React + Vue preview** fully offline with bundled builds
+  (React/ReactDOM 18.3.1 UMD + in-house JSX transform, Vue 3.5.13
+  global; no CDN, ~300 KB total in `assets/framework/`): new
+  App.jsx/App.vue editor pages, snippets, templates, exercises.
+  **Vite** template ships the real project structure
+  (package.json/vite.config.js/index.html/src/main.jsx/src/App.jsx)
+  and previews src/App.jsx through the React pipeline — a real
+  Vite dev server needs Node and cannot run on the phone (labelled
+  in-app). Lessons 114 -> 129 (React 6, Vue 6, Vite 3), exercises
+  840 -> 860 (React 10, Vue 10). AtuThin React course linked
+  (atuthin.com/react verified); no Vue course link (404).
+
+- **Unreleased (licence)** — real Ed25519 device-bound Pro keys
+  (1 device = 1 key, `MMCODE-PRO-<serial>-<device tag>-<signature>`),
+  replacing format-only validation: old `MMCODE-XXXX-XXXX-XXXX` keys
+  no longer verify (none were sold). Settings shows the Device code
+  (copy) + Telegram @hidecard1 buy steps; reinstall = new Device
+  code = new key needed. Keys are issued offline from the separate
+  Mm Code Admin app (`tools/admin_app/`, PIN lock, sales log + CSV
+  export; seed never in repo/app). CI: `.github/workflows/admin-ci.yml`.
 - **v1.2.0** — Pro lessons: Learn tab gains a Lessons sub-tab
   (chapter-grouped lesson list with Free/Pro badges and done
   checks; lesson reader with sections, example code + "Run in
   editor", common-mistake note, checkpoint reveal-answer,
   mark-done progress and AtuThin course link). First lesson of
-  each chapter is free, the rest unlock with the Pro licence key
-  (existing format-only validation). Exercises gate only when a
+  each chapter is free, the rest unlock with the Pro licence key. Exercises gate only when a
   pack marks them `"pro": true` / `"free": false` — the original
   exercises stay free. Content loader picks up any pack JSON under
   assets/content/ and merges per language (counts dynamic, ready
@@ -101,9 +151,12 @@ screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ
 
 ## Honest limitations
 
-- Python is **stdlib only** — no `pip install`, no tkinter/turtle (no GUI in
-  the WASM sandbox). First Python load takes seconds (WASM compile); the
-  worker then stays alive across runs.
+- Python packages install via micropip **with internet** (wheels
+  download from the Pyodide CDN / PyPI); offline, Python is stdlib
+  only. No tkinter/turtle (no GUI in the WASM sandbox). First Python
+  load takes seconds (WASM compile); the worker then stays alive
+  across runs. Installed packages live in worker memory and are
+  re-installed (internet again) after a worker restart.
 - Interactive `input()` is truly interactive only when the device WebView
   grants SharedArrayBuffer (cross-origin isolation via COOP/COEP headers
   from the app's loopback asset server); otherwise the app collects input
@@ -115,8 +168,9 @@ screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ
 - Android manifest includes the INTERNET permission **only** so the app can
   talk to its own loopback (127.0.0.1) asset server that serves the bundled
   Pyodide runtime to the WebView. The app contacts no external network:
-  navigation is allowlisted to loopback/about/data, HTML preview has a
-  `default-src 'none'` CSP, and nothing downloads at runtime. (A native
+  navigation is allowlisted to loopback/about/data, HTML/React/Vue
+  preview has a `default-src 'none'` CSP, and nothing downloads at
+  runtime except pip packages the user explicitly installs. (A native
   asset-interceptor design could drop the permission; it needs hand-written
   per-platform WebView hosts and is documented as future work in
   `docs/ARCHITECTURE.md`.)

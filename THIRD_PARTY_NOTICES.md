@@ -17,6 +17,14 @@ conventions and each package's repository.
   Source: https://github.com/python/cpython
 - **Noto Sans Myanmar** (`assets/fonts/NotoSansMyanmar-Regular.ttf`) —
   SIL Open Font License 1.1 (OFL-1.1). Source: https://github.com/notofonts/myanmar
+- **React + ReactDOM 18.3.1** (UMD production builds in
+  `assets/framework/`, unmodified) — MIT License, Copyright (c)
+  Facebook, Inc. and its affiliates. Source:
+  https://github.com/facebook/react
+- **Vue 3.5.13** (global production build in `assets/framework/`,
+  unmodified) — MIT License, Copyright (c) 2013-present Yuxi (Evan)
+  You. Source: https://github.com/vuejs/core
+  Full texts + pinned URLs/SHA-256: `assets/framework/LICENSES.md`.
 - **SQLite** (via sqlite3_flutter_libs / sqflite) — public domain.
   Source: https://sqlite.org
 - **Gradle wrapper** (`android/gradlew`, `gradle-wrapper.jar`, Gradle 8.10.2) —
