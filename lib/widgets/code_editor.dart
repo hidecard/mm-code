@@ -509,6 +509,9 @@ class CodeEditingController extends TextEditingController {
 
   /// Returns and clears the programmatic-edit flag. Used by
   /// [CodeEditor]; screens normally do not need this.
+  /// Peek at the programmatic-edit flag without clearing it.
+  bool get hasSuppressAutoTransform => _suppressAutoTransform;
+
   bool consumeSuppressAutoTransform() {
     final bool v = _suppressAutoTransform;
     _suppressAutoTransform = false;
@@ -771,6 +774,12 @@ class _CodeEditorState extends State<CodeEditor> {
   late TextEditingValue _lastValue;
   bool _applyingTransform = false;
   List<CompletionItem> _suggestions = const <CompletionItem>[];
+
+  /// When a newline was last inserted (any path). The IME action
+  /// callback (onSubmitted) dedupes against this: keyboards that
+  /// BOTH commit '\n' and send the editor action must not get
+  /// two newlines (v1.3.2 Enter fix).
+  DateTime? _lastNewlineAt;
   bool _suggestionRefreshQueued = false;
   bool _rebuildQueued = false;
 
@@ -826,11 +835,28 @@ class _CodeEditorState extends State<CodeEditor> {
   /// instead of committing a newline).
   void insertNewline() {
     if (widget.readOnly) return;
+    _lastNewlineAt = DateTime.now();
     widget.controller.markProgrammaticEdit();
     widget.controller.value =
         editorHandleNewline(widget.controller.value, _tabSize);
     _focusNode.requestFocus();
     _queueSuggestionRefresh();
+  }
+
+  /// Soft-keyboard Enter delivered as an editor action instead of
+  /// a committed '\n' (see textInputAction note in build).
+  /// onEditingComplete and onSubmitted both fire for one press;
+  /// the timestamp dedupe collapses them (and a just-committed
+  /// newline) into exactly one newline.
+  void _onImeActionEnter() {
+    if (widget.readOnly) return;
+    final last = _lastNewlineAt;
+    if (last != null &&
+        DateTime.now().difference(last) <
+            const Duration(milliseconds: 400)) {
+      return;
+    }
+    insertNewline();
   }
 
   /// Maps a Ctrl/Cmd shortcut to an [EditorCommand], or null.
@@ -1065,6 +1091,16 @@ class _CodeEditorState extends State<CodeEditor> {
       return;
     }
     final TextEditingValue oldValue = _lastValue;
+    if (newValue.text.length == oldValue.text.length + 1 &&
+        newValue.selection.isCollapsed &&
+        newValue.selection.start > 0 &&
+        newValue.selection.start <= newValue.text.length &&
+        newValue.text[newValue.selection.start - 1] == '\n' &&
+        !widget.controller.hasSuppressAutoTransform) {
+      // Keyboard committed a newline itself; an editor-action
+      // callback arriving right after must not add another.
+      _lastNewlineAt = DateTime.now();
+    }
     if (newValue.text == oldValue.text) {
       _lastValue = newValue;
       // Cursor moved: gutter current-line number may need repaint.
@@ -1359,7 +1395,22 @@ class _CodeEditorState extends State<CodeEditor> {
                     expands: true,
                     textAlignVertical: TextAlignVertical.top,
                     keyboardType: TextInputType.multiline,
-                    textInputAction: TextInputAction.newline,
+                    // NOT TextInputAction.newline (v1.3.2): that maps
+                    // to Android IME_ACTION_NONE, and Flutter's
+                    // EditableText.performAction(newline) is a NO-OP
+                    // for multiline fields ("the newline is already
+                    // inserted"). Keyboards that send only the
+                    // editor action without committing '\n' (Smith's
+                    // Myanmar keyboard) therefore did nothing.
+                    // unspecified -> IME_ACTION_UNSPECIFIED ->
+                    // performAction finalizes WITHOUT unfocusing or
+                    // restarting the IME connection, so
+                    // onSubmitted below reliably inserts the
+                    // newline; keyboards that commit '\n' are
+                    // deduped via _lastNewlineAt.
+                    textInputAction: TextInputAction.unspecified,
+                    onSubmitted: (_) => _onImeActionEnter(),
+                    onEditingComplete: _onImeActionEnter,
                     autocorrect: false,
                     enableSuggestions: false,
                     smartDashesType: SmartDashesType.disabled,
