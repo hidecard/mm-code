@@ -14,7 +14,13 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51604166685
+          run-id: 51647872238
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts
+      - name: Download Admin CI artifacts
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 51644553233
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -29,24 +35,29 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.0
-          name: Mm Code v1.2.0
+          tag_name: v1.3.0
+          name: Mm Code v1.3.0
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
+            mm-code-admin-android.zip
+            mm-code-admin-windows.zip
           body: |
-            Mm Code v1.2.0 — Pro lessons + more exercises.
+            Mm Code v1.3.0 — editor, lessons, pip, React/Vue/Vite, device licence.
 
             ## New
-            - 114 in-app lessons (38 free / 76 Pro): step-by-step Burmese, runnable example with Run in editor, common mistake, checkpoint
-            - Exercises 460 -> 840 (460 free / 380 Pro), all solutions run-verified
-            - Lesson progress, Pro badges and licence gating
+            - Closable tabs, template isolation, full-screen Run result page
+            - File/folder tree, create/rename/delete, images and fonts in projects
+            - Lesson category cards, first 30 lessons free, 129 lessons, 860 exercises
+            - Pip install (micropip, internet required), React + Vue offline preview, Vite template
+            - Pro licence: 1 device 1 key (Ed25519) + Mm Code Admin app (PIN, sales log, CSV)
 
             ## Downloads
             - Android: mm-code-android-apk.zip (APK inside, debug-signed)
             - Windows: mm-code-windows.zip (WebView2 runtime required)
             - macOS: mm-code-macos.zip (unsigned; right-click -> Open on first launch)
+            - Admin: mm-code-admin-android.zip / mm-code-admin-windows.zip
 
-            Free editor and runner. No account, no ads, offline. Lessons: atuthin.com
+            Free editor and runner. Lessons: atuthin.com
