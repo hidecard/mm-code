@@ -42,12 +42,21 @@ List<EditorLanguage> visibleStarterPages({
 /// ['main.py'], never the other languages' starters.
 List<String> projectTabFileNames(Map<String, String> files) {
   const canonical = [
+    'src/App.jsx',
+    'src/App.vue',
+    'App.jsx',
+    'App.vue',
     'index.html',
     'style.css',
     'script.js',
     'main.py',
     'main.js',
     'query.sql',
+    'src/main.jsx',
+    'src/main.js',
+    'src/index.css',
+    'vite.config.js',
+    'package.json',
   ];
   final ordered = <String>[
     for (final name in canonical)
