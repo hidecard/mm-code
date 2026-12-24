@@ -63,6 +63,9 @@ class _HomeShellState extends State<HomeShell> {
       builder: (context, constraints) {
         if (constraints.maxWidth >= 900) {
           return Scaffold(
+            // Inner screens handle the keyboard inset themselves;
+            // applying it here too squeezed the editor (typing bug).
+            resizeToAvoidBottomInset: false,
             body: Row(
               children: [
                 NavigationRail(
@@ -86,6 +89,7 @@ class _HomeShellState extends State<HomeShell> {
           );
         }
         return Scaffold(
+          resizeToAvoidBottomInset: false,
           body: body,
           bottomNavigationBar: NavigationBar(
             selectedIndex: _index,

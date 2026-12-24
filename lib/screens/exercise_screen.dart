@@ -35,6 +35,8 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
   late final CodeEditingController _solutionController;
   final TextEditingController _answerController = TextEditingController();
   final TextEditingController _inputController = TextEditingController();
+  final FocusNode _inputFocus = FocusNode();
+  String _inputPrompt = '';
 
   int _attempts = 0;
   int _hintsShown = 0;
@@ -109,6 +111,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     _solutionController.dispose();
     _answerController.dispose();
     _inputController.dispose();
+    _inputFocus.dispose();
     super.dispose();
   }
 
@@ -198,9 +201,15 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
             _addLines(event.text, error: true);
             break;
           case RunEventKind.inputRequest:
-            setState(() => _waitingInput = true);
             final prompt = event.prompt ?? event.text;
+            setState(() {
+              _waitingInput = true;
+              _inputPrompt = prompt;
+            });
             if (prompt.isNotEmpty) _addLines(prompt, info: true);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _inputFocus.requestFocus();
+            });
             break;
           case RunEventKind.clear:
             setState(() => _lines.clear());
@@ -584,6 +593,58 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                 ),
             ],
           ),
+          if (_waitingInput)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Material(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _inputPrompt.isNotEmpty
+                            ? _inputPrompt
+                            : s.waitingInput,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _inputController,
+                              focusNode: _inputFocus,
+                              autofocus: true,
+                              textInputAction: TextInputAction.send,
+                              decoration: InputDecoration(
+                                hintText: s.inputHint,
+                                border: const OutlineInputBorder(),
+                                isDense: true,
+                                filled: true,
+                              ),
+                              onSubmitted: (_) => _sendInput(),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton.icon(
+                            onPressed: _sendInput,
+                            icon: const Icon(Icons.send),
+                            label: Text(s.tr('ပို့မယ်', 'Send')),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           if (_checking)
             const Padding(
               padding: EdgeInsets.only(top: 16),
@@ -681,30 +742,6 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
               ),
             ),
           ],
-          if (_running || _waitingInput)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _inputController,
-                      decoration: InputDecoration(
-                        hintText:
-                            _waitingInput ? s.waitingInput : s.inputHint,
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      onSubmitted: (_) => _sendInput(),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.send),
-                    onPressed: _sendInput,
-                  ),
-                ],
-              ),
-            ),
           if (ex.language == CodeLanguage.sql && _sqlResult != null)
             _buildSqlResult(context),
           ErrorExplainCard(

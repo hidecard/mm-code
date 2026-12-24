@@ -134,7 +134,13 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   int? _lastErrorLine;
   bool _running = false;
   bool _waitingInput = false;
+
+  /// Output/console stays hidden until Run is pressed (Smith,
+  /// 2026-12-24: "Code တွေကို run ကိုနှိပ်မှ မြင်ရချင်တာပါ").
+  bool _hasRun = false;
+  String _inputPrompt = '';
   final TextEditingController _inputController = TextEditingController();
+  final FocusNode _inputFocus = FocusNode();
 
   final WebViewHostController _jsHost = WebViewHostController();
   final WebViewHostController _pyHost = WebViewHostController();
@@ -250,6 +256,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       c.dispose();
     }
     _inputController.dispose();
+    _inputFocus.dispose();
     super.dispose();
   }
 
@@ -305,6 +312,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     }
     if (_language == CodeLanguage.html) {
       setState(() {
+        _hasRun = true;
         _showPreview = true;
         _previewVersion++;
         _lines.clear();
@@ -314,9 +322,12 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     }
     if (_running) return;
     final code = _controller.text;
+    FocusScope.of(context).unfocus();
     setState(() {
+      _hasRun = true;
       _running = true;
       _waitingInput = false;
+      _inputPrompt = '';
       _lines.clear();
       _lastStderr = '';
       _lastErrorType = null;
@@ -352,9 +363,20 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
             _addLines(event.text, error: true);
             break;
           case RunEventKind.inputRequest:
-            setState(() => _waitingInput = true);
+            // Pinned input bar (below the Run row) with the prompt as
+            // its label, autofocused. Previously the input field sat
+            // inside the console scroll area, below the fold and
+            // under the keyboard, so prompt() looked stuck and the
+            // only visible action was Stop.
             final prompt = event.prompt ?? event.text;
+            setState(() {
+              _waitingInput = true;
+              _inputPrompt = prompt;
+            });
             if (prompt.isNotEmpty) _addLines(prompt, info: true);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _inputFocus.requestFocus();
+            });
             break;
           case RunEventKind.clear:
             setState(() => _lines.clear());
@@ -408,7 +430,9 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
 
   Future<void> _runSql() async {
     if (_sqlRunning) return;
+    FocusScope.of(context).unfocus();
     setState(() {
+      _hasRun = true;
       _sqlRunning = true;
       _lastStderr = '';
       _lastErrorType = null;
@@ -524,6 +548,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       _sqlResult = null;
       _lastStderr = '';
       _showPreview = false;
+      _hasRun = false;
     });
     final files = starterFiles(_language);
     switch (_language) {
@@ -549,7 +574,12 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     final state = AppScope.of(context);
     final s = state.s;
     final busy = _running || _sqlRunning;
+    final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
+      // Inner scaffold handles the keyboard inset; HomeShell's outer
+      // scaffold has resizeToAvoidBottomInset: false so the inset is
+      // not applied twice (which squeezed the editor to nothing).
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: Text(_projectName ?? s.playground),
         actions: [
@@ -604,6 +634,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                           _lastStderr = '';
                           _sqlResult = null;
                           _showPreview = false;
+                          _hasRun = false;
                         });
                       },
               ),
@@ -713,15 +744,21 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                     _lines.clear();
                     _sqlResult = null;
                     _lastStderr = '';
+                    _hasRun = false;
+                    _showPreview = false;
                   }),
                 ),
               ],
             ),
           ),
-          Expanded(
-            flex: 2,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          if (_waitingInput) _buildInputBar(context),
+          // Output appears only after Run; while the keyboard is up
+          // it collapses so the editor keeps usable height.
+          if (_hasRun && !keyboardOpen)
+            Expanded(
+              flex: 2,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -747,34 +784,9 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                   else
                     ConsoleView(
                       lines: _lines.isEmpty
-                          ? [ConsoleLine.info(s.starterNote)]
+                          ? [ConsoleLine.info(s.noOutput)]
                           : _lines,
                       fontSize: state.fontSize - 1,
-                    ),
-                  if (_running || _waitingInput)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _inputController,
-                              decoration: InputDecoration(
-                                hintText: _waitingInput
-                                    ? s.waitingInput
-                                    : s.inputHint,
-                                border: const OutlineInputBorder(),
-                                isDense: true,
-                              ),
-                              onSubmitted: (_) => _sendInput(),
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.send),
-                            onPressed: _sendInput,
-                          ),
-                        ],
-                      ),
                     ),
                   ErrorExplainCard(
                     language: _language,
@@ -788,6 +800,64 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Pinned input bar shown while prompt()/input() waits. It sits
+  /// directly under the Run row, always visible above the keyboard,
+  /// labelled with the program's prompt, and autofocused. No timeout
+  /// runs while waiting (runners cancel their timer on needInput).
+  Widget _buildInputBar(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      child: Material(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _inputPrompt.isNotEmpty ? _inputPrompt : s.waitingInput,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _inputController,
+                      focusNode: _inputFocus,
+                      autofocus: true,
+                      textInputAction: TextInputAction.send,
+                      decoration: InputDecoration(
+                        hintText: s.inputHint,
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                        filled: true,
+                      ),
+                      onSubmitted: (_) => _sendInput(),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    onPressed: _sendInput,
+                    icon: const Icon(Icons.send),
+                    label: Text(s.tr('ပို့မယ်', 'Send')),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -860,7 +930,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     }
     if (result == null) {
       return ConsoleView(
-        lines: [ConsoleLine.info(s.starterNote)],
+        lines: [ConsoleLine.info(s.noOutput)],
         fontSize: state.fontSize - 1,
       );
     }
