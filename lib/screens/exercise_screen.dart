@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
+import '../domain/editor_ops.dart';
 import '../domain/exercise_check.dart';
 import '../models/models.dart';
 import '../runtime/html_preview.dart';
@@ -119,6 +120,47 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     _inputController.dispose();
     _inputFocus.dispose();
     super.dispose();
+  }
+
+  /// Editor shortcuts that make sense in an exercise: comment,
+  /// duplicate/delete line. Save/find/replace/go-to-line/fold have
+  /// no exercise meaning and are ignored.
+  void _onEditorCommand(EditorCommand command) {
+    if (_isPredict) return;
+    final sel = _controller.selection;
+    final start = sel.isValid ? sel.start : 0;
+    final end = sel.isValid ? sel.end : 0;
+    final ({String text, int selStart, int selEnd}) result;
+    switch (command) {
+      case EditorCommand.comment:
+        result = toggleComment(
+          _controller.text,
+          start,
+          end,
+          _controller.language,
+        );
+        break;
+      case EditorCommand.duplicateLine:
+        result = duplicateLine(_controller.text, start, end);
+        break;
+      case EditorCommand.deleteLine:
+        result = deleteLine(_controller.text, start, end);
+        break;
+      case EditorCommand.save:
+      case EditorCommand.find:
+      case EditorCommand.replace:
+      case EditorCommand.goToLine:
+      case EditorCommand.foldToggle:
+        return;
+    }
+    _controller.markProgrammaticEdit();
+    _controller.value = TextEditingValue(
+      text: result.text,
+      selection: TextSelection(
+        baseOffset: result.selStart,
+        extentOffset: result.selEnd,
+      ),
+    );
   }
 
   CodeRunner _runnerFor(CodeLanguage language) {
@@ -561,11 +603,17 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
             height: 260,
             child: CodeEditor(
               controller: _controller,
-              fontSize: state.fontSize,
+              fontSize: state.editorSettings.fontSize,
+              settings: state.editorSettings,
+              onCommand: _onEditorCommand,
               readOnly: _isPredict,
             ),
           ),
-          if (!_isPredict) SymbolRow(controller: _controller),
+          if (!_isPredict)
+            SymbolRow(
+              controller: _controller,
+              tabSize: state.editorSettings.tabSize,
+            ),
           if (_isPredict) ...[
             const SizedBox(height: 12),
             Text(s.predictHint),
@@ -835,7 +883,8 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
               height: 220,
               child: CodeEditor(
                 controller: _solutionController,
-                fontSize: state.fontSize,
+                fontSize: state.editorSettings.fontSize,
+                settings: state.editorSettings,
                 readOnly: true,
               ),
             ),

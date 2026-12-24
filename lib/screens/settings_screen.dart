@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
+import '../domain/editor_settings.dart';
 import '../domain/licence.dart';
 import '../widgets/common.dart';
 import 'diagnostics_screen.dart';
@@ -12,6 +13,19 @@ class SettingsScreen extends StatefulWidget {
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+String _themeLabel(EditorThemeId theme) {
+  switch (theme) {
+    case EditorThemeId.tokyoNight:
+      return 'Tokyo Night';
+    case EditorThemeId.darkPlus:
+      return 'Dark+';
+    case EditorThemeId.monokai:
+      return 'Monokai';
+    case EditorThemeId.githubLight:
+      return 'GitHub Light';
+  }
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
@@ -137,26 +151,110 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
-          SectionHeader(text: s.fontSize),
+          SectionHeader(
+            text: s.tr('Editor ဆက်တင်', 'Editor settings'),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('A', style: TextStyle(fontSize: 12)),
-                Expanded(
-                  child: Slider(
-                    value: state.fontSize,
-                    min: 12,
-                    max: 22,
-                    divisions: 10,
-                    label: state.fontSize.round().toString(),
-                    onChanged: (v) => state.setFontSize(v),
-                  ),
+                Text(
+                  s.tr('Editor theme', 'Editor theme'),
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
-                const Text('A', style: TextStyle(fontSize: 22)),
-                const SizedBox(width: 12),
-                Text(state.fontSize.round().toString()),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final theme in EditorThemeId.values)
+                      ChoiceChip(
+                        label: Text(_themeLabel(theme)),
+                        selected:
+                            state.editorSettings.theme == theme,
+                        onSelected: (_) => state.setEditorSettings(
+                          state.editorSettings.copyWith(theme: theme),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  s.fontSize,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                Row(
+                  children: [
+                    const Text('A', style: TextStyle(fontSize: 12)),
+                    Expanded(
+                      child: Slider(
+                        value: state.editorSettings.fontSize
+                            .clamp(12, 22)
+                            .toDouble(),
+                        min: 12,
+                        max: 22,
+                        divisions: 10,
+                        label: state.editorSettings.fontSize
+                            .round()
+                            .toString(),
+                        onChanged: (v) => state.setEditorSettings(
+                          state.editorSettings.copyWith(fontSize: v),
+                        ),
+                      ),
+                    ),
+                    const Text('A', style: TextStyle(fontSize: 22)),
+                    const SizedBox(width: 12),
+                    Text(
+                      state.editorSettings.fontSize.round().toString(),
+                    ),
+                  ],
+                ),
               ],
+            ),
+          ),
+          SwitchListTile(
+            title: Text(s.tr('Word wrap (စာကြောင်းရှည် ခေါက်ပြမယ်)',
+                'Word wrap')),
+            value: state.editorSettings.wordWrap,
+            onChanged: (v) => state.setEditorSettings(
+              state.editorSettings.copyWith(wordWrap: v),
+            ),
+          ),
+          SwitchListTile(
+            title: Text(s.tr('Line number ပြမယ်', 'Show line numbers')),
+            value: state.editorSettings.showLineNumbers,
+            onChanged: (v) => state.setEditorSettings(
+              state.editorSettings.copyWith(showLineNumbers: v),
+            ),
+          ),
+          ListTile(
+            title: Text(s.tr('Tab size', 'Tab size')),
+            trailing: SegmentedButton<int>(
+              segments: const [
+                ButtonSegment(value: 2, label: Text('2')),
+                ButtonSegment(value: 4, label: Text('4')),
+              ],
+              selected: {
+                state.editorSettings.tabSize == 4 ? 4 : 2,
+              },
+              onSelectionChanged: (selection) =>
+                  state.setEditorSettings(
+                state.editorSettings
+                    .copyWith(tabSize: selection.first),
+              ),
+            ),
+          ),
+          SwitchListTile(
+            title: Text(s.tr('Auto-save (အလိုအလျောက် သိမ်းမယ်)',
+                'Auto-save')),
+            subtitle: Text(s.tr(
+              'Project file များကို ၂ စက္ကန့်အကြာတွင် သိမ်းမယ်',
+              'Saves project files 2 seconds after you stop typing',
+            )),
+            value: state.editorSettings.autoSave,
+            onChanged: (v) => state.setEditorSettings(
+              state.editorSettings.copyWith(autoSave: v),
             ),
           ),
           SectionHeader(text: s.timeout),

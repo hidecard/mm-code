@@ -4,10 +4,12 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app.dart';
+import '../domain/editor_ops.dart';
 import '../domain/zip_writer.dart';
 import '../models/models.dart';
 import '../runtime/html_preview.dart';
@@ -129,6 +131,41 @@ Map<String, String> blankFilesFor(EditorLanguage page) {
   }
 }
 
+/// One saved project file opened as a tab, layered on top of the
+/// six language starter pages. Each open file owns its controller,
+/// language and dirty state; saving writes the whole project back
+/// (sibling files come from [projectFiles], overridden by any other
+/// open tabs of the same project).
+class _OpenFile {
+  _OpenFile({
+    required this.projectId,
+    required this.projectName,
+    required this.projectLanguage,
+    required this.fileName,
+    required this.language,
+    required this.controller,
+    required this.savedText,
+    required this.projectFiles,
+  });
+
+  final int projectId;
+  String projectName;
+  final CodeLanguage projectLanguage;
+  final String fileName;
+  final EditorLanguage language;
+  final CodeEditingController controller;
+
+  /// Text as last loaded/saved; dirty = controller differs.
+  String savedText;
+
+  /// Snapshot of the project's files (kept fresh on save), so web
+  /// preview/save can include siblings that are not open as tabs.
+  Map<String, String> projectFiles;
+
+  bool get dirty => controller.text != savedText;
+  String get key => '$projectId/$fileName';
+}
+
 /// Free editor + run, one VS Code-style page per language
 /// (main.py / main.js / index.html / style.css / script.js /
 /// query.sql tabs;
@@ -158,6 +195,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   late EditorLanguage _page;
   int? _projectId;
   String? _projectName;
+  CodeLanguage? _projectLanguage;
 
   late final CodeEditingController _pyController;
   late final CodeEditingController _jsController;
@@ -201,6 +239,45 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   SqlResult? _sqlResult;
   bool _sqlRunning = false;
 
+  // ---- Open-file tabs (v1.1.0) ------------------------------------
+  // The six starter pages stay exactly as in v1.0.3; saved project
+  // files opened from the explorer / restored session layer on top
+  // as extra tabs. _activeFileIndex == -1 means a starter page is
+  // the active document.
+  final List<_OpenFile> _openFiles = [];
+  int _activeFileIndex = -1;
+  final GlobalKey<ScaffoldState> _scaffoldKey =
+      GlobalKey<ScaffoldState>();
+
+  /// Last saved/loaded text per starter page, for dirty dots.
+  final Map<EditorLanguage, String> _savedStarterText = {};
+
+  Future<List<Project>>? _explorerFuture;
+  Timer? _autoSaveTimer;
+  Timer? _sessionTimer;
+  bool _sessionRestoreStarted = false;
+
+  /// Only the home playground (no constructor project) owns the
+  /// persisted session, so a pushed project screen never clobbers
+  /// the restored tabs.
+  bool get _ownsSession => widget.project == null;
+
+  // ---- Find & replace ---------------------------------------------
+  bool _findVisible = false;
+  bool _replaceVisible = false;
+  bool _caseSensitive = false;
+  final TextEditingController _findController = TextEditingController();
+  final TextEditingController _replaceController =
+      TextEditingController();
+  final FocusNode _findFocus = FocusNode();
+
+  /// Index into the current match list, -1 = none selected yet.
+  int _matchIndex = -1;
+
+  // ---- Output panel -------------------------------------------------
+  bool _outputCollapsed = false;
+  double _outputHeight = 260;
+
   @override
   void initState() {
     super.initState();
@@ -209,6 +286,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         (project?.language ?? widget.initialLanguage).editorLanguage;
     _projectId = project?.id;
     _projectName = project?.name;
+    _projectLanguage = project?.language;
 
     String fileOr(List<String> names, String fallback) {
       if (project != null) {
@@ -266,6 +344,25 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
             project.mainCode;
       }
     }
+    for (final lang in EditorLanguage.values) {
+      _savedStarterText[lang] = _controllerFor(lang).text;
+    }
+    for (final c in _allControllers) {
+      c.addListener(_onAnyControllerChanged);
+    }
+  }
+
+  /// Cursor moves (status bar), edits (dirty dot, auto-save,
+  /// session persist) all funnel through here.
+  void _onAnyControllerChanged() {
+    if (!mounted) return;
+    _scheduleAutoSave();
+    _scheduleSessionPersist();
+    // Defer: a controller can change while a parent is building
+    // (e.g. session restore), and setState then would assert.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   CodeEditingController _controllerFor(EditorLanguage page) {
@@ -301,37 +398,97 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     for (final c in _allControllers) {
       c.dark = dark;
     }
+    for (final f in _openFiles) {
+      f.controller.dark = dark;
+    }
+    if (_ownsSession && !_sessionRestoreStarted) {
+      _sessionRestoreStarted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _restoreSession();
+      });
+    }
   }
 
   @override
   void dispose() {
+    _autoSaveTimer?.cancel();
+    _sessionTimer?.cancel();
     _runSub?.cancel();
     _jsRunner?.dispose();
     _pyRunner?.dispose();
     _server.stop();
     _sqlRunner.dispose();
     for (final c in _allControllers) {
+      c.removeListener(_onAnyControllerChanged);
       c.dispose();
+    }
+    for (final f in _openFiles) {
+      f.controller.removeListener(_onAnyControllerChanged);
+      f.controller.dispose();
     }
     _inputController.dispose();
     _inputFocus.dispose();
+    _findController.dispose();
+    _replaceController.dispose();
+    _findFocus.dispose();
     super.dispose();
   }
 
-  CodeEditingController get _controller => _controllerFor(_page);
+  _OpenFile? get _activeFile =>
+      (_activeFileIndex >= 0 && _activeFileIndex < _openFiles.length)
+          ? _openFiles[_activeFileIndex]
+          : null;
+
+  CodeEditingController get _controller =>
+      _activeFile?.controller ?? _controllerFor(_page);
+
+  bool get _activeDirty {
+    final f = _activeFile;
+    if (f != null) return f.dirty;
+    return _controllerFor(_page).text !=
+        (_savedStarterText[_page] ?? '');
+  }
 
   bool get _isWebPage =>
       _page == EditorLanguage.html ||
       _page == EditorLanguage.css ||
       _page == EditorLanguage.webJavascript;
 
-  Map<String, String> get _webFiles => {
-        'index.html': _htmlController.text,
-        'style.css': _cssController.text,
-        'script.js': _webJsController.text,
+  Map<String, String> get _webFiles {
+    final f = _activeFile;
+    if (f != null && f.projectLanguage == CodeLanguage.html) {
+      // Preview the opened project's trio: siblings from the
+      // snapshot, overridden by any open tabs of that project.
+      final files = Map<String, String>.from(f.projectFiles);
+      for (final open in _openFiles) {
+        if (open.projectId == f.projectId) {
+          files[open.fileName] = open.controller.text;
+        }
+      }
+      return {
+        'index.html': files['index.html'] ?? '',
+        'style.css': files['style.css'] ?? '',
+        'script.js': files['script.js'] ?? '',
       };
+    }
+    return {
+      'index.html': _htmlController.text,
+      'style.css': _cssController.text,
+      'script.js': _webJsController.text,
+    };
+  }
 
   Map<String, String> get _currentFiles {
+    final f = _activeFile;
+    if (f != null) {
+      final files = Map<String, String>.from(f.projectFiles);
+      for (final open in _openFiles) {
+        if (open.projectId == f.projectId) {
+          files[open.fileName] = open.controller.text;
+        }
+      }
+      return files;
+    }
     switch (_page) {
       case EditorLanguage.python:
         return {'main.py': _pyController.text};
@@ -362,11 +519,122 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   }
 
   void _switchPage(EditorLanguage page) {
-    if (page == _page) return;
+    if (page == _page && _activeFile == null) return;
     setState(() {
       _page = page;
+      _activeFileIndex = -1;
+      _matchIndex = -1;
       _hideOutput();
     });
+    _scheduleSessionPersist();
+  }
+
+  void _activateFile(int index) {
+    if (index < 0 || index >= _openFiles.length) return;
+    setState(() {
+      _activeFileIndex = index;
+      _page = _openFiles[index].language;
+      _matchIndex = -1;
+      _hideOutput();
+    });
+    _scheduleSessionPersist();
+  }
+
+  /// Open [fileName] of [project] as a tab (or switch to it if it
+  /// is already open). script.js of a web project opens on the
+  /// web-JavaScript page so it never mixes with the standalone
+  /// main.js starter.
+  void _openProjectFile(Project project, String fileName,
+      {int? cursor}) {
+    if (project.id == null) return;
+    final existing = _openFiles.indexWhere(
+      (f) => f.projectId == project.id && f.fileName == fileName,
+    );
+    if (existing >= 0) {
+      _activateFile(existing);
+      return;
+    }
+    final EditorLanguage language;
+    if (fileName == 'script.js' &&
+        project.language == CodeLanguage.html) {
+      language = EditorLanguage.webJavascript;
+    } else {
+      language = editorLanguageForFile(fileName);
+    }
+    final text = project.files[fileName] ?? '';
+    final controller =
+        CodeEditingController(text: text, language: language);
+    controller.dark =
+        Theme.of(context).brightness == Brightness.dark;
+    if (cursor != null) {
+      controller.selection = TextSelection.collapsed(
+        offset: cursor.clamp(0, text.length).toInt(),
+      );
+    }
+    controller.addListener(_onAnyControllerChanged);
+    setState(() {
+      _openFiles.add(_OpenFile(
+        projectId: project.id!,
+        projectName: project.name,
+        projectLanguage: project.language,
+        fileName: fileName,
+        language: language,
+        controller: controller,
+        savedText: text,
+        projectFiles: Map<String, String>.from(project.files),
+      ));
+      _activeFileIndex = _openFiles.length - 1;
+      _page = language;
+      _matchIndex = -1;
+      _hideOutput();
+    });
+    _scheduleSessionPersist();
+  }
+
+  Future<void> _closeFile(int index) async {
+    if (index < 0 || index >= _openFiles.length) return;
+    final file = _openFiles[index];
+    if (file.dirty) {
+      final s = AppScope.of(context).s;
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(file.fileName),
+          content: Text(s.tr(
+            'မသိမ်းရသေးသော ပြင်ဆင်မှုများ ရှိသည်။ ပိတ်လိုက်ရင် ပျောက်မယ်။',
+            'This file has unsaved changes. Closing will discard them.',
+          )),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(s.tr('ပိတ်မယ်', 'Close anyway')),
+            ),
+          ],
+        ),
+      );
+      if (discard != true || !mounted) return;
+    }
+    setState(() {
+      file.controller.removeListener(_onAnyControllerChanged);
+      file.controller.dispose();
+      _openFiles.removeAt(index);
+      if (_activeFileIndex == index) {
+        _activeFileIndex =
+            _openFiles.isEmpty ? -1 : index.clamp(0, _openFiles.length - 1).toInt();
+        if (_activeFileIndex >= 0) {
+          _page = _openFiles[_activeFileIndex].language;
+        }
+        _hideOutput();
+      } else if (_activeFileIndex > index) {
+        _activeFileIndex--;
+      }
+      _matchIndex = -1;
+    });
+    _scheduleSessionPersist();
   }
 
   void _addLines(String text, {bool error = false, bool info = false}) {
@@ -394,6 +662,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     if (_isWebPage) {
       setState(() {
         _hasRun = true;
+        _outputCollapsed = false;
         _showPreview = true;
         _previewVersion++;
         _previewInputs = [];
@@ -408,6 +677,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     FocusScope.of(context).unfocus();
     setState(() {
       _hasRun = true;
+      _outputCollapsed = false;
       _running = true;
       _waitingInput = false;
       _inputPrompt = '';
@@ -579,6 +849,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     FocusScope.of(context).unfocus();
     setState(() {
       _hasRun = true;
+      _outputCollapsed = false;
       _sqlRunning = true;
       _lastStderr = '';
       _lastErrorType = null;
@@ -586,7 +857,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     });
     try {
       final result = await _sqlRunner.run(
-        _sqlController.text,
+        _controller.text,
         sampleDbId: _sampleDbId,
       );
       if (!mounted) return;
@@ -604,11 +875,49 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     }
   }
 
-  Future<void> _saveProject() async {
+  /// Save the active document. An open project file saves its
+  /// whole project; a starter page saves as before (name dialog on
+  /// first save). [silent] is auto-save: no dialog, no snackbar,
+  /// and nothing happens when there is no project to save into yet.
+  Future<void> _saveProject({bool silent = false}) async {
     final state = AppScope.of(context);
     final s = state.s;
+    final file = _activeFile;
+    if (file != null) {
+      final files = _currentFiles;
+      await state.repo.saveProject(Project(
+        id: file.projectId,
+        name: file.projectName,
+        language: file.projectLanguage,
+        files: files,
+        updatedAt: DateTime.now(),
+      ));
+      if (!mounted) return;
+      setState(() {
+        for (final open in _openFiles) {
+          if (open.projectId == file.projectId) {
+            open.savedText = open.controller.text;
+            open.projectFiles = Map<String, String>.from(files);
+          }
+        }
+      });
+      if (!silent) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(s.saved)));
+      }
+      return;
+    }
+    // Auto-save must never write a different starter page over
+    // the opened project (manual save keeps the old behaviour:
+    // the user explicitly pressed it on that page).
+    if (silent &&
+        _projectLanguage != null &&
+        _page.codeLanguage != _projectLanguage) {
+      return;
+    }
     var name = _projectName;
     if (_projectId == null) {
+      if (silent) return;
       name = await nameDialog(
         context,
         s: s,
@@ -629,16 +938,134 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     setState(() {
       _projectId = id;
       _projectName = name;
+      _projectLanguage = _page.codeLanguage;
+      // The saved page (and its web companions) are clean now.
+      _savedStarterText[_page] = _controllerFor(_page).text;
+      if (_isWebPage) {
+        _savedStarterText[EditorLanguage.html] = _htmlController.text;
+        _savedStarterText[EditorLanguage.css] = _cssController.text;
+        _savedStarterText[EditorLanguage.webJavascript] =
+            _webJsController.text;
+      }
     });
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(s.saved)));
+    if (!silent) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.saved)));
+    }
+  }
+
+  /// Debounced auto-save (2s after the last edit) when enabled in
+  /// editor settings and the active document is dirty.
+  void _scheduleAutoSave() {
+    _autoSaveTimer?.cancel();
+    if (!mounted) return;
+    final settings = AppScope.of(context).editorSettings;
+    if (!settings.autoSave || !_activeDirty) return;
+    _autoSaveTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted && _activeDirty) _saveProject(silent: true);
+    });
+  }
+
+  // ---- Session restore ----------------------------------------------
+  // Persisted (home playground only) in the settings table as JSON:
+  // open file tabs (project id + file name + cursor), the active
+  // tab, and the starter page + its cursor. Best-effort: any bad
+  // or stale data is ignored.
+
+  void _scheduleSessionPersist() {
+    if (!_ownsSession || !mounted) return;
+    _sessionTimer?.cancel();
+    _sessionTimer = Timer(const Duration(milliseconds: 800), () {
+      if (mounted) _persistSession();
+    });
+  }
+
+  Future<void> _persistSession() async {
+    try {
+      final state = AppScope.of(context);
+      final active = _activeFile;
+      final data = <String, Object?>{
+        'files': [
+          for (final f in _openFiles)
+            {
+              'projectId': f.projectId,
+              'fileName': f.fileName,
+              'cursor': f.controller.selection.isValid
+                  ? f.controller.selection.start
+                  : 0,
+            },
+        ],
+        'activeFile': active?.key,
+        'page': _page.name,
+        'pageCursor': _controllerFor(_page).selection.isValid
+            ? _controllerFor(_page).selection.start
+            : 0,
+      };
+      await state.repo
+          .setSetting('playgroundSession', jsonEncode(data));
+    } catch (e) {
+      debugPrint('Mm Code: could not persist session: $e');
+    }
+  }
+
+  Future<void> _restoreSession() async {
+    try {
+      final state = AppScope.of(context);
+      final raw = await state.repo.getSetting('playgroundSession');
+      if (raw == null || raw.isEmpty || !mounted) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return;
+      final projects = await state.repo.listProjects();
+      if (!mounted) return;
+      final byId = {for (final p in projects) p.id: p};
+
+      final files = decoded['files'];
+      if (files is List) {
+        for (final entry in files) {
+          if (entry is! Map) continue;
+          final project = byId[(entry['projectId'] as num?)?.toInt()];
+          final fileName = entry['fileName'] as String?;
+          if (project == null || fileName == null) continue;
+          if (!project.files.containsKey(fileName)) continue;
+          _openProjectFile(
+            project,
+            fileName,
+            cursor: (entry['cursor'] as num?)?.toInt(),
+          );
+        }
+      }
+      final activeKey = decoded['activeFile'] as String?;
+      final activeIndex =
+          _openFiles.indexWhere((f) => f.key == activeKey);
+      if (activeIndex >= 0) {
+        _activateFile(activeIndex);
+      } else {
+        final pageName = decoded['page'] as String?;
+        for (final lang in EditorLanguage.values) {
+          if (lang.name == pageName) {
+            _switchPage(lang);
+            final cursor =
+                (decoded['pageCursor'] as num?)?.toInt() ?? 0;
+            final c = _controllerFor(lang);
+            c.selection = TextSelection.collapsed(
+              offset: cursor.clamp(0, c.text.length).toInt(),
+            );
+            break;
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Mm Code: could not restore session: $e');
+    }
   }
 
   Future<void> _export() async {
     final state = AppScope.of(context);
     final s = state.s;
     try {
-      final baseName = (_projectName ?? 'mm-code').replaceAll(
+      final baseName =
+          (_activeFile?.projectName ?? _projectName ?? 'mm-code')
+              .replaceAll(
         RegExp(r'[^\w\- ]'),
         '',
       );
@@ -757,7 +1184,9 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     setState(() {
       _projectId = id;
       _projectName = project.name;
+      _projectLanguage = chosen.codeLanguage;
       _page = chosen;
+      _activeFileIndex = -1;
       _hideOutput();
       // Blank the new file's page (and web companions for web pages).
       if (files.containsKey('main.py')) _pyController.text = '';
@@ -771,6 +1200,14 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       for (final c in _allControllers) {
         c.selection = const TextSelection.collapsed(offset: 0);
       }
+      // The blank file was just saved: its page starts clean.
+      _savedStarterText[chosen] = _controllerFor(chosen).text;
+      if (files.containsKey('index.html')) {
+        _savedStarterText[EditorLanguage.html] = _htmlController.text;
+        _savedStarterText[EditorLanguage.css] = _cssController.text;
+        _savedStarterText[EditorLanguage.webJavascript] =
+            _webJsController.text;
+      }
     });
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(s.saved)));
@@ -783,13 +1220,22 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     final busy = _running || _sqlRunning;
     final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
+      key: _scaffoldKey,
       // Inner scaffold handles the keyboard inset; HomeShell's outer
       // scaffold has resizeToAvoidBottomInset: false so the inset is
       // not applied twice (which squeezed the editor to nothing).
       resizeToAvoidBottomInset: true,
+      endDrawer: _buildExplorer(context),
       appBar: AppBar(
-        title: Text(_projectName ?? s.playground),
+        title: Text(
+          _activeFile?.projectName ?? _projectName ?? s.playground,
+        ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.folder_open_outlined),
+            tooltip: s.tr('File explorer', 'File explorer'),
+            onPressed: _openExplorer,
+          ),
           IconButton(
             icon: const Icon(Icons.note_add_outlined),
             tooltip: s.newProject,
@@ -798,21 +1244,19 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           IconButton(
             icon: const Icon(Icons.save_outlined),
             tooltip: s.save,
-            onPressed: _saveProject,
+            onPressed: () => _saveProject(),
           ),
-          IconButton(
-            icon: const Icon(Icons.file_download_outlined),
-            tooltip: s.export,
-            onPressed: _export,
-          ),
-          IconButton(
-            icon: const Icon(Icons.share_outlined),
-            tooltip: s.share,
-            onPressed: _share,
-          ),
+          _buildMenu(context),
         ],
       ),
-      body: Column(
+      body: Focus(
+        // Screen-level shortcuts (hardware keyboard). The editor's
+        // own focus node gets first chance and reports the same
+        // actions through onCommand; events it handles never reach
+        // here, so nothing runs twice.
+        canRequestFocus: false,
+        onKeyEvent: _onScreenKey,
+        child: Column(
         children: [
           // Hidden runtime hosts (JS + Python run inside these).
           WebViewHost(controller: _jsHost, visible: false),
@@ -821,6 +1265,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           // tab switches page — only that language's file, Run and
           // output are shown (Smith, 2026-12-24).
           _buildTabBar(context, busy),
+          if (_findVisible) _buildFindBar(context),
           if (_page == EditorLanguage.python)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -841,9 +1286,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: CodeEditor(
-                key: ValueKey(_page),
+                key: ValueKey(_activeFile?.key ?? 'page-${_page.name}'),
                 controller: _controller,
-                fontSize: state.fontSize,
+                fontSize: state.editorSettings.fontSize,
+                settings: state.editorSettings,
+                onCommand: _onEditorCommand,
                 readOnly: false,
                 onChanged: (_) {
                   // Editing hides output/preview again; it reappears
@@ -855,7 +1302,10 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
               ),
             ),
           ),
-          SymbolRow(controller: _controller),
+          SymbolRow(
+            controller: _controller,
+            tabSize: state.editorSettings.tabSize,
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Row(
@@ -936,11 +1386,704 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
             ),
           // Output appears only after Run; while the keyboard is up
           // it collapses so the editor keeps usable height.
-          if (_hasRun && !keyboardOpen)
+          if (_hasRun && !keyboardOpen) _buildOutputPanel(context),
+          _buildStatusBar(context),
+        ],
+        ),
+      ),
+    );
+  }
+
+  // ---- Editor commands / shortcuts ----------------------------------
+  // CodeEditor reports Ctrl+S/F/H/G, comment, duplicate/delete line
+  // and fold through onCommand; the screen owns the behaviour
+  // (save/find/go-to-line need screen state). Comment/duplicate/
+  // delete are applied here so the phone menu can use them too.
+
+  void _onEditorCommand(EditorCommand command) {
+    switch (command) {
+      case EditorCommand.save:
+        _saveProject();
+        break;
+      case EditorCommand.find:
+        _openFind(replace: false);
+        break;
+      case EditorCommand.replace:
+        _openFind(replace: true);
+        break;
+      case EditorCommand.goToLine:
+        _goToLineDialog();
+        break;
+      case EditorCommand.comment:
+        _toggleComment();
+        break;
+      case EditorCommand.duplicateLine:
+        _duplicateLine();
+        break;
+      case EditorCommand.deleteLine:
+        _deleteLine();
+        break;
+      case EditorCommand.foldToggle:
+        // No folding engine yet; say so instead of doing nothing.
+        final s = AppScope.of(context).s;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(s.tr(
+            'Code folding မရသေးပါ',
+            'Code folding is not available yet',
+          )),
+        ));
+        break;
+    }
+  }
+
+  KeyEventResult _onScreenKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance.logicalKeysPressed;
+    final mod = keys.contains(LogicalKeyboardKey.controlLeft) ||
+        keys.contains(LogicalKeyboardKey.controlRight) ||
+        keys.contains(LogicalKeyboardKey.metaLeft) ||
+        keys.contains(LogicalKeyboardKey.metaRight);
+    if (!mod) return KeyEventResult.ignored;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.keyS:
+        _saveProject();
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.keyF:
+        _openFind(replace: false);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.keyH:
+        _openFind(replace: true);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.keyG:
+        _goToLineDialog();
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.slash:
+        _toggleComment();
+        return KeyEventResult.handled;
+      default:
+        return KeyEventResult.ignored;
+    }
+  }
+
+  /// Phone menu: everything a keyboard shortcut does, plus
+  /// export/share (moved here so the app bar fits a phone).
+  Widget _buildMenu(BuildContext context) {
+    final s = AppScope.of(context).s;
+    PopupMenuItem<String> item(
+      String value,
+      IconData icon,
+      String label,
+    ) {
+      return PopupMenuItem<String>(
+        value: value,
+        child: Row(
+          children: [
+            Icon(icon, size: 20),
+            const SizedBox(width: 12),
+            Text(label),
+          ],
+        ),
+      );
+    }
+
+    return PopupMenuButton<String>(
+      tooltip: s.tr('မီနူး', 'Menu'),
+      onSelected: (value) {
+        switch (value) {
+          case 'explorer':
+            _openExplorer();
+            break;
+          case 'find':
+            _openFind(replace: false);
+            break;
+          case 'replace':
+            _openFind(replace: true);
+            break;
+          case 'goToLine':
+            _goToLineDialog();
+            break;
+          case 'comment':
+            _toggleComment();
+            break;
+          case 'duplicateLine':
+            _duplicateLine();
+            break;
+          case 'deleteLine':
+            _deleteLine();
+            break;
+          case 'export':
+            _export();
+            break;
+          case 'share':
+            _share();
+            break;
+        }
+      },
+      itemBuilder: (ctx) => [
+        item('explorer', Icons.folder_open_outlined,
+            s.tr('File explorer', 'File explorer')),
+        item('find', Icons.search, s.tr('ရှာမယ် (Find)', 'Find')),
+        item('replace', Icons.find_replace,
+            s.tr('ရှာပြီး လဲမယ် (Replace)', 'Replace')),
+        item('goToLine', Icons.pin_outlined,
+            s.tr('Line နံပါတ်သို့ သွားမယ်', 'Go to line')),
+        const PopupMenuItem<String>(
+          enabled: false,
+          height: 8,
+          child: Divider(height: 8),
+        ),
+        item('comment', Icons.code,
+            s.tr('Comment ဖွင့်/ပိတ်', 'Toggle comment')),
+        item('duplicateLine', Icons.copy_all_outlined,
+            s.tr('Line ပွားမယ်', 'Duplicate line')),
+        item('deleteLine', Icons.delete_outline,
+            s.tr('Line ဖျက်မယ်', 'Delete line')),
+        const PopupMenuItem<String>(
+          enabled: false,
+          height: 8,
+          child: Divider(height: 8),
+        ),
+        item('export', Icons.file_download_outlined, s.export),
+        item('share', Icons.share_outlined, s.share),
+      ],
+    );
+  }
+
+  void _openExplorer() {
+    // Refresh the listing each time the drawer is opened; the
+    // future is cached so rebuilds (every keystroke) do not
+    // re-query the database.
+    setState(() {
+      _explorerFuture = AppScope.of(context).repo.listProjects();
+    });
+    _scaffoldKey.currentState?.openEndDrawer();
+  }
+
+  /// File explorer drawer: saved projects grouped, tap a file to
+  /// open it as a tab.
+  Widget _buildExplorer(BuildContext context) {
+    final state = AppScope.of(context);
+    final s = state.s;
+    return Drawer(
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.folder_open_outlined),
+              title: Text(
+                s.tr('File explorer', 'File explorer'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              subtitle: Text(s.tr(
+                'Project file ကို နှိပ်ရင် tab အဖြစ် ပွင့်မယ်',
+                'Tap a project file to open it as a tab',
+              )),
+            ),
+            const Divider(height: 1),
             Expanded(
-              flex: 2,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: FutureBuilder<List<Project>>(
+                future: _explorerFuture ??= state.repo.listProjects(),
+                builder: (ctx, snapshot) {
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
+                  final projects = snapshot.data ?? const <Project>[];
+                  if (projects.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(s.emptyProjects),
+                    );
+                  }
+                  return ListView(
+                    children: [
+                      for (final project in projects)
+                        ExpansionTile(
+                          leading: const Icon(Icons.folder_outlined),
+                          title: Text(project.name),
+                          subtitle: Text(project.language.label),
+                          initiallyExpanded:
+                              project.id == _activeFile?.projectId,
+                          children: [
+                            for (final fileName
+                                in (project.files.keys.toList()
+                                  ..sort()))
+                              ListTile(
+                                dense: true,
+                                leading: const Icon(
+                                  Icons.description_outlined,
+                                  size: 20,
+                                ),
+                                title: Text(
+                                  fileName,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
+                                trailing: _openFiles.any((f) =>
+                                        f.projectId == project.id &&
+                                        f.fileName == fileName)
+                                    ? const Icon(Icons.tab, size: 18)
+                                    : null,
+                                onTap: () {
+                                  Navigator.of(ctx).pop();
+                                  _openProjectFile(project, fileName);
+                                },
+                              ),
+                          ],
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---- Find & replace ------------------------------------------------
+
+  List<FindMatch> _matches() {
+    return findAll(
+      _controller.text,
+      _findController.text,
+      caseSensitive: _caseSensitive,
+    );
+  }
+
+  void _openFind({required bool replace}) {
+    final sel = _controller.selection;
+    if (sel.isValid && !sel.isCollapsed) {
+      final selected =
+          _controller.text.substring(sel.start, sel.end);
+      if (!selected.contains('\n')) {
+        _findController.text = selected;
+      }
+    }
+    setState(() {
+      _findVisible = true;
+      _replaceVisible = replace;
+      _matchIndex = -1;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _findFocus.requestFocus();
+      _findController.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _findController.text.length,
+      );
+      if (_findController.text.isNotEmpty) _findStep(1);
+    });
+  }
+
+  void _closeFind() {
+    setState(() {
+      _findVisible = false;
+      _replaceVisible = false;
+      _matchIndex = -1;
+    });
+  }
+
+  /// Move to the next (+1) / previous (-1) match, wrapping around.
+  /// The current match is highlighted through the editor selection.
+  void _findStep(int direction) {
+    final matches = _matches();
+    if (matches.isEmpty) {
+      setState(() => _matchIndex = -1);
+      return;
+    }
+    final cursor = _controller.selection.isValid
+        ? _controller.selection.start
+        : 0;
+    // nextMatchIndex is strictly-after; when nothing is selected
+    // yet, step from just before the cursor so a match starting
+    // exactly at the cursor is the first hit.
+    final index = direction > 0
+        ? nextMatchIndex(
+            matches, _matchIndex >= 0 ? cursor : cursor - 1)
+        : prevMatchIndex(matches, cursor);
+    setState(() => _matchIndex = index);
+    final match = matches[index];
+    _controller.selection = TextSelection(
+      baseOffset: match.start,
+      extentOffset: match.end,
+    );
+  }
+
+  void _replaceOne() {
+    final query = _findController.text;
+    if (query.isEmpty) return;
+    final sel = _controller.selection;
+    final text = _controller.text;
+    final selected = (sel.isValid && !sel.isCollapsed)
+        ? text.substring(sel.start, sel.end)
+        : '';
+    final isMatch = _caseSensitive
+        ? selected == query
+        : selected.toLowerCase() == query.toLowerCase();
+    if (!isMatch) {
+      _findStep(1);
+      return;
+    }
+    final result = replaceOne(
+      text,
+      FindMatch(sel.start, sel.end),
+      _replaceController.text,
+    );
+    _controller.markProgrammaticEdit();
+    _controller.value = TextEditingValue(
+      text: result.text,
+      selection: TextSelection.collapsed(offset: result.cursor),
+    );
+    setState(() => _matchIndex = -1);
+    _findStep(1);
+  }
+
+  void _replaceAll() {
+    final query = _findController.text;
+    if (query.isEmpty) return;
+    final result = replaceAllMatches(
+      _controller.text,
+      query,
+      _replaceController.text,
+      caseSensitive: _caseSensitive,
+    );
+    if (result.count == 0) return;
+    _controller.markProgrammaticEdit();
+    _controller.value = TextEditingValue(
+      text: result.text,
+      selection: const TextSelection.collapsed(offset: 0),
+    );
+    setState(() => _matchIndex = -1);
+    final s = AppScope.of(context).s;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(s.tr(
+        '${result.count} ခု လဲပြီးပါပြီ',
+        'Replaced ${result.count} occurrence(s)',
+      )),
+    ));
+  }
+
+  Widget _buildFindBar(BuildContext context) {
+    final s = AppScope.of(context).s;
+    final scheme = Theme.of(context).colorScheme;
+    final matches = _matches();
+    final countLabel = _findController.text.isEmpty
+        ? ''
+        : matches.isEmpty
+            ? s.tr('မတွေ့ပါ', 'No results')
+            : '${_matchIndex >= 0 ? _matchIndex + 1 : 0}/${matches.length}';
+    return Material(
+      color: scheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _findController,
+                    focusNode: _findFocus,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: s.tr('ရှာရန်', 'Find'),
+                      border: const OutlineInputBorder(),
+                      suffixText: countLabel,
+                    ),
+                    onChanged: (_) =>
+                        setState(() => _matchIndex = -1),
+                    onSubmitted: (_) => _findStep(1),
+                  ),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                      minWidth: 36, minHeight: 36),
+                  icon: const Icon(Icons.keyboard_arrow_up),
+                  tooltip: s.previous,
+                  onPressed: () => _findStep(-1),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                      minWidth: 36, minHeight: 36),
+                  icon: const Icon(Icons.keyboard_arrow_down),
+                  tooltip: s.next,
+                  onPressed: () => _findStep(1),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                      minWidth: 36, minHeight: 36),
+                  icon: Text(
+                    'Aa',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: _caseSensitive
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  tooltip: s.tr(
+                    'အကြီး/အသေး ခွဲမယ် (case sensitive)',
+                    'Match case',
+                  ),
+                  onPressed: () => setState(() {
+                    _caseSensitive = !_caseSensitive;
+                    _matchIndex = -1;
+                  }),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                      minWidth: 36, minHeight: 36),
+                  icon: Icon(_replaceVisible
+                      ? Icons.expand_less
+                      : Icons.find_replace),
+                  tooltip: s.tr('Replace', 'Replace'),
+                  onPressed: () => setState(
+                      () => _replaceVisible = !_replaceVisible),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                      minWidth: 36, minHeight: 36),
+                  icon: const Icon(Icons.close),
+                  tooltip: s.cancel,
+                  onPressed: _closeFind,
+                ),
+              ],
+            ),
+            if (_replaceVisible) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _replaceController,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: s.tr('လဲရန်', 'Replace with'),
+                        border: const OutlineInputBorder(),
+                      ),
+                      onSubmitted: (_) => _replaceOne(),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _replaceOne,
+                    child: Text(s.tr('လဲမယ်', 'Replace')),
+                  ),
+                  TextButton(
+                    onPressed: _replaceAll,
+                    child: Text(s.tr('အကုန်လဲမယ်', 'Replace all')),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---- Go to line / line operations -----------------------------------
+
+  Future<void> _goToLineDialog() async {
+    final s = AppScope.of(context).s;
+    final text = _controller.text;
+    final totalLines = '\n'.allMatches(text).length + 1;
+    final controller = TextEditingController();
+    final line = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s.tr('Line နံပါတ်သို့ သွားမယ်', 'Go to line')),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: '1 – $totalLines',
+            border: const OutlineInputBorder(),
+          ),
+          onSubmitted: (v) =>
+              Navigator.of(ctx).pop(int.tryParse(v.trim())),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx)
+                .pop(int.tryParse(controller.text.trim())),
+            child: Text(s.tr('သွားမယ်', 'Go')),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (line == null || !mounted) return;
+    final target = line.clamp(1, totalLines).toInt();
+    final start = offsetOfLine(_controller.text, target);
+    final nextStart = offsetOfLine(_controller.text, target + 1);
+    final end = nextStart > start ? nextStart - 1 : start;
+    _controller.selection = TextSelection(
+      baseOffset: start,
+      extentOffset: end,
+    );
+  }
+
+  void _applyOp(
+    ({String text, int selStart, int selEnd}) result,
+  ) {
+    _controller.markProgrammaticEdit();
+    _controller.value = TextEditingValue(
+      text: result.text,
+      selection: TextSelection(
+        baseOffset: result.selStart,
+        extentOffset: result.selEnd,
+      ),
+    );
+  }
+
+  ({int start, int end}) get _selectionRange {
+    final sel = _controller.selection;
+    if (!sel.isValid) return (start: 0, end: 0);
+    return (start: sel.start, end: sel.end);
+  }
+
+  void _toggleComment() {
+    final sel = _selectionRange;
+    _applyOp(toggleComment(
+      _controller.text,
+      sel.start,
+      sel.end,
+      _page,
+    ));
+  }
+
+  void _duplicateLine() {
+    final sel = _selectionRange;
+    _applyOp(duplicateLine(_controller.text, sel.start, sel.end));
+  }
+
+  void _deleteLine() {
+    final sel = _selectionRange;
+    _applyOp(deleteLine(_controller.text, sel.start, sel.end));
+  }
+
+  // ---- Output panel / status bar ---------------------------------------
+
+  String get _outputText {
+    if (_page == EditorLanguage.sql && _sqlResult != null) {
+      final result = _sqlResult!;
+      if (result.error != null && result.error!.isNotEmpty) {
+        return result.error!;
+      }
+      if (result.isSelect) {
+        final rows = [
+          result.columns.join('\t'),
+          for (final row in result.rows)
+            row.map((c) => c?.toString() ?? 'NULL').join('\t'),
+        ];
+        return rows.join('\n');
+      }
+      return result.message;
+    }
+    return _lines.map((l) => l.text).join('\n');
+  }
+
+  /// Collapsible, drag-resizable output panel with copy/clear.
+  /// Only shown after Run (v1.0.3 behaviour kept by the caller).
+  Widget _buildOutputPanel(BuildContext context) {
+    final state = AppScope.of(context);
+    final s = state.s;
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onVerticalDragUpdate: (details) {
+            setState(() {
+              _outputCollapsed = false;
+              _outputHeight = (_outputHeight - details.delta.dy)
+                  .clamp(110, 560)
+                  .toDouble();
+            });
+          },
+          child: Container(
+            color: scheme.surfaceContainerHighest,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                const Icon(Icons.drag_handle, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  _isWebPage ? s.preview : s.output,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.content_copy_outlined,
+                      size: 20),
+                  tooltip: s.tr('Output ကူးမယ်', 'Copy output'),
+                  onPressed: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: _outputText),
+                    );
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                              s.tr('ကူးပြီးပါပြီ', 'Output copied')),
+                        ),
+                      );
+                    }
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.clear_all, size: 20),
+                  tooltip: s.clear,
+                  onPressed: () => setState(() {
+                    _lines.clear();
+                    _sqlResult = null;
+                    _lastStderr = '';
+                    _lastErrorType = null;
+                    _lastErrorLine = null;
+                  }),
+                ),
+                IconButton(
+                  icon: Icon(_outputCollapsed
+                      ? Icons.expand_less
+                      : Icons.expand_more),
+                  tooltip: _outputCollapsed
+                      ? s.tr('ဖွင့်မယ်', 'Expand output')
+                      : s.tr('ခေါက်မယ်', 'Collapse output'),
+                  onPressed: () => setState(
+                      () => _outputCollapsed = !_outputCollapsed),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (!_outputCollapsed)
+          SizedBox(
+            height: _outputHeight,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -949,15 +2092,16 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                       height: 320,
                       child: HtmlPreview(
                         key: ValueKey(_previewVersion),
-                        html: _htmlController.text,
-                        css: _cssController.text,
-                        js: _webJsController.text,
+                        html: _webFiles['index.html'] ?? '',
+                        css: _webFiles['style.css'] ?? '',
+                        js: _webFiles['script.js'] ?? '',
                         dialogInputs: _previewInputs,
                         onConsole: (level, message) {
                           if (!mounted) return;
                           _addLines(
                             message,
-                            error: level.toLowerCase().contains('error'),
+                            error:
+                                level.toLowerCase().contains('error'),
                           );
                         },
                         onAlert: (message) {
@@ -987,7 +2131,54 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
               ),
             ),
           ),
-        ],
+      ],
+    );
+  }
+
+  Widget _buildStatusBar(BuildContext context) {
+    final state = AppScope.of(context);
+    final s = state.s;
+    final scheme = Theme.of(context).colorScheme;
+    final file = _activeFile;
+    final cursor = _controller.selection.isValid
+        ? _controller.selection.start
+        : 0;
+    final pos = lineColAt(_controller.text, cursor);
+    final dirty = _activeDirty;
+    final style = TextStyle(
+      fontSize: 12,
+      color: scheme.onSurfaceVariant,
+    );
+    Widget item(String text) => Padding(
+          padding: const EdgeInsets.only(right: 14),
+          child: Text(text, style: style),
+        );
+    return Container(
+      color: scheme.surfaceContainerHighest,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            Icon(
+              dirty ? Icons.circle : Icons.check_circle_outline,
+              size: 11,
+              color: dirty ? scheme.error : scheme.primary,
+            ),
+            const SizedBox(width: 5),
+            item(dirty
+                ? s.tr('မသိမ်းရသေး', 'Unsaved')
+                : s.tr('သိမ်းပြီး', 'Saved')),
+            item(file != null
+                ? '${file.projectName} / ${file.fileName}'
+                : _page.fileName),
+            item(_page.label),
+            item('Ln ${pos.line}, Col ${pos.column}'),
+            item('UTF-8'),
+            if (state.editorSettings.autoSave)
+              item(s.tr('Auto-save ဖွင့်ထား', 'Auto-save on')),
+          ],
+        ),
       ),
     );
   }
@@ -998,69 +2189,105 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     final s = AppScope.of(context).s;
     final scheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
+
+    Widget tab({
+      required bool active,
+      required bool dirty,
+      required String fileName,
+      required String label,
+      required VoidCallback? onTap,
+      VoidCallback? onClose,
+    }) {
+      return InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+          decoration: BoxDecoration(
+            color: active
+                ? (dark ? const Color(0xFF1A1B26) : Colors.white)
+                : Colors.transparent,
+            border: Border(
+              top: BorderSide(
+                color: active ? scheme.primary : Colors.transparent,
+                width: 2,
+              ),
+              right: BorderSide(color: scheme.outlineVariant),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.description_outlined,
+                size: 16,
+                color:
+                    active ? scheme.primary : scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                fileName,
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 13,
+                  fontWeight:
+                      active ? FontWeight.w700 : FontWeight.w400,
+                  color: active
+                      ? scheme.onSurface
+                      : scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              if (dirty) ...[
+                const SizedBox(width: 6),
+                Icon(Icons.circle, size: 8, color: scheme.error),
+              ],
+              if (onClose != null)
+                InkWell(
+                  onTap: busy ? null : onClose,
+                  borderRadius: BorderRadius.circular(10),
+                  child: const Padding(
+                    padding: EdgeInsets.all(3),
+                    child: Icon(Icons.close, size: 15),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Container(
       color: dark ? const Color(0xFF16161E) : const Color(0xFFF3F4F6),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
+            // Starter language pages (v1.0.3 behaviour).
             for (final lang in EditorLanguage.values)
-              InkWell(
+              tab(
+                active: _activeFile == null && lang == _page,
+                dirty: _controllerFor(lang).text !=
+                    (_savedStarterText[lang] ?? ''),
+                fileName: lang.fileName,
+                label: lang.label,
                 onTap: busy ? null : () => _switchPage(lang),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: lang == _page
-                        ? (dark
-                            ? const Color(0xFF1A1B26)
-                            : Colors.white)
-                        : Colors.transparent,
-                    border: Border(
-                      top: BorderSide(
-                        color: lang == _page
-                            ? scheme.primary
-                            : Colors.transparent,
-                        width: 2,
-                      ),
-                      right: BorderSide(color: scheme.outlineVariant),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.description_outlined,
-                        size: 16,
-                        color: lang == _page
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        lang.fileName,
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 13,
-                          fontWeight: lang == _page
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                          color: lang == _page
-                              ? scheme.onSurface
-                              : scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        lang.label,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              ),
+            // Opened project files.
+            for (var i = 0; i < _openFiles.length; i++)
+              tab(
+                active: i == _activeFileIndex,
+                dirty: _openFiles[i].dirty,
+                fileName: _openFiles[i].fileName,
+                label: _openFiles[i].projectName,
+                onTap: busy ? null : () => _activateFile(i),
+                onClose: () => _closeFile(i),
               ),
             IconButton(
               icon: const Icon(Icons.add),
