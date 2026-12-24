@@ -15,6 +15,30 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
 
 ## Changelog
 
+- **v1.3.2** — Smith phone deep bugfixes. **Python never ready
+  (60s timeout)**: root cause was a startup deadlock — Dart waited
+  for the worker 'ready' message before calling `mmRun`, but the
+  page only created the worker inside `mmRun`. The page now starts
+  the worker on load (+ explicit `mmPreload`), the worker uses a
+  dynamic import with stage messages (page-loaded →
+  worker-started → pyodide-importing/imported → pyodide-loading/
+  loaded → ready) shown in run output and Diagnostics (new
+  "0 Stages" test incl. loopback request log), load errors surface
+  with real messages, timeouts name the last stage and reset for
+  retry, and Android cleartext is permitted to 127.0.0.1 only via
+  network security config. **Keyboard Enter**: `TextInputAction
+  .newline` is a no-op in Flutter for multiline fields when the
+  keyboard sends only the editor action (IME_ACTION_NONE) without
+  committing '\n'; editor now uses `unspecified` +
+  onSubmitted/onEditingComplete with newline dedupe. **React
+  preview SyntaxError 'export'**: module syntax is stripped from
+  learner code (`export default App`, named exports, re-exports,
+  relative imports) and vendor bundles no longer pass through the
+  JSX transformer. **npm → package.json**: open tabs refresh after
+  external writes (tab text no longer reverts the update on
+  save/autosave) and the resolved bundle version is recorded
+  (`axios: ^1.23.0`, not `*`).
+
 - **Unreleased (terminal/npm/GitHub)** — VS Code-style **Terminal**
   (editor app-bar button): `help/ls/cd/pwd/cat/echo/clear`,
   `pip install/list`, `npm install/list/uninstall`,
@@ -33,6 +57,12 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
   a project; Terminal `git status/push/pull` via the Git Trees
   API (text files, 1 MB/file push cap, deletions not pushed,
   never force-push).
+
+- **Content v4** — React/Vue/Vite expansion: lessons 229 -> 284
+  (React 30->50, Vue 30->50, Vite 15->30), exercises 860 -> 915
+  (React/Vue 10->30 each, new Vite pack 15). First 30 lessons of
+  each category free, so new React/Vue lessons are Pro and Vite
+  stays fully free. JSX transformer end-of-number crash fixed.
 
 - **v1.3.1** — Smith phone bugfixes: Vue preview EvalError fixed
   (Vue document CSP now allows 'unsafe-eval' for Vue's runtime
