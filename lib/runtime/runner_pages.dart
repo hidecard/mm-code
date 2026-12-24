@@ -94,6 +94,11 @@ function mmWorkerMain() {
   self.prompt = function (p) { return takeInput(p); };
   self.input = function (p) { return takeInput(p); };
   self.alert = function (m) { post('stdout', { text: String(m) + '\n' }); };
+  // confirm(): queued answer, 'false'/'no'/'0'/'' mean Cancel.
+  self.confirm = function (m) {
+    var v = takeInput(m).trim().toLowerCase();
+    return v !== '' && v !== 'false' && v !== 'no' && v !== '0';
+  };
 
   self.onmessage = function (e) {
     var data = e.data || {};

@@ -10,6 +10,22 @@
 /// are captured and posted through the `MmCode` channel as
 /// {"type":"console","level":...,"text":...} so the UI can show a
 /// console pane under the preview.
+///
+/// Native JS dialogs must NEVER appear (Smith, 2026-12-24: a native
+/// Android WebView prompt() dialog kept showing over a blank HTML
+/// project — "ဒီကောင်ကြီးက ပြပြနေလို့ပါ"). [buildDialogBridgeJs] is
+/// injected in <head>, before any learner code, and overrides
+/// window.prompt/alert/confirm:
+///  * alert() posts {"type":"alert"} -> shown in the console pane.
+///  * prompt()/confirm() consume queued answers (dialogInputs); with
+///    an empty queue they throw a sentinel, the error listener posts
+///    {"type":"needInput","kind":"prompt"|"confirm"}, Dart collects
+///    the answer in-app (pinned input bar / OK-Cancel dialog) and
+///    re-runs the preview with the answer queued — the same
+///    collect-and-re-run model as the JS runner (runner_pages.dart),
+///    because a synchronous prompt() cannot await Dart inside a
+///    WebView without a native dialog. Side effects before the
+///    prompt repeat on re-run (fresh document each time).
 library;
 
 import 'dart:async';
@@ -50,6 +66,21 @@ const String _kConsoleCaptureJs = r'''
     };
   });
   window.addEventListener('error', function (e) {
+    var err = e.error;
+    if (err && err.__mmNeedInput) {
+      try {
+        if (window.MmCode && window.MmCode.postMessage) {
+          window.MmCode.postMessage(JSON.stringify({
+            type: 'needInput',
+            kind: err.kind || 'prompt',
+            prompt: err.prompt || '',
+            defaultValue: err.defaultValue || ''
+          }));
+        }
+      } catch (ignored) { /* channel absent */ }
+      e.preventDefault();
+      return;
+    }
     send('error', (e.message || 'Error') +
       (e.lineno ? ' (line ' + e.lineno + ')' : ''));
   });
@@ -58,6 +89,47 @@ const String _kConsoleCaptureJs = r'''
   });
 })();
 ''';
+
+/// JS that overrides window.prompt/alert/confirm so the preview
+/// WebView never shows a native dialog. [inputs] are queued answers
+/// collected in-app, consumed in order (confirm answers are the
+/// strings 'true'/'false'). Pure function — unit-tested.
+String buildDialogBridgeJs(List<String> inputs) {
+  final queue = jsonEncode(inputs);
+  return '''
+(function () {
+  var queue = $queue;
+  function post(msg) {
+    try {
+      if (window.MmCode && window.MmCode.postMessage) {
+        window.MmCode.postMessage(JSON.stringify(msg));
+      }
+    } catch (e) { /* channel absent: stay silent */ }
+  }
+  window.alert = function (m) {
+    post({ type: 'alert', text: String(m == null ? '' : m) });
+  };
+  window.prompt = function (message, defaultValue) {
+    if (queue.length > 0) return queue.shift();
+    throw {
+      __mmNeedInput: true,
+      kind: 'prompt',
+      prompt: String(message == null ? '' : message),
+      defaultValue: String(defaultValue == null ? '' : defaultValue)
+    };
+  };
+  window.confirm = function (message) {
+    if (queue.length > 0) return queue.shift() === 'true';
+    throw {
+      __mmNeedInput: true,
+      kind: 'confirm',
+      prompt: String(message == null ? '' : message),
+      defaultValue: ''
+    };
+  };
+})();
+''';
+}
 
 String _escapeClosingTag(String code, String tag) {
   // A literal </script> inside learner JS would end the script element
@@ -75,6 +147,10 @@ String buildHtmlDocument({
   required String html,
   required String css,
   required String js,
+
+  /// Queued prompt()/confirm() answers collected in-app (see
+  /// [buildDialogBridgeJs]). Empty on first preview run.
+  List<String> dialogInputs = const [],
 }) {
   final safeCss = _escapeClosingTag(css, 'style');
   final safeJs = _escapeClosingTag(js, 'script');
@@ -90,6 +166,9 @@ $safeCss
 </style>
 <script>
 $_kConsoleCaptureJs
+</script>
+<script>
+${buildDialogBridgeJs(dialogInputs)}
 </script>
 </head>
 <body>
@@ -114,12 +193,26 @@ class HtmlPreview extends StatefulWidget {
   /// Called for console.log/info/warn/error/debug and page errors.
   final void Function(String level, String text)? onConsole;
 
+  /// Queued prompt()/confirm() answers (see [buildDialogBridgeJs]).
+  final List<String> dialogInputs;
+
+  /// prompt()/confirm() in learner code needs an answer collected
+  /// in-app (never a native dialog). [isConfirm] true for confirm().
+  final void Function(String prompt, bool isConfirm, String defaultValue)?
+      onNeedInput;
+
+  /// alert() in learner code: show in the console/output area.
+  final void Function(String text)? onAlert;
+
   const HtmlPreview({
     super.key,
     required this.html,
     required this.css,
     required this.js,
     this.onConsole,
+    this.dialogInputs = const [],
+    this.onNeedInput,
+    this.onAlert,
   });
 
   @override
@@ -149,6 +242,7 @@ class _HtmlPreviewState extends State<HtmlPreview> {
       html: widget.html,
       css: widget.css,
       js: widget.js,
+      dialogInputs: widget.dialogInputs,
     );
     // Content-hash comparison: identical code must not reload the page.
     if (document.hashCode == _loadedDocument.hashCode &&
@@ -160,15 +254,29 @@ class _HtmlPreviewState extends State<HtmlPreview> {
   }
 
   void _onMessage(String raw) {
-    final callback = widget.onConsole;
-    if (callback == null) return;
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is Map && decoded['type'] == 'console') {
-        callback('${decoded['level'] ?? 'log'}', '${decoded['text'] ?? ''}');
+      if (decoded is! Map) return;
+      switch (decoded['type']) {
+        case 'console':
+          widget.onConsole?.call(
+            '${decoded['level'] ?? 'log'}',
+            '${decoded['text'] ?? ''}',
+          );
+          break;
+        case 'alert':
+          widget.onAlert?.call('${decoded['text'] ?? ''}');
+          break;
+        case 'needInput':
+          widget.onNeedInput?.call(
+            '${decoded['prompt'] ?? ''}',
+            decoded['kind'] == 'confirm',
+            '${decoded['defaultValue'] ?? ''}',
+          );
+          break;
       }
     } catch (_) {
-      // Not a console message; ignore.
+      // Not a bridge message; ignore.
     }
   }
 
