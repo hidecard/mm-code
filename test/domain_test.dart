@@ -514,24 +514,20 @@ void main() {
   });
 
   group('licence', () {
-    test('valid formats', () {
-      expect(isValidLicenceFormat('MMCODE-AB12-CD34-EF56'), isTrue);
-      expect(isValidLicenceFormat('mmcode-ab12-cd34-ef56'), isTrue);
-      expect(isValidLicenceFormat('  MMCODE-AB12-CD34-EF56  '), isTrue);
-    });
-
-    test('invalid formats', () {
-      expect(isValidLicenceFormat('MMCODE-AB12-CD34'), isFalse);
-      expect(isValidLicenceFormat('MMCODE-AB12-CD34-EF567'), isFalse);
-      expect(isValidLicenceFormat('XXXXXX-AB12-CD34-EF56'), isFalse);
-      expect(isValidLicenceFormat('MMCODE-AB1!-CD34-EF56'), isFalse);
-      expect(isValidLicenceFormat(''), isFalse);
-    });
-
     test('normalizeLicence trims, strips spaces, uppercases', () {
       expect(
-        normalizeLicence('  mmcode-ab12 cd34-ef56 '),
-        'MMCODE-AB12CD34-EF56',
+        normalizeLicence('  mmcode-pro-ab12 cd34 '),
+        'MMCODE-PRO-AB12CD34',
+      );
+    });
+
+    test('old format-only keys no longer verify', () {
+      expect(
+        checkLicenceKey(
+          'MMCODE-AB12-CD34-EF56',
+          deviceCode: 'K7XF-H5CO-KCUW-UIQP',
+        ),
+        LicenceVerdict.invalid,
       );
     });
   });
