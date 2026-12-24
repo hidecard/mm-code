@@ -14,7 +14,7 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51481833145
+          run-id: 51552398475
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -29,24 +29,21 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.2
-          name: Mm Code v1.0.2
+          tag_name: v1.0.3
+          name: Mm Code v1.0.3
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
           body: |
-            Mm Code v1.0.2 — VS Code-style language pages.
+            Mm Code v1.0.3 — preview dialog fix.
 
             ## Fixed
-            - Enter key now always starts a new line (plus an Enter button in the symbol row)
-            - New file button works: name + language dialog, blank file opens ready to write
-
-            ## New
-            - VS Code-style file tabs: main.py | script.js | index.html | style.css | query.sql — each language its own page
-            - Syntax suggestions strictly per language: HTML only in HTML, CSS only in CSS, Python only in Python
-            - Output/preview appears only after pressing Run/Preview, hides again when you edit
+            - HTML Preview no longer shows the native Android "JavaScript" prompt dialog
+            - prompt() in preview asks through the app input bar; alert() shows in console; confirm() uses an in-app dialog
+            - main.js (JavaScript page) and script.js (web) are now separate files — the JS starter no longer leaks into web preview
+            - New HTML project files are consistent and blank
 
             ## Downloads
             - Android: mm-code-android-apk.zip (APK inside, debug-signed)
