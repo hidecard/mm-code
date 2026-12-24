@@ -14,6 +14,16 @@ screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ
 
 ## Changelog
 
+- **v1.0.2** — VS Code-style language pages: file tabs main.py /
+  script.js / index.html / style.css / query.sql, each page shows only
+  its own language; autocomplete strictly per language (HTML→HTML,
+  CSS→CSS, Python→Python, JS→JS, SQL→SQL — style.css no longer gets
+  HTML suggestions); Enter key fixed (key-event handling + Enter
+  button in the symbol row, auto-indent); New file dialog with name +
+  language choice that creates, saves and opens a blank file (also in
+  Projects); output/preview appears only after Run/Preview and hides
+  again on edit or page switch.
+
 - **v1.0.1** — VS Code-style autocomplete suggestion bar (Python/JS/SQL
   keywords + snippets, HTML Emmet: `h1` → `<h1></h1>`, `ul>li`, `!`
   skeleton, CSS properties inside rule blocks; HTML tag auto-close on
