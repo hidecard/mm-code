@@ -1353,7 +1353,6 @@ class _CodeEditorState extends State<CodeEditor> {
                     style: codeStyle,
                     strutStyle: strut,
                     cursorColor: plain,
-                    selectionColor: Color(palette.selection),
                     enableInteractiveSelection: true,
                     scrollPadding:
                         const EdgeInsets.only(bottom: 96, top: 24),
