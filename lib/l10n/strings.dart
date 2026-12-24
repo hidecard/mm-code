@@ -112,13 +112,38 @@ class S {
   String get seconds => tr('စက္ကန့်', 'seconds');
   String get licence => tr('Pro Licence Key', 'Pro licence key');
   String get licenceHint => tr(
-        'Licence key ရိုက်ထည့်ပါ (ဥပမာ MMC-XXXX-XXXX-XXXX)',
-        'Enter your licence key (e.g. MMC-XXXX-XXXX-XXXX)',
+        'Licence key ရိုက်ထည့်ပါ (MMCODE-PRO-…)',
+        'Enter your licence key (MMCODE-PRO-…)',
       );
   String get licenceInvalid => tr(
-        'Licence key ပုံစံ မမှန်ပါ',
-        'That licence key format is not valid',
+        'Licence key မမှန်ပါ — အဟောင်း format-only key တွေ အလုပ်မလုပ်တော့ပါ',
+        'That licence key is not valid — old format-only keys no longer work',
       );
+  String get licenceWrongDevice => tr(
+        'ဒီ key က အခြား device အတွက် ထုတ်ထားတာပါ — 1 device 1 key ဖြစ်လို့ ဒီ Device code နဲ့ key အသစ် တောင်းပါ။',
+        'This key was issued for another device — 1 device, 1 key. Ask for a new key for this Device code.',
+      );
+  String get licenceActive => tr(
+        'Pro ပွင့်နေပါတယ် — သင်ခန်းစာနဲ့ လေ့ကျင့်ခန်း အကုန် ရပါတယ်',
+        'Pro is active — all lessons and exercises are unlocked',
+      );
+  String get deviceCode => tr('Device code (ဒီ device အတွက်)', 'Device code');
+  String get deviceCodeDesc => tr(
+        'Pro ဝယ်ရင် ဒီ code ကို ရောင်းသူကို ပို့ပါ။ Key က ဒီ device မှာပဲ အလုပ်လုပ်ပါမယ်။ App ပြန် install လုပ်ရင် code အသစ် ဖြစ်ပြီး key အသစ် လိုပါမယ်။',
+        'Send this code to the seller when buying Pro. Your key works only on this device. Reinstalling creates a new code and needs a new key.',
+      );
+  String get copyDeviceCode => tr('Device code ကူးရန်', 'Copy Device code');
+  String get copied => tr('ကူးပြီးပါပြီ', 'Copied');
+  String get buyProTitle => tr(
+        'Pro ဝယ်ရန် ဆက်သွယ်ပါ — Telegram @hidecard1',
+        'Buy Pro — contact on Telegram @hidecard1',
+      );
+  String get buyProSteps => tr(
+        '1) Device code ကို @hidecard1 သို့ ပို့ပါ\n2) ငွေလွှဲပါ (19,000 MMK, တစ်ခါဝယ်)\n3) Key ရပြီး ဒီနေရာမှာ ထည့်ဖွင့်ပါ',
+        '1) Send your Device code to @hidecard1\n2) Make payment (19,000 MMK, one time)\n3) Receive your key and enter it here',
+      );
+  String get copyTelegram => tr('Telegram ကူးရန်', 'Copy Telegram');
+  String get openTelegram => tr('Telegram ဖွင့်ရန်', 'Open Telegram');
   String get licenceSaved =>
       tr('Licence key သိမ်းပြီးပါပြီ', 'Licence key saved');
   String get licenceRemove => tr('Licence ဖယ်မယ်', 'Remove licence');
@@ -127,8 +152,8 @@ class S {
         'Pro lifetime — one payment, 19,000 MMK',
       );
   String get proNote => tr(
-        'Editor နဲ့ Run က အခမဲ့ အမြဲသုံးလို့ရပါတယ်။ Chapter တိုင်းရဲ့ ပထမ သင်ခန်းစာ အခမဲ့ဖြစ်ပြီး ကျန် သင်ခန်းစာတွေနဲ့ Pro လေ့ကျင့်ခန်းတွေက Pro licence key ထည့်မှ ပွင့်မယ်။',
-        'The editor and Run are always free. The first lesson of each chapter is free; the remaining lessons and Pro exercises unlock with a Pro licence key.',
+        'Editor နဲ့ Run က အခမဲ့ အမြဲသုံးလို့ရပါတယ်။ သင်ခန်းစာ ၃၀ ခု အခမဲ့ ဖတ်လို့ရပြီး ကျန် သင်ခန်းစာတွေနဲ့ Pro လေ့ကျင့်ခန်းတွေက Pro licence key ထည့်မှ ပွင့်မယ်။',
+        'The editor and Run are always free. The first 30 lessons are free; the remaining lessons and Pro exercises unlock with a Pro licence key.',
       );
   String get backup => tr('Backup ထုတ်မယ်', 'Export backup');
   String get restore => tr('Backup ပြန်သွင်းမယ်', 'Restore backup');
@@ -179,8 +204,8 @@ class S {
         'Write code, then tap Run',
       );
   String get pythonNote => tr(
-        'Python 3.14 (stdlib သာ) — pip install လုပ်လို့ မရပါ၊ tkinter/turtle မပါပါ။',
-        'Python 3.14, standard library only — no pip installs, and no tkinter/turtle.',
+        'Python 3.14 — Packages ခလုတ်က pip install လုပ်လို့ရပါတယ် (internet လိုပါတယ်)။ tkinter/turtle မပါပါ။',
+        'Python 3.14 — pip install via the Packages button (needs internet). No tkinter/turtle.',
       );
   String get diagnostics => tr(
         'Runtime စမ်းသပ်ရန် (Phone gate)',
