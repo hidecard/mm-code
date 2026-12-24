@@ -71,9 +71,9 @@ extension CodeLanguageX on CodeLanguage {
       case CodeLanguage.sql:
         return 'query.sql';
       case CodeLanguage.react:
-        return 'App.jsx';
+        return 'src/App.jsx';
       case CodeLanguage.vue:
-        return 'App.vue';
+        return 'src/App.vue';
       case CodeLanguage.vite:
         // Vite template: preview runs src/App.jsx through the React
         // pipeline (no dev server on phone — labelled honestly).
@@ -661,10 +661,10 @@ class ExerciseProgress {
 }
 
 // ---------------------------------------------------------------------------
-// Lessons (content v2, v1.2.0; gating updated v1.3.0): 3 lessons
-// per chapter; the first 30 lessons in curriculum order are free,
-// the rest are Pro (Smith, 2026-12-24: "lesson ကို 30 ထိ Free ပေးပါ
-// ကျန်တာမှ pro လုပ်ပါ"). The asset free flags are overridden by
+// Lessons (content v2, v1.2.0; gating updated 2026-12-25): the
+// first 30 lessons in EACH category are free, the rest are Pro
+// (Smith: "Lesson တေက category တစ်ခုစီကို 30 free ပါ").
+// The asset free flags are overridden by
 // [applyFreeLessonRule] so new lessons slot in automatically. Delivered as assets/content/lessons.json:
 // {"lessons":[{"id":"py-ch01-l1","language":"python",
 //   "chapterId":"python-01-variables","order":1,"title":"...",
@@ -697,6 +697,11 @@ class Lesson {
   /// their own category; see [lessonCategoryId]).
   final String languageRaw;
   final String chapterId;
+
+  /// Chapter display title carried by the lesson itself, for
+  /// chapters that have no exercise pack chapter (new lesson-only
+  /// chapters). Empty when the pack provides the title.
+  final String chapterTitleMm;
   final int order;
   final String title;
   final bool free;
@@ -712,6 +717,7 @@ class Lesson {
     required this.language,
     this.languageRaw = '',
     required this.chapterId,
+    this.chapterTitleMm = '',
     required this.order,
     required this.title,
     required this.free,
@@ -731,6 +737,7 @@ class Lesson {
       language: language,
       languageRaw: languageRaw,
       chapterId: chapterId,
+      chapterTitleMm: chapterTitleMm,
       order: order,
       title: title,
       free: free ?? this.free,
@@ -758,6 +765,7 @@ class Lesson {
       language: languageFromId((json['language'] ?? 'python').toString()),
       languageRaw: (json['language'] ?? '').toString(),
       chapterId: (json['chapterId'] ?? '').toString(),
+      chapterTitleMm: (json['chapterTitleMm'] ?? '').toString(),
       order: order,
       title: (json['title'] ?? json['titleMm'] ?? json['titleEn'] ?? '')
           .toString(),
@@ -809,9 +817,11 @@ bool canOpenLesson(Lesson lesson, {required bool isPro}) =>
 bool canOpenExercise(Exercise exercise, {required bool isPro}) =>
     !exercise.pro || isPro;
 
-/// How many lessons are free (Smith, 2026-12-24): the first 30 in
-/// curriculum order (python -> javascript -> html -> sql -> new
-/// categories), everything after that is Pro.
+/// How many lessons are free per category (Smith, 2026-12-25):
+/// the first 30 lessons of EACH category (python, javascript,
+/// html, sql, react, vue, vite) in that category's curriculum
+/// order are free; lessons after that in the category are Pro.
+/// Categories with 30 or fewer lessons are fully free.
 const int kFreeLessonCount = 30;
 
 /// Category ids in curriculum order. Unknown future categories sort
@@ -907,21 +917,26 @@ List<Lesson> lessonsInCurriculumOrder(
   ];
 }
 
-/// Apply the free-30 rule: first [kFreeLessonCount] lessons in
-/// curriculum order are free, the rest Pro — regardless of the
-/// free flags stored in lessons.json. Returns lessons in the
-/// original list order with corrected flags, so callers can keep
-/// using their existing list.
+/// Apply the free rule: the first [freeCount] lessons of EACH
+/// category, in that category's curriculum order (chapter order,
+/// then lesson order inside the chapter), are free; the rest of
+/// the category is Pro — regardless of the free flags stored in
+/// lessons.json. Returns lessons in the original list order with
+/// corrected flags, so callers can keep using their existing list.
 List<Lesson> applyFreeLessonRule(
   List<Lesson> lessons,
   List<ContentPack> packs, {
   int freeCount = kFreeLessonCount,
 }) {
   final ordered = lessonsInCurriculumOrder(lessons, packs);
-  final freeIds = <String>{
-    for (int i = 0; i < ordered.length && i < freeCount; i++)
-      ordered[i].id,
-  };
+  final seenPerCategory = <String, int>{};
+  final freeIds = <String>{};
+  for (final lesson in ordered) {
+    final category = lessonCategoryId(lesson);
+    final seen = seenPerCategory[category] ?? 0;
+    if (seen < freeCount) freeIds.add(lesson.id);
+    seenPerCategory[category] = seen + 1;
+  }
   return [
     for (final lesson in lessons)
       lesson.copyWith(free: freeIds.contains(lesson.id)),
@@ -1058,14 +1073,19 @@ List<LessonChapterGroup> groupLessonsByChapter(
   for (final lesson in rest) {
     restByChapter.putIfAbsent(lesson.chapterId, () => []).add(lesson);
   }
-  for (final entry in restByChapter.entries) {
+  final restEntries = restByChapter.entries.toList()
+    ..sort((a, b) => a.key.compareTo(b.key));
+  for (final entry in restEntries) {
     final sorted = entry.value
       ..sort((a, b) => a.order.compareTo(b.order));
+    final carriedTitle = sorted
+        .map((l) => l.chapterTitleMm)
+        .firstWhere((t) => t.isNotEmpty, orElse: () => entry.key);
     groups.add(LessonChapterGroup(
       language: sorted.first.language,
       chapterId: entry.key,
-      chapterTitleMm: entry.key,
-      chapterTitleEn: entry.key,
+      chapterTitleMm: carriedTitle,
+      chapterTitleEn: carriedTitle,
       chapterIndex: -1,
       lessons: sorted,
     ));
