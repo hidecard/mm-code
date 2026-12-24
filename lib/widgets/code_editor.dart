@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../domain/autocomplete.dart';
 import '../domain/editor_logic.dart';
 import '../domain/highlight.dart';
 import '../models/models.dart';
@@ -227,9 +229,11 @@ class CodeEditor extends StatefulWidget {
 class _CodeEditorState extends State<CodeEditor> {
   final ScrollController _editorScroll = ScrollController();
   final ScrollController _gutterScroll = ScrollController();
-  final FocusNode _focusNode = FocusNode();
+  late final FocusNode _focusNode;
   late TextEditingValue _lastValue;
   bool _applyingTransform = false;
+  List<CompletionItem> _suggestions = const <CompletionItem>[];
+  bool _suggestionRefreshQueued = false;
 
   static const double _lineHeightFactor = 1.4;
   static const double _padding = 12;
@@ -237,9 +241,64 @@ class _CodeEditorState extends State<CodeEditor> {
   @override
   void initState() {
     super.initState();
+    _focusNode = FocusNode(onKeyEvent: _onKeyEvent);
+    _focusNode.addListener(_onFocusChanged);
     _lastValue = widget.controller.value;
     widget.controller.addListener(_onControllerChanged);
     _editorScroll.addListener(_syncGutter);
+  }
+
+  void _onFocusChanged() {
+    if (mounted) setState(() {});
+    _queueSuggestionRefresh();
+  }
+
+  /// Hardware-keyboard Tab: accept the top suggestion when the bar is
+  /// showing, otherwise indent (VS Code behaviour).
+  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
+    if (widget.readOnly) return KeyEventResult.ignored;
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.tab) {
+      if (_suggestions.isNotEmpty) {
+        _applySuggestion(_suggestions.first);
+      } else {
+        widget.controller.value = indentSelection(widget.controller.value);
+      }
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _applySuggestion(CompletionItem item) {
+    widget.controller.markProgrammaticEdit();
+    widget.controller.value =
+        applyCompletion(widget.controller.value, item);
+    _focusNode.requestFocus();
+    _queueSuggestionRefresh();
+  }
+
+  void _queueSuggestionRefresh() {
+    if (_suggestionRefreshQueued) return;
+    _suggestionRefreshQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _suggestionRefreshQueued = false;
+      if (!mounted) return;
+      final TextEditingValue v = widget.controller.value;
+      final List<CompletionItem> next = (widget.readOnly ||
+              !_focusNode.hasFocus ||
+              !v.selection.isValid ||
+              !v.selection.isCollapsed)
+          ? const <CompletionItem>[]
+          : suggestionsFor(
+              widget.controller.language, v.text, v.selection.start);
+      final String oldLabels =
+          _suggestions.map((CompletionItem e) => e.label).join('|');
+      final String newLabels =
+          next.map((CompletionItem e) => e.label).join('|');
+      if (oldLabels != newLabels) {
+        setState(() => _suggestions = next);
+      }
+    });
   }
 
   @override
@@ -258,6 +317,7 @@ class _CodeEditorState extends State<CodeEditor> {
     _editorScroll.removeListener(_syncGutter);
     _editorScroll.dispose();
     _gutterScroll.dispose();
+    _focusNode.removeListener(_onFocusChanged);
     _focusNode.dispose();
     super.dispose();
   }
@@ -281,6 +341,7 @@ class _CodeEditorState extends State<CodeEditor> {
     final TextEditingValue oldValue = _lastValue;
     if (newValue.text == oldValue.text) {
       _lastValue = newValue;
+      _queueSuggestionRefresh();
       return;
     }
 
@@ -301,6 +362,7 @@ class _CodeEditorState extends State<CodeEditor> {
     }
 
     _lastValue = finalValue;
+    _queueSuggestionRefresh();
     if (lineCountOf(finalValue.text) != lineCountOf(oldValue.text)) {
       // Rebuild the gutter. Deferred to after the frame because a
       // controller change can arrive during a parent's build.
@@ -336,6 +398,31 @@ class _CodeEditorState extends State<CodeEditor> {
 
     if (inserted == '\n') {
       return handleNewline(oldValue);
+    }
+    if (widget.controller.language == CodeLanguage.html) {
+      // '<' pairs with '>' so typing <h1> flows: <, h, 1, then '>'
+      // steps over the paired '>' and auto-closes </h1>.
+      if (inserted == '<') {
+        final String text = oldValue.text.substring(0, oldSel.start) +
+            '<>' +
+            oldValue.text.substring(oldSel.end);
+        return TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: oldSel.start + 1),
+        );
+      }
+      if (inserted == '>') {
+        if (oldSel.isCollapsed &&
+            oldSel.start < oldValue.text.length &&
+            oldValue.text[oldSel.start] == '>') {
+          final TextEditingValue stepped = TextEditingValue(
+            text: oldValue.text,
+            selection: TextSelection.collapsed(offset: oldSel.start + 1),
+          );
+          return autoCloseHtmlTag(stepped) ?? stepped;
+        }
+        return autoCloseHtmlTag(newValue);
+      }
     }
     const String openers = '([{"\'';
     if (openers.contains(inserted)) {
@@ -417,14 +504,44 @@ class _CodeEditorState extends State<CodeEditor> {
 
     return Container(
       color: background,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final double height =
-              constraints.maxHeight.isFinite ? constraints.maxHeight : 300;
-          // Gutter width grows with the number of digits.
-          final int digits = lines.toString().length;
-          final double gutterWidth =
-              (digits < 2 ? 2 : digits) * widget.fontSize * 0.62 + 20;
+      child: Column(
+        children: <Widget>[
+          Expanded(
+            // Tap anywhere (gutter, empty space below the code, the
+            // code itself) focuses the editor and opens the keyboard.
+            // A Listener is used, not a GestureDetector, so it never
+            // enters the gesture arena against the TextField's own
+            // tap/selection recognizers or the scroll views — that
+            // competition is what made taps unreliable on Android.
+            child: Listener(
+              onPointerDown: (PointerDownEvent event) {
+                if (widget.readOnly) return;
+                if (!_focusNode.hasFocus) {
+                  _focusNode.requestFocus();
+                }
+                final double textBottom =
+                    _padding + lines * lineHeight;
+                final bool unscrolled = !_editorScroll.hasClients ||
+                    _editorScroll.offset == 0;
+                if (unscrolled &&
+                    event.localPosition.dy > textBottom + 8) {
+                  // Tapped the empty area below the code: cursor to
+                  // the end, like VS Code.
+                  widget.controller.selection = TextSelection.collapsed(
+                    offset: widget.controller.text.length,
+                  );
+                }
+              },
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  final double height = constraints.maxHeight.isFinite
+                      ? constraints.maxHeight
+                      : 300;
+                  // Gutter width grows with the number of digits.
+                  final int digits = lines.toString().length;
+                  final double gutterWidth =
+                      (digits < 2 ? 2 : digits) * widget.fontSize * 0.62 +
+                          20;
           final double editorAreaWidth =
               (constraints.maxWidth.isFinite
                       ? constraints.maxWidth
@@ -493,6 +610,14 @@ class _CodeEditorState extends State<CodeEditor> {
                       style: codeStyle,
                       strutStyle: strut,
                       cursorColor: theme.colorScheme.primary,
+                      enableInteractiveSelection: true,
+                      scrollPadding:
+                          const EdgeInsets.only(bottom: 96, top: 24),
+                      onTap: () {
+                        if (!widget.readOnly && !_focusNode.hasFocus) {
+                          _focusNode.requestFocus();
+                        }
+                      },
                       decoration: const InputDecoration(
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.all(_padding),
@@ -501,9 +626,77 @@ class _CodeEditorState extends State<CodeEditor> {
                   ),
                 ),
               ),
-            ],
-          );
-        },
+                  ],
+                );
+                },
+              ),
+            ),
+          ),
+          if (_suggestions.isNotEmpty && _focusNode.hasFocus)
+            _buildSuggestionBar(theme, dark, divider),
+        ],
+      ),
+    );
+  }
+
+  /// VS Code-style suggestion chips above the symbol row/keyboard.
+  Widget _buildSuggestionBar(ThemeData theme, bool dark, Color divider) {
+    return Container(
+      height: 48,
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF16161E) : const Color(0xFFF3F4F6),
+        border: Border(top: BorderSide(color: divider)),
+      ),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        children: <Widget>[
+          for (final CompletionItem item in _suggestions)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Material(
+                color: theme.colorScheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(8),
+                child: InkWell(
+                  // Keep focus/keyboard on the editor.
+                  canRequestFocus: false,
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => _applySuggestion(item),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          item.label,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onSecondaryContainer,
+                          ),
+                        ),
+                        if (item.detail.isNotEmpty) ...<Widget>[
+                          const SizedBox(width: 6),
+                          Text(
+                            item.detail,
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 11,
+                              color: theme.colorScheme.onSecondaryContainer
+                                  .withValues(alpha: 0.7),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
