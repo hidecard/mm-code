@@ -1,0 +1,441 @@
+{
+ "packId": "vite-basics",
+ "language": "vite",
+ "titleMm": "Vite အခြေခံနှင့် အဆင့်မြင့်",
+ "titleEn": "Vite Basics and Beyond",
+ "version": 1,
+ "chapters": [
+  {
+   "id": "vite-04-tooling",
+   "titleMm": "Tooling — Code အရည်အသွေး စစ်ဆေးခြင်း",
+   "titleEn": "tooling",
+   "exercises": [
+    {
+     "id": "vite-001",
+     "type": "predict",
+     "titleMm": "Test ရလဒ် ခန့်မှန်းပါ",
+     "titleEn": "Predict the test result",
+     "promptMm": "အောက်ပါ Vitest test မှာ total(menu) က ဘယ်ဂဏန်း ပြန်ပေးမလဲ ခန့်မှန်းပြီး ဂဏန်းသက်သက် ရေးပါ။ Test က computer မှာ run ရတာမို့ ဒီမှာ တွက်ပြီး ဖြေရုံပါ။",
+     "promptEn": "Predict the number total(menu) returns. Type only the number.",
+     "starterCode": "function total(items) {\n  return items.reduce((sum, item) => sum + item.price, 0);\n}\n\nconst menu = [\n  { name: \"လက်ဖက်ရည်\", price: 1000 },\n  { name: \"ကော်ဖီ\", price: 1500 },\n  { name: \"မုန့်ဟင်းခါး\", price: 2500 },\n];\n\n// Vitest test: expect(total(menu)).toBe( ? )",
+     "solutionCode": "function total(items) {\n  return items.reduce((sum, item) => sum + item.price, 0);\n}\n\nconst menu = [\n  { name: \"လက်ဖက်ရည်\", price: 1000 },\n  { name: \"ကော်ဖီ\", price: 1500 },\n  { name: \"မုန့်ဟင်းခါး\", price: 2500 },\n];\n\n// Vitest test: expect(total(menu)).toBe(5000)",
+     "expectedOutput": "5000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဈေးနှုန်း သုံးခုကို ပေါင်းပါ — 1000 + 1500 + 2500။",
+      "reduce က sum ကို 0 ကနေ စပြီး တစ်ခုချင်း ပေါင်းသွားပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "function total(items)",
+      "item.price"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-002",
+     "type": "fill",
+     "titleMm": "Sourcemap ဖွင့်ပါ",
+     "titleEn": "Turn on sourcemap",
+     "promptMm": "vite.config.js မှာ production build အတွက် sourcemap ကို 'hidden' ထားပြီး dev server port ကို 3000 ထားပါ။ ___ နေရာတွေကို ဖြည့်ပါ။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Fill the blanks: sourcemap 'hidden' and dev port 3000.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  server: {\n    port: ___ ,\n  },\n  build: {\n    sourcemap: ___ ,\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  server: {\n    port: 3000,\n  },\n  build: {\n    sourcemap: \"hidden\",\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "port က ဂဏန်းပါ — quote မပါပါဘူး။",
+      "sourcemap တန်ဖိုးက \"hidden\" ဆိုတဲ့ စာသားပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "port: 3000",
+      "sourcemap: \"hidden\"",
+      "defineConfig"
+     ],
+     "htmlForbidden": [
+      "___"
+     ]
+    },
+    {
+     "id": "vite-003",
+     "type": "fix",
+     "titleMm": "HMR Timer အမှား ပြင်ပါ",
+     "titleEn": "Fix the HMR timer bug",
+     "promptMm": "ဒီ code က save လုပ်တိုင်း timer အသစ် တိုးလာပါတယ် — အဟောင်းကို မရှင်းလို့ပါ။ import.meta.hot.dispose နဲ့ clearInterval ခေါ်ပြီး ပြင်ပါ။ import.meta.hot ရှိမရှိ အရင် စစ်ဖို့လည်း လိုပါတယ်။",
+     "promptEn": "Fix the timer leak: guard import.meta.hot and clearInterval in dispose.",
+     "starterCode": "let timerId = setInterval(() => {\n  console.log(\"အချိန်:\", new Date().toLocaleTimeString());\n}, 1000);\n\n// TODO: HMR အတွက် timer အဟောင်း ရှင်းရန် ထည့်ပါ",
+     "solutionCode": "let timerId = setInterval(() => {\n  console.log(\"အချိန်:\", new Date().toLocaleTimeString());\n}, 1000);\n\nif (import.meta.hot) {\n  import.meta.hot.dispose(() => {\n    clearInterval(timerId);\n  });\n  import.meta.hot.accept();\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "if (import.meta.hot) လို့ အရင် စစ်ပါ — production မှာ မရှိပါဘူး။",
+      "dispose ထဲမှာ clearInterval(timerId) ခေါ်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "if (import.meta.hot)",
+      "import.meta.hot.dispose",
+      "clearInterval(timerId)"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-004",
+     "type": "fill",
+     "titleMm": "Vitest Config ဖြည့်ပါ",
+     "titleEn": "Fill the Vitest config",
+     "promptMm": "vite.config.js ထဲက test အပိုင်းကို ဖြည့်ပါ — environment က 'jsdom'၊ globals က true ထားပါ။ ___ နေရာတွေကို ဖြည့်ပါ။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Fill the test config: environment 'jsdom', globals true.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  test: {\n    environment: ___ ,\n    globals: ___ ,\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  test: {\n    environment: \"jsdom\",\n    globals: true,\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "jsdom က browser လို ပတ်ဝန်းကျင် အတုပါ — စာသားအဖြစ် ရေးပါ။",
+      "globals က true/false တစ်ခုပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "test: {",
+      "environment: \"jsdom\"",
+      "globals: true"
+     ],
+     "htmlForbidden": [
+      "___"
+     ]
+    },
+    {
+     "id": "vite-005",
+     "type": "project",
+     "titleMm": "Tooling Config ဆောက်ပါ",
+     "titleEn": "Build a tooling config",
+     "promptMm": "vite.config.js အပြည့်အစုံ ရေးပါ — react plugin ပါရမယ်၊ server port 5173 ကို strictPort: true နဲ့ အတိအကျ ထားရမယ်၊ build sourcemap ကို true ထားရမယ်၊ test environment ကို 'jsdom' ထားရပါမယ်။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Write a full vite.config.js: react plugin, strict port 5173, sourcemap true, jsdom tests.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\n// TODO: defineConfig ထဲမှာ plugins, server, build, test ထည့်ပါ\nexport default defineConfig({\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  server: {\n    port: 5173,\n    strictPort: true,\n  },\n  build: {\n    sourcemap: true,\n  },\n  test: {\n    environment: \"jsdom\",\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "plugins: [react()] ကို အရင် ထည့်ပါ။",
+      "server ထဲမှာ port နဲ့ strictPort နှစ်ခု ပါရပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "plugins: [react()]",
+      "port: 5173",
+      "strictPort: true",
+      "sourcemap: true",
+      "environment: \"jsdom\""
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "vite-05-optimization",
+   "titleMm": "Optimization — Bundle သေးပြီး မြန်အောင် လုပ်ခြင်း",
+   "titleEn": "optimization",
+   "exercises": [
+    {
+     "id": "vite-006",
+     "type": "predict",
+     "titleMm": "Inline ဖြစ်မလား ခန့်မှန်းပါ",
+     "titleEn": "Predict inline or file",
+     "promptMm": "assetsInlineLimit က ပုံမှန် 4096 bytes ပါ။ logo.svg က 2KB၊ photo.jpg က 200KB ရှိပါတယ်။ Build ပြီးရင် ဘယ်ဟာ code ထဲ inline မြှုပ်ပြီး ဘယ်ဟာ သပ်သပ် file ထွက်မလဲ — အောက်ပါ ပုံစံအတိုင်း နှစ်ကြောင်း ရေးပါ။\nfile-name: inline\nfile-name: file\n(ပထမကြောင်းက logo.svg အတွက်၊ ဒုတိယက photo.jpg အတွက် ဖြေပါ။)",
+     "promptEn": "Predict which asset is inlined. Answer in the shown two-line format.",
+     "starterCode": "// vite.config.js — assetsInlineLimit မသတ်မှတ်ထား (ပုံမှန် 4096)\nimport logoUrl from \"./assets/logo.svg\"; // 2KB\nimport photoUrl from \"./assets/photo.jpg\"; // 200KB\n\nconsole.log(logoUrl);\nconsole.log(photoUrl);",
+     "solutionCode": "// vite.config.js — assetsInlineLimit မသတ်မှတ်ထား (ပုံမှန် 4096)\nimport logoUrl from \"./assets/logo.svg\"; // 2KB\nimport photoUrl from \"./assets/photo.jpg\"; // 200KB\n\nconsole.log(logoUrl);\nconsole.log(photoUrl);",
+     "expectedOutput": "logo.svg: inline\nphoto.jpg: file",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "4KB (4096 bytes) ထက် သေးရင် inline မြှုပ်ပါတယ်။",
+      "2KB က 4KB ထက် သေးပြီး 200KB က အများကြီး ကြီးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "assetsInlineLimit",
+      "logo.svg"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-007",
+     "type": "fill",
+     "titleMm": "Vendor Chunk ခွဲပါ",
+     "titleEn": "Split the vendor chunk",
+     "promptMm": "manualChunks နဲ့ react နဲ့ react-dom ကို 'vendor' chunk ထဲ ခွဲပါ။ ___ နေရာတွေကို ဖြည့်ပါ။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Fill manualChunks so react and react-dom go into the vendor chunk.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  build: {\n    rollupOptions: {\n      output: {\n        manualChunks: {\n          ___ : [\"react\", ___ ],\n        },\n      },\n    },\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  build: {\n    rollupOptions: {\n      output: {\n        manualChunks: {\n          vendor: [\"react\", \"react-dom\"],\n        },\n      },\n    },\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Chunk နာမည်က vendor ပါ — key အဖြစ် ရေးပါ။",
+      "ဒုတိယ library က \"react-dom\" ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "manualChunks",
+      "vendor:",
+      "\"react-dom\""
+     ],
+     "htmlForbidden": [
+      "___"
+     ]
+    },
+    {
+     "id": "vite-008",
+     "type": "fix",
+     "titleMm": "Build Config အမှားများ ပြင်ပါ",
+     "titleEn": "Fix the build config",
+     "promptMm": "ဒီ config မှာ အမှား နှစ်ခု ရှိပါတယ် — assetsInlineLimit ကို စာသား (string) ပေးထားပြီး sourcemap နာမည် စာလုံးပေါင်း မှားနေပါတယ်။ နှစ်ခုစလုံး ပြင်ပါ။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Fix two mistakes: assetsInlineLimit must be a number and sourcemap is misspelled.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  build: {\n    assetsInlineLimit: \"8192\",\n    sourceMap: true,\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  build: {\n    assetsInlineLimit: 8192,\n    sourcemap: true,\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "8192 ကို quote ဖြုတ်ပြီး ဂဏန်း ဖြစ်အောင် လုပ်ပါ။",
+      "မှန်တဲ့ နာမည်က sourcemap ပါ — M အကြီး မပါပါဘူး။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "assetsInlineLimit: 8192",
+      "sourcemap: true"
+     ],
+     "htmlForbidden": [
+      "\"8192\""
+     ]
+    },
+    {
+     "id": "vite-009",
+     "type": "fill",
+     "titleMm": "Brotli Compression ထည့်ပါ",
+     "titleEn": "Add brotli compression",
+     "promptMm": "vite-plugin-compression ကို import လုပ်ပြီး plugins ထဲ algorithm: 'brotliCompress' နဲ့ ထည့်ပါ။ ___ နေရာတွေကို ဖြည့်ပါ။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Fill in the compression plugin import and brotli algorithm.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\nimport viteCompression from ___ ;\n\nexport default defineConfig({\n  plugins: [\n    react(),\n    viteCompression({ algorithm: ___ }),\n  ],\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\nimport viteCompression from \"vite-plugin-compression\";\n\nexport default defineConfig({\n  plugins: [\n    react(),\n    viteCompression({ algorithm: \"brotliCompress\" }),\n  ],\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Package နာမည်က \"vite-plugin-compression\" ပါ။",
+      "Algorithm တန်ဖိုးက \"brotliCompress\" ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "\"vite-plugin-compression\"",
+      "algorithm: \"brotliCompress\""
+     ],
+     "htmlForbidden": [
+      "___"
+     ]
+    },
+    {
+     "id": "vite-010",
+     "type": "project",
+     "titleMm": "Optimization Config ဆောက်ပါ",
+     "titleEn": "Build an optimization config",
+     "promptMm": "vite.config.js ရေးပါ — react plugin၊ manualChunks နဲ့ vendor chunk (react, react-dom)၊ assetsInlineLimit 4096၊ chunkSizeWarningLimit 600 ပါရပါမယ်။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Write a config with vendor chunk, inline limit 4096 and chunk warning limit 600.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\n// TODO: build ထဲမှာ manualChunks, assetsInlineLimit,\n// chunkSizeWarningLimit ထည့်ပါ\nexport default defineConfig({\n  plugins: [react()],\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  build: {\n    assetsInlineLimit: 4096,\n    chunkSizeWarningLimit: 600,\n    rollupOptions: {\n      output: {\n        manualChunks: {\n          vendor: [\"react\", \"react-dom\"],\n        },\n      },\n    },\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "build: { ... } အပိုင်း အရင် ဆောက်ပါ။",
+      "manualChunks က rollupOptions.output အောက်မှာ ရှိပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "plugins: [react()]",
+      "assetsInlineLimit: 4096",
+      "chunkSizeWarningLimit: 600",
+      "manualChunks",
+      "vendor:"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "vite-06-real-project",
+   "titleMm": "Real Project — လက်တွေ့ Project ပုံစံများ",
+   "titleEn": "real-project",
+   "exercises": [
+    {
+     "id": "vite-011",
+     "type": "predict",
+     "titleMm": "Library File ခန့်မှန်းပါ",
+     "titleEn": "Predict library output files",
+     "promptMm": "Library mode config အောက်မှာ ပေးထားပါတယ်။ Build ပြီးရင် dist ထဲ ဘယ် file နှစ်ခု ထွက်လာမလဲ ခန့်မှန်းပါ — es format က .js၊ umd format က .umd.cjs နဲ့ ဆုံးပြီး fileName က mm-tea ပါ။ တစ်ကြောင်းကို file တစ်ခု၊ es အရင် ရေးပါ။",
+     "promptEn": "Predict the two dist files from this library config, es first.",
+     "starterCode": "// vite.config.js\nimport { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    lib: {\n      entry: \"src/index.js\",\n      name: \"MmTea\",\n      formats: [\"es\", \"umd\"],\n      fileName: \"mm-tea\",\n    },\n  },\n});",
+     "solutionCode": "// vite.config.js\nimport { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    lib: {\n      entry: \"src/index.js\",\n      name: \"MmTea\",\n      formats: [\"es\", \"umd\"],\n      fileName: \"mm-tea\",\n    },\n  },\n});",
+     "expectedOutput": "mm-tea.js\nmm-tea.umd.cjs",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "fileName က mm-tea ပါ — အဲဒီနောက်မှာ extension ဆက်ပါ။",
+      "es က .js၊ umd က .umd.cjs နဲ့ ဆုံးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "formats:",
+      "fileName: \"mm-tea\""
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "vite-012",
+     "type": "fill",
+     "titleMm": "PWA Manifest ဖြည့်ပါ",
+     "titleEn": "Fill the PWA manifest",
+     "promptMm": "VitePWA plugin မှာ registerType ကို 'autoUpdate'၊ manifest name ကို 'ရွှေမိုး လက်ဖက်ရည်ဆိုင်'၊ short_name ကို 'ရွှေမိုး' ထားပါ။ ___ နေရာတွေကို ဖြည့်ပါ။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Fill registerType autoUpdate and the manifest names.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\nimport { VitePWA } from \"vite-plugin-pwa\";\n\nexport default defineConfig({\n  plugins: [\n    react(),\n    VitePWA({\n      registerType: ___ ,\n      manifest: {\n        name: ___ ,\n        short_name: ___ ,\n        theme_color: \"#0f766e\",\n      },\n    }),\n  ],\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\nimport { VitePWA } from \"vite-plugin-pwa\";\n\nexport default defineConfig({\n  plugins: [\n    react(),\n    VitePWA({\n      registerType: \"autoUpdate\",\n      manifest: {\n        name: \"ရွှေမိုး လက်ဖက်ရည်ဆိုင်\",\n        short_name: \"ရွှေမိုး\",\n        theme_color: \"#0f766e\",\n      },\n    }),\n  ],\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "registerType တန်ဖိုးက \"autoUpdate\" ပါ။",
+      "name က ဆိုင်နာမည် အပြည့်အစုံ၊ short_name က တိုတိုပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "registerType: \"autoUpdate\"",
+      "name: \"ရွှေမိုး လက်ဖက်ရည်ဆိုင်\"",
+      "short_name: \"ရွှေမိုး\""
+     ],
+     "htmlForbidden": [
+      "___"
+     ],
+     "pro": true
+    },
+    {
+     "id": "vite-013",
+     "type": "fix",
+     "titleMm": "Library External အမှား ပြင်ပါ",
+     "titleEn": "Fix the library external",
+     "promptMm": "ဒီ library config က React ကို file ထဲ ထည့်ထုတ်နေပါတယ် — သုံးတဲ့ project မှာ React နှစ်ခု ဖြစ်သွားပါမယ်။ rollupOptions.external နဲ့ react နဲ့ react-dom ကို အပြင်ထုတ်ပါ။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Add rollupOptions.external for react and react-dom.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  build: {\n    lib: {\n      entry: \"src/index.js\",\n      formats: [\"es\"],\n      fileName: \"mm-tea\",\n    },\n    // TODO: react ကို external လုပ်ရန် ထည့်ပါ\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  build: {\n    lib: {\n      entry: \"src/index.js\",\n      formats: [\"es\"],\n      fileName: \"mm-tea\",\n    },\n    rollupOptions: {\n      external: [\"react\", \"react-dom\"],\n    },\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "build ထဲမှာ rollupOptions: { ... } ထည့်ပါ။",
+      "external က စာရင်းပါ — [\"react\", \"react-dom\"]။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "rollupOptions:",
+      "external:",
+      "\"react-dom\""
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "vite-014",
+     "type": "fill",
+     "titleMm": "CI အဆင့်များ ဖြည့်ပါ",
+     "titleEn": "Fill the CI steps",
+     "promptMm": "GitHub Actions CI file (YAML) မှာ dependency ထည့်တဲ့ အဆင့်နဲ့ build အဆင့်ကို ဖြည့်ပါ — npm ci နဲ့ npm run build သုံးရပါမယ်။ ___ နေရာတွေကို ဖြည့်ပါ။ ဒါက YAML စာသားဖြစ်ပြီး Mm Code ထဲမှာ run လို့ မရပါဘူး — GitHub server ပေါ်မှာ run ပါတယ်။",
+     "promptEn": "Fill the CI YAML: npm ci then npm run build.",
+     "starterCode": "name: CI\non: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n      - run: ___\n      - run: ___",
+     "solutionCode": "name: CI\non: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n      - run: npm ci\n      - run: npm run build",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "CI မှာ npm install အစား npm ci သုံးပါတယ်။",
+      "Build command က npm run build ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "run: npm ci",
+      "run: npm run build"
+     ],
+     "htmlForbidden": [
+      "___",
+      "npm install"
+     ],
+     "pro": true
+    },
+    {
+     "id": "vite-015",
+     "type": "project",
+     "titleMm": "Real Project Config ဆောက်ပါ",
+     "titleEn": "Build a real project config",
+     "promptMm": "ဆိုင်� website အတွက် vite.config.js အပြည့်အစုံ ရေးပါ — react plugin နဲ့ VitePWA plugin (registerType: 'autoUpdate')၊ base က '/shop/'၊ manualChunks vendor (react, react-dom)၊ sourcemap 'hidden' ပါရပါမယ်။ vite-plugin-pwa ကို import လုပ်ဖို့ မမေ့ပါနဲ့။ ဒါက computer ပေါ်က vite.config.js စာသားပါ — Mm Code preview က component အတွက်မို့ preview မနှိပ်ဘဲ code ကို ဖြည့်/ပြင်ပြီး စစ်ပါ။ တကယ့် Vite dev server က computer မှာပါ။",
+     "promptEn": "Write a full config: react + PWA plugins, base /shop/, vendor chunk, hidden sourcemap.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\n// TODO: VitePWA import နဲ့ base, plugins, build ထည့်ပါ\nexport default defineConfig({\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\nimport { VitePWA } from \"vite-plugin-pwa\";\n\nexport default defineConfig({\n  base: \"/shop/\",\n  plugins: [\n    react(),\n    VitePWA({ registerType: \"autoUpdate\" }),\n  ],\n  build: {\n    sourcemap: \"hidden\",\n    rollupOptions: {\n      output: {\n        manualChunks: {\n          vendor: [\"react\", \"react-dom\"],\n        },\n      },\n    },\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် VitePWA ကို import လုပ်ပါ။",
+      "base က '/shop/' ပါ — အစရော အဆုံးရော slash ပါရပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "VitePWA",
+      "registerType: \"autoUpdate\"",
+      "base: \"/shop/\"",
+      "sourcemap: \"hidden\"",
+      "manualChunks",
+      "vendor:"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    }
+   ]
+  }
+ ]
+}

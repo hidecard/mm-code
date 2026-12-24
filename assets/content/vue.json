@@ -1,289 +1,865 @@
 {
-  "packId": "vue-basics",
-  "language": "vue",
-  "titleMm": "Vue အခြေခံ",
-  "titleEn": "Vue Basics",
-  "version": 2,
-  "chapters": [
+ "packId": "vue-basics",
+ "language": "vue",
+ "titleMm": "Vue အခြေခံ",
+ "titleEn": "Vue Basics",
+ "version": 2,
+ "chapters": [
+  {
+   "id": "vue-01-basics",
+   "titleMm": "Vue အခြေခံ စတင်ခြင်း",
+   "titleEn": "01-basics",
+   "exercises": [
     {
-      "id": "vue-01-basics",
-      "titleMm": "Vue အခြေခံ စတင်ခြင်း",
-      "titleEn": "01-basics",
-      "exercises": [
-        {
-          "id": "vue-001",
-          "type": "predict",
-          "titleMm": "ဆိုင်းဘုတ် ဘာပေါ်မလဲ",
-          "titleEn": "Predict the shop sign",
-          "promptMm": "အောက်ပါ Vue app ကို preview ကြည့်ရင် ဘာတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ {{ shopName }} နဲ့ {{ teaPrice * 2 }} နေရာမှာ ဘာပေါ်မလဲ သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
-          "promptEn": "Predict what this Vue app renders.",
-          "starterCode": "createApp({\n  data() {\n    return {\n      shopName: \"ရွှေမိုး လက်ဖက်ရည်ဆိုင်\",\n      teaPrice: 1000,\n    };\n  },\n  template: `\n    <div>\n      <h1>{{ shopName }}</h1>\n      <p>၂ ခွက် ဆိုရင် {{ teaPrice * 2 }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
-          "solutionCode": "createApp({\n  data() {\n    return {\n      shopName: \"ရွှေမိုး လက်ဖက်ရည်ဆိုင်\",\n      teaPrice: 1000,\n    };\n  },\n  template: `\n    <div>\n      <h1>{{ shopName }}</h1>\n      <p>၂ ခွက် ဆိုရင် {{ teaPrice * 2 }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
-          "expectedOutput": "ရွှေမိုး လက်ဖက်ရည်ဆိုင်\n၂ ခွက် ဆိုရင် 2000 ကျပ်",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "{{ }} ထဲက နာမည်ကို data ထဲက တန်ဖိုးနဲ့ အစားထိုး ဖတ်ပါ။",
-            "{{ teaPrice * 2 }} ကို တွက်ရင် 2000 ရပါတယ်။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 1,
-          "contentType": "predict-output",
-          "htmlRequired": [
-            "createApp({",
-            "{{ shopName }}",
-            "{{ teaPrice * 2 }}",
-            ".mount('#app')"
-          ],
-          "htmlForbidden": []
-        },
-        {
-          "id": "vue-002",
-          "type": "fill",
-          "titleMm": "data နဲ့ template ဖြည့်ပါ",
-          "titleEn": "Fill in data and template",
-          "promptMm": "____ နေရာတွေမှာ ဖြည့်ပါ။ ဆိုင်နာမည် ရွှေမိုး မုန့်ဆိုင် ကို data ထဲ သိမ်းပြီး template ထဲမှာ ခေါင်းစဉ်အဖြစ် ပြရပါမယ်။",
-          "promptEn": "Fill the blanks to store and show the shop name.",
-          "starterCode": "createApp({\n  data() {\n    return {\n      shopName: ____,\n    };\n  },\n  template: `\n    <div>\n      <h1>____</h1>\n      <p>ကြိုဆိုပါသည်။</p>\n    </div>\n  `,\n}).mount('#app');",
-          "solutionCode": "createApp({\n  data() {\n    return {\n      shopName: \"ရွှေမိုး မုန့်ဆိုင်\",\n    };\n  },\n  template: `\n    <div>\n      <h1>{{ shopName }}</h1>\n      <p>ကြိုဆိုပါသည်။</p>\n    </div>\n  `,\n}).mount('#app');",
-          "expectedOutput": "",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "စာသားကို ကိုးကားချက်နဲ့ ဝိုင်းရေးရပါတယ်။",
-            "template ထဲမှာ တန်ဖိုးပြဖို့ {{ shopName }} လို့ ကွင်းနှစ်ထပ် သုံးရပါတယ်။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 1,
-          "contentType": "fill-blank",
-          "htmlRequired": [
-            "shopName: \"ရွှေမိုး မုန့်ဆိုင်\"",
-            "{{ shopName }}"
-          ],
-          "htmlForbidden": []
-        },
-        {
-          "id": "vue-003",
-          "type": "fill",
-          "titleMm": "methods နဲ့ @click ဖြည့်ပါ",
-          "titleEn": "Fill in methods and click",
-          "promptMm": "____ နေရာတွေမှာ ဖြည့်ပြီး ခလုတ်နှိပ်တိုင်း အရေအတွက် တစ်ခု တိုးလာအောင် လုပ်ပါ။",
-          "promptEn": "Fill the blanks so the button increases the count.",
-          "starterCode": "createApp({\n  data() {\n    return { count: 0 };\n  },\n  ____: {\n    addOne() {\n      ____.count += 1;\n    },\n  },\n  template: `\n    <div>\n      <p>အရေအတွက်: {{ count }}</p>\n      <button ____=\"addOne\">+ တိုးမည်</button>\n    </div>\n  `,\n}).mount('#app');",
-          "solutionCode": "createApp({\n  data() {\n    return { count: 0 };\n  },\n  methods: {\n    addOne() {\n      this.count += 1;\n    },\n  },\n  template: `\n    <div>\n      <p>အရေအတွက်: {{ count }}</p>\n      <button @click=\"addOne\">+ တိုးမည်</button>\n    </div>\n  `,\n}).mount('#app');",
-          "expectedOutput": "",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "လုပ်ဆောင်ချက်တွေ ထားတဲ့ အပိုင်းက methods ပါ။",
-            "data ကို ကိုင်ဖို့ this. ရှေ့က ထည့်ရပြီး ခလုတ်ချိတ်ဖို့ @click သုံးရပါတယ်။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 1,
-          "contentType": "fill-blank",
-          "htmlRequired": [
-            "methods:",
-            "this.count += 1",
-            "@click=\"addOne\""
-          ],
-          "htmlForbidden": []
-        },
-        {
-          "id": "vue-004",
-          "type": "fix",
-          "titleMm": "v-if ကိုးကားချက် မေ့နေတာ ပြင်ပါ",
-          "titleEn": "Fix v-if quotes",
-          "promptMm": "ဒီ code မှာ v-if ရဲ့ တန်ဖိုးကို ကိုးကားချက် မပါဘဲ ရေးထားလို့ အလုပ်မလုပ်ပါဘူး။ ဆိုင်ဖွင့်ထားချိန်မှာ စာပိုဒ် ပေါ်လာအောင် ပြင်ပါ။",
-          "promptEn": "Fix the missing quotes on v-if.",
-          "starterCode": "createApp({\n  data() {\n    return { isOpen: true };\n  },\n  template: `\n    <div>\n      <h1>ရွှေမိုး လက်ဖက်ရည်ဆိုင်</h1>\n      <p v-if=isOpen>ဖွင့်ထားသည် — လာရောက်အားပေးနိုင်ပါသည်။</p>\n    </div>\n  `,\n}).mount('#app');",
-          "solutionCode": "createApp({\n  data() {\n    return { isOpen: true };\n  },\n  template: `\n    <div>\n      <h1>ရွှေမိုး လက်ဖက်ရည်ဆိုင်</h1>\n      <p v-if=\"isOpen\">ဖွင့်ထားသည် — လာရောက်အားပေးနိုင်ပါသည်။</p>\n    </div>\n  `,\n}).mount('#app');",
-          "expectedOutput": "",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "directive တန်ဖိုးကို ကိုးကားချက်ထဲမှာ ရေးရပါတယ်။",
-            "v-if=\"isOpen\" လို့ ရေးမှ အခြေအနေကို ဖတ်နိုင်ပါမယ်။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 2,
-          "contentType": "fix-bug",
-          "htmlRequired": [
-            "v-if=\"isOpen\""
-          ],
-          "htmlForbidden": [
-            "v-if=isOpen"
-          ]
-        },
-        {
-          "id": "vue-005",
-          "type": "fix",
-          "titleMm": "v-for အစဉ် ပြောင်းပြန် ဖြစ်နေတာ ပြင်ပါ",
-          "titleEn": "Fix reversed v-for",
-          "promptMm": "မီနူးစာရင်း မပေါ်ပါဘူး။ v-for ရဲ့ အစဉ် ပြောင်းပြန် ဖြစ်နေပြီး key လည်း မေ့နေပါတယ်။ ပစ္စည်းတစ်ခုချင်းစီကို key ပါပါ ပြအောင် ပြင်ပါ။",
-          "promptEn": "Fix the reversed v-for and add a key.",
-          "starterCode": "createApp({\n  data() {\n    return {\n      menu: [\"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"မုန့်ဟင်းခါး\"],\n    };\n  },\n  template: `\n    <ul>\n      <li v-for=\"menu in item\">{{ item }}</li>\n    </ul>\n  `,\n}).mount('#app');",
-          "solutionCode": "createApp({\n  data() {\n    return {\n      menu: [\"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"မုန့်ဟင်းခါး\"],\n    };\n  },\n  template: `\n    <ul>\n      <li v-for=\"item in menu\" :key=\"item\">{{ item }}</li>\n    </ul>\n  `,\n}).mount('#app');",
-          "expectedOutput": "",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "မှန်တဲ့ အစဉ်က \"တစ်ခုချင်း in စာရင်းတစ်ခုလုံး\" ပါ။",
-            ":key=\"item\" လို့ ထည့်ပေးရပါမယ်။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 2,
-          "contentType": "fix-bug",
-          "htmlRequired": [
-            "v-for=\"item in menu\"",
-            ":key=\"item\""
-          ],
-          "htmlForbidden": [
-            "v-for=\"menu in item\""
-          ]
-        },
-        {
-          "id": "vue-006",
-          "type": "project",
-          "titleMm": "မှာယူအရေအတွက် ရွေးချယ်စက်",
-          "titleEn": "Order quantity picker",
-          "promptMm": "လက်ဖက်ရည် မှာယူတဲ့ အရေအတွက် ရွေးတဲ့ Vue app တစ်ခု ဆောက်ပါ။ data မှာ count ကို 0 ကနေ စပြီး methods မှာ တိုး၊ လျှော့၊ ပြန်စ သုံးခု ပါရပါမယ်။ အရေအတွက်နဲ့ တစ်ခွက် 1000 ကျပ်နဲ့ တွက်ထားတဲ့ စုစုပေါင်းကိုပါ ပြရပါမယ်။",
-          "promptEn": "Build a quantity picker with methods.",
-          "starterCode": "createApp({\n  data() {\n    return {\n      // TODO: count ကို 0 ကနေ စပါ\n    };\n  },\n  methods: {\n    // TODO: တိုး / လျှော့ / ပြန်စ method သုံးခု ရေးပါ\n  },\n  template: `\n    <div>\n      <h1>လက်ဖက်ရည် မှာယူရန်</h1>\n      <!-- TODO: အရေအတွက်နဲ့ စုစုပေါင်း ပြပါ -->\n      <!-- TODO: ခလုတ် သုံးခု ထည့်ပါ -->\n    </div>\n  `,\n}).mount('#app');",
-          "solutionCode": "createApp({\n  data() {\n    return {\n      count: 0,\n      teaPrice: 1000,\n    };\n  },\n  methods: {\n    addOne() {\n      this.count += 1;\n    },\n    removeOne() {\n      this.count -= 1;\n    },\n    resetCount() {\n      this.count = 0;\n    },\n  },\n  template: `\n    <div>\n      <h1>လက်ဖက်ရည် မှာယူရန်</h1>\n      <p>အရေအတွက်: {{ count }} ခွက်</p>\n      <p>စုစုပေါင်း: {{ count * teaPrice }} ကျပ်</p>\n      <button @click=\"addOne\">+ တိုးမည်</button>\n      <button @click=\"removeOne\">- လျှော့မည်</button>\n      <button @click=\"resetCount\">ပြန်စမည်</button>\n    </div>\n  `,\n}).mount('#app');",
-          "expectedOutput": "",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "methods ထဲမှာ this.count ကို ပြင်တဲ့ function သုံးခု ရေးပါ။",
-            "ခလုတ်တွေမှာ @click နဲ့ method နာမည်တွေ ချိတ်ပါ။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 2,
-          "contentType": "project",
-          "htmlRequired": [
-            "count: 0",
-            "methods:",
-            "this.count += 1",
-            "this.count -= 1",
-            "@click=",
-            "{{ count * teaPrice }}"
-          ],
-          "htmlForbidden": [],
-          "pro": true
-        },
-        {
-          "id": "vue-007",
-          "type": "fill",
-          "titleMm": "v-model ဖြည့်ပါ",
-          "titleEn": "Fill in v-model",
-          "promptMm": "____ နေရာမှာ ဖြည့်ပြီး နာမည် ရိုက်ထည့်လိုက်တိုင်း အောက်မှာ ချက်ချင်း ပေါ်လာအောင် လုပ်ပါ။ input နဲ့ data ကို နှစ်ဖက်ချိတ်ပေးတဲ့ directive ကို သုံးရပါမယ်။",
-          "promptEn": "Fill the blank with two-way binding.",
-          "starterCode": "createApp({\n  data() {\n    return { name: \"\" };\n  },\n  template: `\n    <div>\n      <h1>ဧည့်သည် မှတ်တမ်း</h1>\n      <input ____=\"name\" placeholder=\"သင့်နာမည် ရိုက်ပါ\" />\n      <p v-if=\"name\">မင်္ဂလာပါ {{ name }} ခင်ဗျာ။</p>\n    </div>\n  `,\n}).mount('#app');",
-          "solutionCode": "createApp({\n  data() {\n    return { name: \"\" };\n  },\n  template: `\n    <div>\n      <h1>ဧည့်သည် မှတ်တမ်း</h1>\n      <input v-model=\"name\" placeholder=\"သင့်နာမည် ရိုက်ပါ\" />\n      <p v-if=\"name\">မင်္ဂလာပါ {{ name }} ခင်ဗျာ။</p>\n    </div>\n  `,\n}).mount('#app');",
-          "expectedOutput": "",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "နှစ်ဖက်ချိတ်ပေးတဲ့ directive က v-model ပါ။",
-            "v-model=\"name\" လို့ data နာမည်ကို ညွှန်းပေးရပါတယ်။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 2,
-          "contentType": "fill-blank",
-          "htmlRequired": [
-            "v-model=\"name\"",
-            "{{ name }}"
-          ],
-          "htmlForbidden": [],
-          "pro": true
-        },
-        {
-          "id": "vue-008",
-          "type": "fix",
-          "titleMm": "computed ကို function လို ခေါ်မိတာ ပြင်ပါ",
-          "titleEn": "Fix computed call",
-          "promptMm": "စုစုပေါင်း မပေါ်ပါဘူး။ computed ကို template ထဲမှာ function လို ကွင်းနဲ့ ခေါ်ထားလို့ပါ။ တန်ဖိုးလို သုံးအောင် ပြင်ပါ။",
-          "promptEn": "Use computed as a value, not a function call.",
-          "starterCode": "createApp({\n  data() {\n    return {\n      qty: 3,\n      teaPrice: 1000,\n    };\n  },\n  computed: {\n    total() {\n      return this.qty * this.teaPrice;\n    },\n  },\n  template: `\n    <div>\n      <h1>ပြေစာ</h1>\n      <p>စုစုပေါင်း: {{ total() }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
-          "solutionCode": "createApp({\n  data() {\n    return {\n      qty: 3,\n      teaPrice: 1000,\n    };\n  },\n  computed: {\n    total() {\n      return this.qty * this.teaPrice;\n    },\n  },\n  template: `\n    <div>\n      <h1>ပြေစာ</h1>\n      <p>စုစုပေါင်း: {{ total }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
-          "expectedOutput": "",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "computed က တန်ဖိုးဖြစ်လို့ ကွင်း () မပါဘဲ သုံးရပါတယ်။",
-            "{{ total }} လို့ ပြင်လိုက်ပါ။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 2,
-          "contentType": "fix-bug",
-          "htmlRequired": [
-            "computed:",
-            "{{ total }}"
-          ],
-          "htmlForbidden": [
-            "{{ total() }}"
-          ],
-          "pro": true
-        },
-        {
-          "id": "vue-009",
-          "type": "predict",
-          "titleMm": "ဈေးစာရင်း ဘာပေါ်မလဲ",
-          "titleEn": "Predict the price list",
-          "promptMm": "အောက်ပါ code ကို preview ကြည့်ရင် ဘယ်အကြောင်းတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ v-for က ပစ္စည်းတစ်ခုချင်းစီကို ဘယ်လို ပြပေးလဲ သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
-          "promptEn": "Predict what this list renders.",
-          "starterCode": "createApp({\n  data() {\n    return {\n      menu: [\n        { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n        { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n      ],\n    };\n  },\n  template: `\n    <ul>\n      <li v-for=\"item in menu\" :key=\"item.id\">\n        {{ item.name }} — {{ item.price }} ကျပ်\n      </li>\n    </ul>\n  `,\n}).mount('#app');",
-          "solutionCode": "createApp({\n  data() {\n    return {\n      menu: [\n        { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n        { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n      ],\n    };\n  },\n  template: `\n    <ul>\n      <li v-for=\"item in menu\" :key=\"item.id\">\n        {{ item.name }} — {{ item.price }} ကျပ်\n      </li>\n    </ul>\n  `,\n}).mount('#app');",
-          "expectedOutput": "လက်ဖက်ရည် — 1000 ကျပ်\nကော်ဖီ — 1500 ကျပ်",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "menu ထဲမှာ ပစ္စည်း နှစ်ခုရှိလို့ li နှစ်ခု ထွက်လာပါမယ်။",
-            "{{ item.name }} နဲ့ {{ item.price }} က ပစ္စည်းတစ်ခုချင်းစီရဲ့ တန်ဖိုးတွေပါ။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 2,
-          "contentType": "predict-output",
-          "htmlRequired": [
-            "v-for=\"item in menu\"",
-            ":key=\"item.id\"",
-            "{{ item.name }}",
-            "{{ item.price }}"
-          ],
-          "htmlForbidden": [],
-          "pro": true
-        },
-        {
-          "id": "vue-010",
-          "type": "project",
-          "titleMm": "Component နဲ့ မီနူးစာရင်း",
-          "titleEn": "Menu list with a component",
-          "promptMm": "menu-item component တစ်ခု မှတ်ပုံတင်ပြီး မီနူးစာရင်းကို ပြပါ။ component က name နဲ့ price props လက်ခံရမှာဖြစ်ပြီး၊ App ထဲမှာ v-for နဲ့ ပစ္စည်း သုံးမျိုးကို တစ်ကြောင်းစီ ပြရပါမယ်။ ပစ္စည်းအားလုံးရဲ့ စုစုပေါင်းကိုလည်း computed နဲ့ တွက်ပြရပါမယ်။",
-          "promptEn": "Build a menu list with a component and computed total.",
-          "starterCode": "const app = createApp({\n  data() {\n    return {\n      menu: [\n        { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n        { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n        { id: 3, name: \"မုန့်ဟင်းခါး\", price: 2500 },\n      ],\n    };\n  },\n  // TODO: စုစုပေါင်း တွက်တဲ့ computed ထည့်ပါ\n  template: `\n    <div>\n      <h1>ယနေ့ မီနူး</h1>\n      <!-- TODO: v-for နဲ့ menu-item တွေ ပြပါ -->\n      <!-- TODO: စုစုပေါင်း ပြပါ -->\n    </div>\n  `,\n});\n\n// TODO: menu-item component ကို props နဲ့ မှတ်ပုံတင်ပါ\n\napp.mount('#app');",
-          "solutionCode": "const app = createApp({\n  data() {\n    return {\n      menu: [\n        { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n        { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n        { id: 3, name: \"မုန့်ဟင်းခါး\", price: 2500 },\n      ],\n    };\n  },\n  computed: {\n    totalPrice() {\n      return this.menu.reduce((sum, item) => sum + item.price, 0);\n    },\n  },\n  template: `\n    <div>\n      <h1>ယနေ့ မီနူး</h1>\n      <ul>\n        <menu-item\n          v-for=\"item in menu\"\n          :key=\"item.id\"\n          :name=\"item.name\"\n          :price=\"item.price\"\n        ></menu-item>\n      </ul>\n      <p>အားလုံး စုစုပေါင်း: {{ totalPrice }} ကျပ်</p>\n    </div>\n  `,\n});\n\napp.component('menu-item', {\n  props: ['name', 'price'],\n  template: `<li>{{ name }} — {{ price }} ကျပ်</li>`,\n});\n\napp.mount('#app');",
-          "expectedOutput": "",
-          "stdin": [],
-          "tests": [],
-          "hintsMm": [
-            "app.component('menu-item', { props: ['name', 'price'], template: ... }) လို့ မှတ်ပုံတင်ပါ။",
-            "စုစုပေါင်းအတွက် computed ထဲမှာ reduce နဲ့ price တွေ ပေါင်းပါ။"
-          ],
-          "lessonUrl": "",
-          "difficulty": 3,
-          "contentType": "project",
-          "htmlRequired": [
-            "app.component",
-            "props:",
-            "v-for=",
-            "computed:",
-            ":key=",
-            "{{ totalPrice }}"
-          ],
-          "htmlForbidden": [],
-          "pro": true
-        }
-      ]
+     "id": "vue-001",
+     "type": "predict",
+     "titleMm": "ဆိုင်းဘုတ် ဘာပေါ်မလဲ",
+     "titleEn": "Predict the shop sign",
+     "promptMm": "အောက်ပါ Vue app ကို preview ကြည့်ရင် ဘာတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ {{ shopName }} နဲ့ {{ teaPrice * 2 }} နေရာမှာ ဘာပေါ်မလဲ သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict what this Vue app renders.",
+     "starterCode": "createApp({\n  data() {\n    return {\n      shopName: \"ရွှေမိုး လက်ဖက်ရည်ဆိုင်\",\n      teaPrice: 1000,\n    };\n  },\n  template: `\n    <div>\n      <h1>{{ shopName }}</h1>\n      <p>၂ ခွက် ဆိုရင် {{ teaPrice * 2 }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  data() {\n    return {\n      shopName: \"ရွှေမိုး လက်ဖက်ရည်ဆိုင်\",\n      teaPrice: 1000,\n    };\n  },\n  template: `\n    <div>\n      <h1>{{ shopName }}</h1>\n      <p>၂ ခွက် ဆိုရင် {{ teaPrice * 2 }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "ရွှေမိုး လက်ဖက်ရည်ဆိုင်\n၂ ခွက် ဆိုရင် 2000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "{{ }} ထဲက နာမည်ကို data ထဲက တန်ဖိုးနဲ့ အစားထိုး ဖတ်ပါ။",
+      "{{ teaPrice * 2 }} ကို တွက်ရင် 2000 ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "createApp({",
+      "{{ shopName }}",
+      "{{ teaPrice * 2 }}",
+      ".mount('#app')"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-002",
+     "type": "fill",
+     "titleMm": "data နဲ့ template ဖြည့်ပါ",
+     "titleEn": "Fill in data and template",
+     "promptMm": "____ နေရာတွေမှာ ဖြည့်ပါ။ ဆိုင်နာမည် ရွှေမိုး မုန့်ဆိုင် ကို data ထဲ သိမ်းပြီး template ထဲမှာ ခေါင်းစဉ်အဖြစ် ပြရပါမယ်။",
+     "promptEn": "Fill the blanks to store and show the shop name.",
+     "starterCode": "createApp({\n  data() {\n    return {\n      shopName: ____,\n    };\n  },\n  template: `\n    <div>\n      <h1>____</h1>\n      <p>ကြိုဆိုပါသည်။</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  data() {\n    return {\n      shopName: \"ရွှေမိုး မုန့်ဆိုင်\",\n    };\n  },\n  template: `\n    <div>\n      <h1>{{ shopName }}</h1>\n      <p>ကြိုဆိုပါသည်။</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာသားကို ကိုးကားချက်နဲ့ ဝိုင်းရေးရပါတယ်။",
+      "template ထဲမှာ တန်ဖိုးပြဖို့ {{ shopName }} လို့ ကွင်းနှစ်ထပ် သုံးရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "shopName: \"ရွှေမိုး မုန့်ဆိုင်\"",
+      "{{ shopName }}"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-003",
+     "type": "fill",
+     "titleMm": "methods နဲ့ @click ဖြည့်ပါ",
+     "titleEn": "Fill in methods and click",
+     "promptMm": "____ နေရာတွေမှာ ဖြည့်ပြီး ခလုတ်နှိပ်တိုင်း အရေအတွက် တစ်ခု တိုးလာအောင် လုပ်ပါ။",
+     "promptEn": "Fill the blanks so the button increases the count.",
+     "starterCode": "createApp({\n  data() {\n    return { count: 0 };\n  },\n  ____: {\n    addOne() {\n      ____.count += 1;\n    },\n  },\n  template: `\n    <div>\n      <p>အရေအတွက်: {{ count }}</p>\n      <button ____=\"addOne\">+ တိုးမည်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  data() {\n    return { count: 0 };\n  },\n  methods: {\n    addOne() {\n      this.count += 1;\n    },\n  },\n  template: `\n    <div>\n      <p>အရေအတွက်: {{ count }}</p>\n      <button @click=\"addOne\">+ တိုးမည်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လုပ်ဆောင်ချက်တွေ ထားတဲ့ အပိုင်းက methods ပါ။",
+      "data ကို ကိုင်ဖို့ this. ရှေ့က ထည့်ရပြီး ခလုတ်ချိတ်ဖို့ @click သုံးရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "methods:",
+      "this.count += 1",
+      "@click=\"addOne\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-004",
+     "type": "fix",
+     "titleMm": "v-if ကိုးကားချက် မေ့နေတာ ပြင်ပါ",
+     "titleEn": "Fix v-if quotes",
+     "promptMm": "ဒီ code မှာ v-if ရဲ့ တန်ဖိုးကို ကိုးကားချက် မပါဘဲ ရေးထားလို့ အလုပ်မလုပ်ပါဘူး။ ဆိုင်ဖွင့်ထားချိန်မှာ စာပိုဒ် ပေါ်လာအောင် ပြင်ပါ။",
+     "promptEn": "Fix the missing quotes on v-if.",
+     "starterCode": "createApp({\n  data() {\n    return { isOpen: true };\n  },\n  template: `\n    <div>\n      <h1>ရွှေမိုး လက်ဖက်ရည်ဆိုင်</h1>\n      <p v-if=isOpen>ဖွင့်ထားသည် — လာရောက်အားပေးနိုင်ပါသည်။</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  data() {\n    return { isOpen: true };\n  },\n  template: `\n    <div>\n      <h1>ရွှေမိုး လက်ဖက်ရည်ဆိုင်</h1>\n      <p v-if=\"isOpen\">ဖွင့်ထားသည် — လာရောက်အားပေးနိုင်ပါသည်။</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "directive တန်ဖိုးကို ကိုးကားချက်ထဲမှာ ရေးရပါတယ်။",
+      "v-if=\"isOpen\" လို့ ရေးမှ အခြေအနေကို ဖတ်နိုင်ပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "v-if=\"isOpen\""
+     ],
+     "htmlForbidden": [
+      "v-if=isOpen"
+     ]
+    },
+    {
+     "id": "vue-005",
+     "type": "fix",
+     "titleMm": "v-for အစဉ် ပြောင်းပြန် ဖြစ်နေတာ ပြင်ပါ",
+     "titleEn": "Fix reversed v-for",
+     "promptMm": "မီနူးစာရင်း မပေါ်ပါဘူး။ v-for ရဲ့ အစဉ် ပြောင်းပြန် ဖြစ်နေပြီး key လည်း မေ့နေပါတယ်။ ပစ္စည်းတစ်ခုချင်းစီကို key ပါပါ ပြအောင် ပြင်ပါ။",
+     "promptEn": "Fix the reversed v-for and add a key.",
+     "starterCode": "createApp({\n  data() {\n    return {\n      menu: [\"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"မုန့်ဟင်းခါး\"],\n    };\n  },\n  template: `\n    <ul>\n      <li v-for=\"menu in item\">{{ item }}</li>\n    </ul>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  data() {\n    return {\n      menu: [\"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"မုန့်ဟင်းခါး\"],\n    };\n  },\n  template: `\n    <ul>\n      <li v-for=\"item in menu\" :key=\"item\">{{ item }}</li>\n    </ul>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "မှန်တဲ့ အစဉ်က \"တစ်ခုချင်း in စာရင်းတစ်ခုလုံး\" ပါ။",
+      ":key=\"item\" လို့ ထည့်ပေးရပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "v-for=\"item in menu\"",
+      ":key=\"item\""
+     ],
+     "htmlForbidden": [
+      "v-for=\"menu in item\""
+     ]
+    },
+    {
+     "id": "vue-006",
+     "type": "project",
+     "titleMm": "မှာယူအရေအတွက် ရွေးချယ်စက်",
+     "titleEn": "Order quantity picker",
+     "promptMm": "လက်ဖက်ရည် မှာယူတဲ့ အရေအတွက် ရွေးတဲ့ Vue app တစ်ခု ဆောက်ပါ။ data မှာ count ကို 0 ကနေ စပြီး methods မှာ တိုး၊ လျှော့၊ ပြန်စ သုံးခု ပါရပါမယ်။ အရေအတွက်နဲ့ တစ်ခွက် 1000 ကျပ်နဲ့ တွက်ထားတဲ့ စုစုပေါင်းကိုပါ ပြရပါမယ်။",
+     "promptEn": "Build a quantity picker with methods.",
+     "starterCode": "createApp({\n  data() {\n    return {\n      // TODO: count ကို 0 ကနေ စပါ\n    };\n  },\n  methods: {\n    // TODO: တိုး / လျှော့ / ပြန်စ method သုံးခု ရေးပါ\n  },\n  template: `\n    <div>\n      <h1>လက်ဖက်ရည် မှာယူရန်</h1>\n      <!-- TODO: အရေအတွက်နဲ့ စုစုပေါင်း ပြပါ -->\n      <!-- TODO: ခလုတ် သုံးခု ထည့်ပါ -->\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  data() {\n    return {\n      count: 0,\n      teaPrice: 1000,\n    };\n  },\n  methods: {\n    addOne() {\n      this.count += 1;\n    },\n    removeOne() {\n      this.count -= 1;\n    },\n    resetCount() {\n      this.count = 0;\n    },\n  },\n  template: `\n    <div>\n      <h1>လက်ဖက်ရည် မှာယူရန်</h1>\n      <p>အရေအတွက်: {{ count }} ခွက်</p>\n      <p>စုစုပေါင်း: {{ count * teaPrice }} ကျပ်</p>\n      <button @click=\"addOne\">+ တိုးမည်</button>\n      <button @click=\"removeOne\">- လျှော့မည်</button>\n      <button @click=\"resetCount\">ပြန်စမည်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "methods ထဲမှာ this.count ကို ပြင်တဲ့ function သုံးခု ရေးပါ။",
+      "ခလုတ်တွေမှာ @click နဲ့ method နာမည်တွေ ချိတ်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "count: 0",
+      "methods:",
+      "this.count += 1",
+      "this.count -= 1",
+      "@click=",
+      "{{ count * teaPrice }}"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "vue-007",
+     "type": "fill",
+     "titleMm": "v-model ဖြည့်ပါ",
+     "titleEn": "Fill in v-model",
+     "promptMm": "____ နေရာမှာ ဖြည့်ပြီး နာမည် ရိုက်ထည့်လိုက်တိုင်း အောက်မှာ ချက်ချင်း ပေါ်လာအောင် လုပ်ပါ။ input နဲ့ data ကို နှစ်ဖက်ချိတ်ပေးတဲ့ directive ကို သုံးရပါမယ်။",
+     "promptEn": "Fill the blank with two-way binding.",
+     "starterCode": "createApp({\n  data() {\n    return { name: \"\" };\n  },\n  template: `\n    <div>\n      <h1>ဧည့်သည် မှတ်တမ်း</h1>\n      <input ____=\"name\" placeholder=\"သင့်နာမည် ရိုက်ပါ\" />\n      <p v-if=\"name\">မင်္ဂလာပါ {{ name }} ခင်ဗျာ။</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  data() {\n    return { name: \"\" };\n  },\n  template: `\n    <div>\n      <h1>ဧည့်သည် မှတ်တမ်း</h1>\n      <input v-model=\"name\" placeholder=\"သင့်နာမည် ရိုက်ပါ\" />\n      <p v-if=\"name\">မင်္ဂလာပါ {{ name }} ခင်ဗျာ။</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "နှစ်ဖက်ချိတ်ပေးတဲ့ directive က v-model ပါ။",
+      "v-model=\"name\" လို့ data နာမည်ကို ညွှန်းပေးရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "v-model=\"name\"",
+      "{{ name }}"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "vue-008",
+     "type": "fix",
+     "titleMm": "computed ကို function လို ခေါ်မိတာ ပြင်ပါ",
+     "titleEn": "Fix computed call",
+     "promptMm": "စုစုပေါင်း မပေါ်ပါဘူး။ computed ကို template ထဲမှာ function လို ကွင်းနဲ့ ခေါ်ထားလို့ပါ။ တန်ဖိုးလို သုံးအောင် ပြင်ပါ။",
+     "promptEn": "Use computed as a value, not a function call.",
+     "starterCode": "createApp({\n  data() {\n    return {\n      qty: 3,\n      teaPrice: 1000,\n    };\n  },\n  computed: {\n    total() {\n      return this.qty * this.teaPrice;\n    },\n  },\n  template: `\n    <div>\n      <h1>ပြေစာ</h1>\n      <p>စုစုပေါင်း: {{ total() }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  data() {\n    return {\n      qty: 3,\n      teaPrice: 1000,\n    };\n  },\n  computed: {\n    total() {\n      return this.qty * this.teaPrice;\n    },\n  },\n  template: `\n    <div>\n      <h1>ပြေစာ</h1>\n      <p>စုစုပေါင်း: {{ total }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "computed က တန်ဖိုးဖြစ်လို့ ကွင်း () မပါဘဲ သုံးရပါတယ်။",
+      "{{ total }} လို့ ပြင်လိုက်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "computed:",
+      "{{ total }}"
+     ],
+     "htmlForbidden": [
+      "{{ total() }}"
+     ],
+     "pro": true
+    },
+    {
+     "id": "vue-009",
+     "type": "predict",
+     "titleMm": "ဈေးစာရင်း ဘာပေါ်မလဲ",
+     "titleEn": "Predict the price list",
+     "promptMm": "အောက်ပါ code ကို preview ကြည့်ရင် ဘယ်အကြောင်းတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ v-for က ပစ္စည်းတစ်ခုချင်းစီကို ဘယ်လို ပြပေးလဲ သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict what this list renders.",
+     "starterCode": "createApp({\n  data() {\n    return {\n      menu: [\n        { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n        { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n      ],\n    };\n  },\n  template: `\n    <ul>\n      <li v-for=\"item in menu\" :key=\"item.id\">\n        {{ item.name }} — {{ item.price }} ကျပ်\n      </li>\n    </ul>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  data() {\n    return {\n      menu: [\n        { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n        { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n      ],\n    };\n  },\n  template: `\n    <ul>\n      <li v-for=\"item in menu\" :key=\"item.id\">\n        {{ item.name }} — {{ item.price }} ကျပ်\n      </li>\n    </ul>\n  `,\n}).mount('#app');",
+     "expectedOutput": "လက်ဖက်ရည် — 1000 ကျပ်\nကော်ဖီ — 1500 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "menu ထဲမှာ ပစ္စည်း နှစ်ခုရှိလို့ li နှစ်ခု ထွက်လာပါမယ်။",
+      "{{ item.name }} နဲ့ {{ item.price }} က ပစ္စည်းတစ်ခုချင်းစီရဲ့ တန်ဖိုးတွေပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "v-for=\"item in menu\"",
+      ":key=\"item.id\"",
+      "{{ item.name }}",
+      "{{ item.price }}"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "vue-010",
+     "type": "project",
+     "titleMm": "Component နဲ့ မီနူးစာရင်း",
+     "titleEn": "Menu list with a component",
+     "promptMm": "menu-item component တစ်ခု မှတ်ပုံတင်ပြီး မီနူးစာရင်းကို ပြပါ။ component က name နဲ့ price props လက်ခံရမှာဖြစ်ပြီး၊ App ထဲမှာ v-for နဲ့ ပစ္စည်း သုံးမျိုးကို တစ်ကြောင်းစီ ပြရပါမယ်။ ပစ္စည်းအားလုံးရဲ့ စုစုပေါင်းကိုလည်း computed နဲ့ တွက်ပြရပါမယ်။",
+     "promptEn": "Build a menu list with a component and computed total.",
+     "starterCode": "const app = createApp({\n  data() {\n    return {\n      menu: [\n        { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n        { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n        { id: 3, name: \"မုန့်ဟင်းခါး\", price: 2500 },\n      ],\n    };\n  },\n  // TODO: စုစုပေါင်း တွက်တဲ့ computed ထည့်ပါ\n  template: `\n    <div>\n      <h1>ယနေ့ မီနူး</h1>\n      <!-- TODO: v-for နဲ့ menu-item တွေ ပြပါ -->\n      <!-- TODO: စုစုပေါင်း ပြပါ -->\n    </div>\n  `,\n});\n\n// TODO: menu-item component ကို props နဲ့ မှတ်ပုံတင်ပါ\n\napp.mount('#app');",
+     "solutionCode": "const app = createApp({\n  data() {\n    return {\n      menu: [\n        { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n        { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n        { id: 3, name: \"မုန့်ဟင်းခါး\", price: 2500 },\n      ],\n    };\n  },\n  computed: {\n    totalPrice() {\n      return this.menu.reduce((sum, item) => sum + item.price, 0);\n    },\n  },\n  template: `\n    <div>\n      <h1>ယနေ့ မီနူး</h1>\n      <ul>\n        <menu-item\n          v-for=\"item in menu\"\n          :key=\"item.id\"\n          :name=\"item.name\"\n          :price=\"item.price\"\n        ></menu-item>\n      </ul>\n      <p>အားလုံး စုစုပေါင်း: {{ totalPrice }} ကျပ်</p>\n    </div>\n  `,\n});\n\napp.component('menu-item', {\n  props: ['name', 'price'],\n  template: `<li>{{ name }} — {{ price }} ကျပ်</li>`,\n});\n\napp.mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "app.component('menu-item', { props: ['name', 'price'], template: ... }) လို့ မှတ်ပုံတင်ပါ။",
+      "စုစုပေါင်းအတွက် computed ထဲမှာ reduce နဲ့ price တွေ ပေါင်းပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "app.component",
+      "props:",
+      "v-for=",
+      "computed:",
+      ":key=",
+      "{{ totalPrice }}"
+     ],
+     "htmlForbidden": [],
+     "pro": true
     }
-  ]
+   ]
+  },
+  {
+   "id": "vue-06-composition",
+   "titleMm": "Composition API — setup() ဖြင့် ရေးနည်း",
+   "titleEn": "vue-06-composition",
+   "exercises": [
+    {
+     "id": "vue-011",
+     "type": "predict",
+     "titleMm": "ref နှင့် computed ဘာပေါ်မလဲ",
+     "titleEn": "Predict ref and computed",
+     "promptMm": "အောက်ပါ Composition API app ကို preview ကြည့်ရင် ဘာပေါ်လာမလဲ ခန့်မှန်းပါ။ template ထဲမှာ .value မပါတာနဲ့ computed က တွက်ပေးတာကို သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ。",
+     "promptEn": "Predict what this Composition API app renders.",
+     "starterCode": "createApp({\n  setup() {\n    const cups = ref(3);\n    const price = ref(1000);\n    const total = computed(() => cups.value * price.value);\n    return { cups, price, total };\n  },\n  template: `\n    <div>\n      <p>ခွက်: {{ cups }}</p>\n      <p>စုစုပေါင်း: {{ total }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const cups = ref(3);\n    const price = ref(1000);\n    const total = computed(() => cups.value * price.value);\n    return { cups, price, total };\n  },\n  template: `\n    <div>\n      <p>ခွက်: {{ cups }}</p>\n      <p>စုစုပေါင်း: {{ total }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "ခွက်: 3\nစုစုပေါင်း: 3000 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "template ထဲမှာ cups လို့ ရေးထားပေမယ့် တန်ဖိုးက 3 ပါ။ Vue က .value ကို ဖြုတ်ပေးပါတယ်။",
+      "total = 3 * 1000 = 3000 ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true,
+     "htmlRequired": [
+      "ref(3)",
+      "computed(",
+      "{{ total }}",
+      ".mount('#app')"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-012",
+     "type": "fill",
+     "titleMm": "reactive object ဖြည့်ရန်",
+     "titleEn": "Fill in the reactive object",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ order ကို reactive ဖြင့် ဆောက်ပြီး addTea က order.tea ကို တစ်ခု တိုးရပါမယ်။ template မှာ {{ order.tea }} လို့ ပြထားပါတယ်။",
+     "promptEn": "Fill in the blanks to create a reactive order object.",
+     "starterCode": "createApp({\n  setup() {\n    const order = ___({ tea: 1, coffee: 0 });\n    const addTea = () => { order.___++; };\n    return { order, addTea };\n  },\n  template: `\n    <div>\n      <p>လက်ဖက်ရည်: {{ order.tea }} ခွက်</p>\n      <button @click=\"addTea\">ထပ်ထည့်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const order = reactive({ tea: 1, coffee: 0 });\n    const addTea = () => { order.tea++; };\n    return { order, addTea };\n  },\n  template: `\n    <div>\n      <p>လက်ဖက်ရည်: {{ order.tea }} ခွက်</p>\n      <button @click=\"addTea\">ထပ်ထည့်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "object တစ်ခုလုံးကို တုံ့ပြန်နိုင်အောင် လုပ်တဲ့ function က reactive ပါ။",
+      "reactive မှာ .value မလိုပါ — order.tea လို့ တိုက်ရိုက် ပြင်ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "reactive({",
+      "order.tea++",
+      "{{ order.tea }}"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-013",
+     "type": "fix",
+     "titleMm": ".value မေ့နေတာ ပြင်ရန်",
+     "titleEn": "Fix the missing .value",
+     "promptMm": "ခလုတ်နှိပ်ပေမယ့် အရေအတွက် မတိုးပါဘူး။ setup အထဲမှာ ref ကို ပြင်တဲ့နေရာမှာ တစ်ခုခု လိုနေပါတယ်။ ရှာပြီး ပြင်ပါ။",
+     "promptEn": "The button does not increase the count. Find and fix the bug.",
+     "starterCode": "createApp({\n  setup() {\n    const count = ref(0);\n    const add = () => { count++; };\n    return { count, add };\n  },\n  template: `\n    <div>\n      <p>အရေအတွက်: {{ count }}</p>\n      <button @click=\"add\">တိုးရန်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const count = ref(0);\n    const add = () => { count.value++; };\n    return { count, add };\n  },\n  template: `\n    <div>\n      <p>အရေအတွက်: {{ count }}</p>\n      <button @click=\"add\">တိုးရန်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ref သည် object ဖြစ်ပြီး တန်ဖိုးအစစ်က .value ထဲမှာ ရှိပါတယ်။",
+      "JavaScript ထဲမှာ count.value++ လို့ ရေးရပြီး template ထဲမှာတော့ {{ count }} အတိုင်း ထားပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true,
+     "htmlRequired": [
+      "count.value++",
+      "{{ count }}"
+     ],
+     "htmlForbidden": [
+      "count++;"
+     ]
+    },
+    {
+     "id": "vue-014",
+     "type": "fill",
+     "titleMm": "watch ဖြင့် မှတ်တမ်း ရေးရန်",
+     "titleEn": "Fill in the watch",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ keyword ပြောင်းတိုင်း watch က မှတ်တမ်း စာကြောင်း တစ်ကြောင်း ထည့်ရပါမယ်။ စောင့်ကြည့်မယ့် ref နဲ့ တန်ဖိုးအသစ် လက်ခံမယ့် အရာကို ဖြည့်ပါ။",
+     "promptEn": "Fill in the blanks to watch the keyword.",
+     "starterCode": "createApp({\n  setup() {\n    const keyword = ref(\"\");\n    const log = ref([]);\n    ___(keyword, (___) => {\n      log.value.unshift(\"ရှာသည်: \" + newVal);\n    });\n    return { keyword, log };\n  },\n  template: `\n    <div>\n      <h1>ရှာဖွေမှတ်တမ်း</h1>\n      <input v-model=\"keyword\" placeholder=\"ရှာရန်\">\n      <ul>\n        <li v-for=\"(line, i) in log\" :key=\"i\">{{ line }}</li>\n      </ul>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const keyword = ref(\"\");\n    const log = ref([]);\n    watch(keyword, (newVal) => {\n      log.value.unshift(\"ရှာသည်: \" + newVal);\n    });\n    return { keyword, log };\n  },\n  template: `\n    <div>\n      <h1>ရှာဖွေမှတ်တမ်း</h1>\n      <input v-model=\"keyword\" placeholder=\"ရှာရန်\">\n      <ul>\n        <li v-for=\"(line, i) in log\" :key=\"i\">{{ line }}</li>\n      </ul>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "တန်ဖိုးပြောင်းတိုင်း အလုပ်လုပ်စေတဲ့ function က watch ပါ။",
+      "callback က တန်ဖိုးအသစ်ကို ပထမ argument အဖြစ် ရပါတယ် — newVal လို့ နာမည်ပေးပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "watch(keyword",
+      "(newVal)",
+      "log.value.unshift"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-015",
+     "type": "project",
+     "titleMm": "မှာယူမှု ပမာဏ ရွေးစက် (Composition)",
+     "titleEn": "Order quantity picker with Composition API",
+     "promptMm": "Composition API ဖြင့် ဆောက်ပါ။ qty ကို ref(1) ထားပြီး တိုး/လျှော့ ခလုတ်များ (၁ အောက် မဆင်းရ)၊ price 1500 ဖြင့် total ကို computed တွက်ပြပါ။ qty ပြောင်းတိုင်း watch ဖြင့် 'ပမာဏ ပြောင်းသွားပါပြီ' မှတ်တမ်း ပြပါ။ onMounted ဖြင့် 'အဆင်သင့် ဖြစ်ပါပြီ' စာသား ပြပါ။",
+     "promptEn": "Build a quantity picker with ref, computed, watch and onMounted.",
+     "starterCode": "createApp({\n  setup() {\n    // ဒီမှာ ref, computed, watch, onMounted သုံးပြီး ဆောက်ပါ\n    return {};\n  },\n  template: `\n    <div>\n      <h1>ကော်ဖီ မှာယူရန်</h1>\n      <!-- ခလုတ်များ၊ စုစုပေါင်း၊ မှတ်တမ်း ဒီမှာ ပြပါ -->\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const qty = ref(1);\n    const price = ref(1500);\n    const note = ref(\"\");\n    const ready = ref(false);\n    const total = computed(() => qty.value * price.value);\n    const inc = () => { qty.value++; };\n    const dec = () => { if (qty.value > 1) qty.value--; };\n    watch(qty, () => { note.value = \"ပမာဏ ပြောင်းသွားပါပြီ\"; });\n    onMounted(() => { ready.value = true; });\n    return { qty, price, note, ready, total, inc, dec };\n  },\n  template: `\n    <div>\n      <h1>ကော်ဖီ မှာယူရန်</h1>\n      <p v-if=\"ready\">အဆင်သင့် ဖြစ်ပါပြီ</p>\n      <p>\n        <button @click=\"dec\">-</button>\n        {{ qty }} ခွက်\n        <button @click=\"inc\">+</button>\n      </p>\n      <p>စုစုပေါင်း: {{ total }} ကျပ်</p>\n      <p v-if=\"note\">{{ note }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "qty ကို ref(1)၊ total ကို computed(() => qty.value * price.value) လို့ ဆောက်ပါ။",
+      "လျှော့ခလုတ်မှာ qty.value > 1 မှ လျှော့ပါ။ watch(qty, ...) ဖြင့် မှတ်တမ်း ပြပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true,
+     "htmlRequired": [
+      "ref(1)",
+      "computed(",
+      "watch(qty",
+      "onMounted(",
+      "qty.value"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "vue-07-state-routing",
+   "titleMm": "State စီမံခြင်းနှင့် Routing — စာမျက်နှာ အများကြီးပါသော App",
+   "titleEn": "vue-07-state-routing",
+   "exercises": [
+    {
+     "id": "vue-016",
+     "type": "predict",
+     "titleMm": "Store က ဘာပြမလဲ",
+     "titleEn": "Predict the shared store",
+     "promptMm": "အောက်ပါ app ကို preview ကြည့်ရင် ဘာပေါ်လာမလဲ ခန့်မှန်းပါ။ store ကို component အပြင်မှာ reactive ဖြင့် ဆောက်ထားတာကို သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict what the shared store renders.",
+     "starterCode": "const store = reactive({ cartCount: 2, total: 2500 });\ncreateApp({\n  setup() { return { store }; },\n  template: `\n    <div>\n      <p>ခြင်း: {{ store.cartCount }} မျိုး</p>\n      <p>စုစုပေါင်း: {{ store.total }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "const store = reactive({ cartCount: 2, total: 2500 });\ncreateApp({\n  setup() { return { store }; },\n  template: `\n    <div>\n      <p>ခြင်း: {{ store.cartCount }} မျိုး</p>\n      <p>စုစုပေါင်း: {{ store.total }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "ခြင်း: 2 မျိုး\nစုစုပေါင်း: 2500 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "store.cartCount က 2၊ store.total က 2500 ပါ။",
+      "template မှာ store. ရှေ့ဆက်တွဲနဲ့ ဖတ်ထားတာကို ကြည့်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true,
+     "htmlRequired": [
+      "reactive({",
+      "{{ store.cartCount }}",
+      "{{ store.total }}"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-017",
+     "type": "fill",
+     "titleMm": "Hash route ဖတ်ရန် ဖြည့်ပါ",
+     "titleEn": "Fill in hash routing",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ hash ပြောင်းတိုင်း route ကို ပြင်ရပါမယ်။ event နာမည်နဲ့ လက်ရှိ hash ကို ဖတ်တဲ့ နေရာတွေ ဖြည့်ပါ။",
+     "promptEn": "Fill in the blanks to read the hash route.",
+     "starterCode": "createApp({\n  setup() {\n    const route = ref(location.hash || \"#/\");\n    const onHash = () => { route.value = location.___ || \"#/\"; };\n    onMounted(() => window.addEventListener(\"___\", onHash));\n    Vue.onUnmounted(() => window.removeEventListener(\"hashchange\", onHash));\n    return { route };\n  },\n  template: `\n    <div>\n      <nav><a href=\"#/\">ပင်မ</a> | <a href=\"#/menu\">မီနူး</a></nav>\n      <p v-if=\"route === '#/menu'\">မီနူး စာမျက်နှာ</p>\n      <p v-else>ပင်မ စာမျက်နှာ</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const route = ref(location.hash || \"#/\");\n    const onHash = () => { route.value = location.hash || \"#/\"; };\n    onMounted(() => window.addEventListener(\"hashchange\", onHash));\n    Vue.onUnmounted(() => window.removeEventListener(\"hashchange\", onHash));\n    return { route };\n  },\n  template: `\n    <div>\n      <nav><a href=\"#/\">ပင်မ</a> | <a href=\"#/menu\">မီနူး</a></nav>\n      <p v-if=\"route === '#/menu'\">မီနူး စာမျက်နှာ</p>\n      <p v-else>ပင်မ စာမျက်နှာ</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "URL ရဲ့ # နောက်က အပိုင်းကို location.hash ဖြင့် ဖတ်ရပါတယ်။",
+      "hash ပြောင်းရင် ဖြစ်တဲ့ event က hashchange ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "location.hash",
+      "hashchange",
+      "route.value"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-018",
+     "type": "fix",
+     "titleMm": "Route id ဂဏန်း မပြောင်းတာ ပြင်ရန်",
+     "titleEn": "Fix the route param type",
+     "promptMm": "မီနူး နှိပ်ရင် အသေးစိတ် မပေါ်ဘဲ 'မတွေ့ပါ' ပဲ ပေါ်နေပါတယ်။ URL က id နဲ့ items ထဲက id အမျိုးအစား မတူတာပါ။ ပြင်ပါ။",
+     "promptEn": "The detail page always says not found. Fix the id comparison.",
+     "starterCode": "createApp({\n  setup() {\n    const items = [\n      { id: 1, name: \"လက်ဖက်ရည်\" },\n      { id: 2, name: \"ကော်ဖီ\" },\n    ];\n    const route = ref(location.hash || \"#/\");\n    const onHash = () => { route.value = location.hash || \"#/\"; };\n    onMounted(() => window.addEventListener(\"hashchange\", onHash));\n    Vue.onUnmounted(() => window.removeEventListener(\"hashchange\", onHash));\n    const parts = computed(() => route.value.split(\"/\"));\n    const item = computed(() =>\n      items.find((i) => i.id === parts.value[2]));\n    return { items, parts, item };\n  },\n  template: `\n    <div>\n      <section v-if=\"parts[1] === 'item'\">\n        <h1 v-if=\"item\">{{ item.name }}</h1>\n        <p v-else>မတွေ့ပါ</p>\n        <a href=\"#/\">ပြန်သွားရန်</a>\n      </section>\n      <ul v-else>\n        <li v-for=\"i in items\" :key=\"i.id\">\n          <a :href=\"'#/item/' + i.id\">{{ i.name }}</a>\n        </li>\n      </ul>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const items = [\n      { id: 1, name: \"လက်ဖက်ရည်\" },\n      { id: 2, name: \"ကော်ဖီ\" },\n    ];\n    const route = ref(location.hash || \"#/\");\n    const onHash = () => { route.value = location.hash || \"#/\"; };\n    onMounted(() => window.addEventListener(\"hashchange\", onHash));\n    Vue.onUnmounted(() => window.removeEventListener(\"hashchange\", onHash));\n    const parts = computed(() => route.value.split(\"/\"));\n    const item = computed(() =>\n      items.find((i) => i.id === Number(parts.value[2])));\n    return { items, parts, item };\n  },\n  template: `\n    <div>\n      <section v-if=\"parts[1] === 'item'\">\n        <h1 v-if=\"item\">{{ item.name }}</h1>\n        <p v-else>မတွေ့ပါ</p>\n        <a href=\"#/\">ပြန်သွားရန်</a>\n      </section>\n      <ul v-else>\n        <li v-for=\"i in items\" :key=\"i.id\">\n          <a :href=\"'#/item/' + i.id\">{{ i.name }}</a>\n        </li>\n      </ul>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "URL က ရတဲ့ id သည် စာသား '2' ဖြစ်ပြီး items ထဲက id က ဂဏန်း 2 ပါ။",
+      "Number(parts.value[2]) ဖြင့် ဂဏန်း ပြောင်းပြီးမှ === ဖြင့် နှိုင်းပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true,
+     "htmlRequired": [
+      "Number(parts.value[2])",
+      "i.id ==="
+     ],
+     "htmlForbidden": [
+      "i.id === parts.value[2]"
+     ]
+    },
+    {
+     "id": "vue-019",
+     "type": "fill",
+     "titleMm": "Navigation guard ဖြည့်ရန်",
+     "titleEn": "Fill in the navigation guard",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ အကောင့်မဝင်ထားဘဲ ဆက်တင် စာမျက်နှာကို သွားရင် login ဆီ လွှဲရပါမယ်။",
+     "promptEn": "Fill in the blanks to guard the settings page.",
+     "starterCode": "createApp({\n  setup() {\n    const loggedIn = ref(false);\n    const route = ref(location.hash || \"#/\");\n    const check = () => {\n      const target = location.hash || \"#/\";\n      if (target === \"#/settings\" && !loggedIn.___) {\n        location.hash = \"#/___\";\n        route.value = \"#/login\";\n      } else {\n        route.value = target;\n      }\n    };\n    onMounted(() => { window.addEventListener(\"hashchange\", check); check(); });\n    Vue.onUnmounted(() => window.removeEventListener(\"hashchange\", check));\n    const login = () => { loggedIn.value = true; location.hash = \"#/settings\"; };\n    return { loggedIn, route, login };\n  },\n  template: `\n    <div>\n      <nav><a href=\"#/\">ပင်မ</a> | <a href=\"#/settings\">ဆက်တင်</a></nav>\n      <section v-if=\"route === '#/login'\">\n        <h1>အကောင့် ဝင်ရန်</h1>\n        <button @click=\"login\">ဝင်မည်</button>\n      </section>\n      <section v-else-if=\"route === '#/settings'\">\n        <h1>ဆက်တင်</h1><p>ဝင်ထားသူသာ မြင်ရပါသည်။</p>\n      </section>\n      <section v-else><h1>ပင်မ</h1></section>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const loggedIn = ref(false);\n    const route = ref(location.hash || \"#/\");\n    const check = () => {\n      const target = location.hash || \"#/\";\n      if (target === \"#/settings\" && !loggedIn.value) {\n        location.hash = \"#/login\";\n        route.value = \"#/login\";\n      } else {\n        route.value = target;\n      }\n    };\n    onMounted(() => { window.addEventListener(\"hashchange\", check); check(); });\n    Vue.onUnmounted(() => window.removeEventListener(\"hashchange\", check));\n    const login = () => { loggedIn.value = true; location.hash = \"#/settings\"; };\n    return { loggedIn, route, login };\n  },\n  template: `\n    <div>\n      <nav><a href=\"#/\">ပင်မ</a> | <a href=\"#/settings\">ဆက်တင်</a></nav>\n      <section v-if=\"route === '#/login'\">\n        <h1>အကောင့် ဝင်ရန်</h1>\n        <button @click=\"login\">ဝင်မည်</button>\n      </section>\n      <section v-else-if=\"route === '#/settings'\">\n        <h1>ဆက်တင်</h1><p>ဝင်ထားသူသာ မြင်ရပါသည်။</p>\n      </section>\n      <section v-else><h1>ပင်မ</h1></section>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "loggedIn က ref ဖြစ်လို့ .value ဖြင့် ဖတ်ရပါတယ်။",
+      "လွှဲပို့ရန် location.hash ကို '#/login' လို့ သတ်မှတ်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "!loggedIn.value",
+      "location.hash = \"#/login\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-020",
+     "type": "project",
+     "titleMm": "Layout + Store ပါသော ဆိုင် App",
+     "titleEn": "Shop app with layout and store",
+     "promptMm": "app-layout component (header မှာ ခြင်းအရေအတွက်၊ slot မှာ စာမျက်နှာ) နှင့် global reactive store ပါသော app ဆောက်ပါ။ hash route ဖြင့် ပင်မ (#/) နှင့် မီနူး (#/menu) လဲပြပြီး မီနူးက ထည့်ခလုတ်နှိပ်ရင် header က အရေအတွက် တိုးရပါမယ်။",
+     "promptEn": "Build a shop app with a layout component, shared store and hash routes.",
+     "starterCode": "// store ကို ဒီမှာ ဆောက်ပါ\nconst app = createApp({\n  setup() {\n    // route ဖတ်ရန် ဒီမှာ ရေးပါ\n    return {};\n  },\n  template: `\n    <div>\n      <h1>ဆိုင်</h1>\n      <!-- layout နှင့် စာမျက်နှာများ ဒီမှာ ပြပါ -->\n    </div>\n  `,\n});\napp.mount('#app');",
+     "solutionCode": "const store = reactive({ cartCount: 0 });\nconst addToCart = () => { store.cartCount++; };\n\nconst app = createApp({\n  setup() {\n    const route = ref(location.hash || \"#/\");\n    const onHash = () => { route.value = location.hash || \"#/\"; };\n    onMounted(() => window.addEventListener(\"hashchange\", onHash));\n    Vue.onUnmounted(() => window.removeEventListener(\"hashchange\", onHash));\n    return { route, addToCart };\n  },\n  template: `\n    <app-layout>\n      <section v-if=\"route === '#/menu'\">\n        <h1>မီနူး</h1>\n        <p>လက်ဖက်ရည် ၁၀၀၀ ကျပ်\n          <button @click=\"addToCart\">ခြင်းထဲ ထည့်</button></p>\n        <p>ကော်ဖီ ၁၅၀၀ ကျပ်\n          <button @click=\"addToCart\">ခြင်းထဲ ထည့်</button></p>\n      </section>\n      <section v-else>\n        <h1>ပင်မ</h1><p>မီနူးဆီ သွားပြီး ခြင်းထဲ ထည့်ကြည့်ပါ။</p>\n      </section>\n    </app-layout>\n  `,\n});\napp.component(\"app-layout\", {\n  setup() { return { store }; },\n  template: `\n    <div>\n      <header>\n        <strong>ရွှေမိုး ဆိုင်</strong>\n        <span> ခြင်း: {{ store.cartCount }} မျိုး</span>\n      </header>\n      <nav><a href=\"#/\">ပင်မ</a> | <a href=\"#/menu\">မီနူး</a></nav>\n      <main><slot></slot></main>\n    </div>\n  `,\n});\napp.mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "store ကို createApp အပြင်မှာ reactive ဖြင့် ဆောက်ပါ။",
+      "layout component ထဲမှာ header၊ nav နှင့် <slot></slot> ထားပြီး route အလိုက် စာမျက်နှာ လဲပြပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true,
+     "htmlRequired": [
+      "reactive({",
+      "<slot></slot>",
+      "store.cartCount",
+      "hashchange"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "vue-08-performance-a11y",
+   "titleMm": "Performance နှင့် Accessibility — မြန်ပြီး အားလုံး သုံးနိုင်သော App",
+   "titleEn": "vue-08-performance-a11y",
+   "exercises": [
+    {
+     "id": "vue-021",
+     "type": "predict",
+     "titleMm": "v-once ဘာပေါ်မလဲ",
+     "titleEn": "Predict v-once",
+     "promptMm": "စဖွင့်ချိန်မှာ ဘာပေါ်လာမလဲ ခန့်မှန်းပါ။ ပြီးရင် ခလုတ်နှိပ်တဲ့အခါ ဘယ်စာကြောင်း ပြောင်းပြီး ဘယ်စာကြောင်း မပြောင်းဘဲ ကျန်မလဲ စဉ်းစားပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict the initial render and what v-once does.",
+     "starterCode": "createApp({\n  setup() {\n    const name = ref(\"ရွှေမိုး\");\n    const rename = () => { name.value = \"ရွှေမိုး အထူး\"; };\n    return { name, rename };\n  },\n  template: `\n    <div>\n      <h1 v-once>{{ name }}</h1>\n      <p>{{ name }}</p>\n      <button @click=\"rename\">နာမည် ပြောင်း</button>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const name = ref(\"ရွှေမိုး\");\n    const rename = () => { name.value = \"ရွှေမိုး အထူး\"; };\n    return { name, rename };\n  },\n  template: `\n    <div>\n      <h1 v-once>{{ name }}</h1>\n      <p>{{ name }}</p>\n      <button @click=\"rename\">နာမည် ပြောင်း</button>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "ရွှေမိုး\nရွှေမိုး\nနာမည် ပြောင်း",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စဖွင့်ချိန်မှာ နှစ်ကြောင်းလုံး 'ရွှေမိုး' ပေါ်ပါတယ်။",
+      "ခလုတ်နှိပ်ရင် အောက်က စာကြောင်းပဲ 'ရွှေမိုး အထူး' ဖြစ်ပြီး v-once ခေါင်းစဉ်က မပြောင်းပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true,
+     "htmlRequired": [
+      "v-once",
+      "{{ name }}",
+      "name.value"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-022",
+     "type": "fill",
+     "titleMm": "Debounce timer ဖြည့်ရန်",
+     "titleEn": "Fill in the debounce",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ ရိုက်တိုင်း အရင် timer ကို ဖျက်ပြီး ၄၀၀ မီလီစက္ကန့် စောင့်ပြီးမှ ရှာရပါမယ်။",
+     "promptEn": "Fill in the blanks to debounce the search.",
+     "starterCode": "createApp({\n  setup() {\n    const keyword = ref(\"\");\n    const calls = ref(0);\n    let timer = null;\n    watch(keyword, () => {\n      ___(timer);\n      timer = ___( () => { calls.value++; }, 400);\n    });\n    Vue.onUnmounted(() => clearTimeout(timer));\n    return { keyword, calls };\n  },\n  template: `\n    <div>\n      <input v-model=\"keyword\" placeholder=\"မြန်မြန် ရိုက်ကြည့်ပါ\">\n      <p>ရှာခဲ့သည့် အကြိမ်ရေ: {{ calls }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const keyword = ref(\"\");\n    const calls = ref(0);\n    let timer = null;\n    watch(keyword, () => {\n      clearTimeout(timer);\n      timer = setTimeout(() => { calls.value++; }, 400);\n    });\n    Vue.onUnmounted(() => clearTimeout(timer));\n    return { keyword, calls };\n  },\n  template: `\n    <div>\n      <input v-model=\"keyword\" placeholder=\"မြန်မြန် ရိုက်ကြည့်ပါ\">\n      <p>ရှာခဲ့သည့် အကြိမ်ရေ: {{ calls }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် timer ကို clearTimeout ဖြင့် ဖျက်ရပါတယ်။",
+      "အသစ် စရန် setTimeout(function, 400) လို့ ရေးပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "clearTimeout(timer)",
+      "setTimeout(",
+      "watch(keyword"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-023",
+     "type": "fix",
+     "titleMm": "Accessibility — div ခလုတ် ပြင်ရန်",
+     "titleEn": "Fix the inaccessible button",
+     "promptMm": "ပိတ်ခလုတ်ကို div ဖြင့် ဆောက်ထားလို့ keyboard ဖြင့် သုံးမရသလို screen reader ကလည်း မသိပါဘူး။ button အစစ်ဖြင့် ပြင်ပြီး aria-label ထည့်ပါ။ ဖွင့်ခလုတ်မှာလည်း aria-expanded ထည့်ပါ။",
+     "promptEn": "Make the toggle accessible with a real button and ARIA.",
+     "starterCode": "createApp({\n  setup() {\n    const open = ref(false);\n    return { open };\n  },\n  template: `\n    <div>\n      <button @click=\"open = !open\">အသေးစိတ်</button>\n      <div v-if=\"open\">\n        <p>ပို့ဆောင်ခ ၁,၀၀၀ ကျပ်</p>\n        <div @click=\"open = false\">×</div>\n      </div>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const open = ref(false);\n    return { open };\n  },\n  template: `\n    <div>\n      <button :aria-expanded=\"open\" @click=\"open = !open\">အသေးစိတ်</button>\n      <div v-if=\"open\">\n        <p>ပို့ဆောင်ခ ၁,၀၀၀ ကျပ်</p>\n        <button aria-label=\"အသေးစိတ် ပိတ်ရန်\" @click=\"open = false\">×</button>\n      </div>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "နှိပ်လို့ရတဲ့ အရာမှန်သမျှ <button> သုံးရင် keyboard ဖြင့် သုံးလို့ ရပါတယ်။",
+      "× ခလုတ်မှာ aria-label၊ ဖွင့်ခလုတ်မှာ :aria-expanded=\"open\" ထည့်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true,
+     "htmlRequired": [
+      "aria-label=\"အသေးစိတ် ပိတ်ရန်\"",
+      ":aria-expanded=\"open\""
+     ],
+     "htmlForbidden": [
+      "<div @click"
+     ]
+    },
+    {
+     "id": "vue-024",
+     "type": "fill",
+     "titleMm": "Lazy component ဖြည့်ရန်",
+     "titleEn": "Fill in the lazy component",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ အစီရင်ခံစာ panel ကို လိုမှ တင်ပြီး တင်နေချိန်မှာ loading စာသား ပြရပါမယ်။",
+     "promptEn": "Fill in the blanks to lazy-load the panel.",
+     "starterCode": "const ReportPanel = Vue.___({\n  loader: () => new Promise((resolve) => {\n    setTimeout(() => resolve({\n      template: \"<p>အရောင်း အစီရင်ခံစာ အဆင်သင့် ဖြစ်ပါပြီ</p>\",\n    }), 600);\n  }),\n  ___: { template: \"<p>တင်နေပါသည်...</p>\" },\n  delay: 0,\n});\n\nconst app = createApp({\n  setup() {\n    const show = ref(false);\n    return { show };\n  },\n  template: `\n    <div>\n      <button @click=\"show = !show\">အစီရင်ခံစာ ဖွင့်/ပိတ်</button>\n      <report-panel v-if=\"show\"></report-panel>\n    </div>\n  `,\n});\napp.component(\"report-panel\", ReportPanel);\napp.mount('#app');",
+     "solutionCode": "const ReportPanel = Vue.defineAsyncComponent({\n  loader: () => new Promise((resolve) => {\n    setTimeout(() => resolve({\n      template: \"<p>အရောင်း အစီရင်ခံစာ အဆင်သင့် ဖြစ်ပါပြီ</p>\",\n    }), 600);\n  }),\n  loadingComponent: { template: \"<p>တင်နေပါသည်...</p>\" },\n  delay: 0,\n});\n\nconst app = createApp({\n  setup() {\n    const show = ref(false);\n    return { show };\n  },\n  template: `\n    <div>\n      <button @click=\"show = !show\">အစီရင်ခံစာ ဖွင့်/ပိတ်</button>\n      <report-panel v-if=\"show\"></report-panel>\n    </div>\n  `,\n});\napp.component(\"report-panel\", ReportPanel);\napp.mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လိုမှ တင်တဲ့ component ကို Vue.defineAsyncComponent ဖြင့် ဆောက်ပါတယ်။",
+      "တင်နေချိန် ပြမယ့်အရာက loadingComponent ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "Vue.defineAsyncComponent",
+      "loadingComponent"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-025",
+     "type": "project",
+     "titleMm": "Debounce + Accessibility ရှာဖွေစနစ်",
+     "titleEn": "Accessible debounced search",
+     "promptMm": "မီနူး ရှာဖွေစနစ် ဆောက်ပါ။ label နှင့် input ကို for/id ဖြင့် ချိတ်ပါ၊ ရိုက်ပြီး ၄၀၀ မီလီစက္ကန့် ရပ်မှ debounce ဖြင့် စစ်ပြပါ၊ ရလဒ် အရေအတွက်ကို aria-live=\"polite\" ဖြင့် ပြပါ၊ မတွေ့ရင် 'မတွေ့ပါ' ပြပါ။",
+     "promptEn": "Build an accessible debounced menu search.",
+     "starterCode": "createApp({\n  setup() {\n    const menu = [\"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"မုန့်ဟင်းခါး\", \"ရှမ်းခေါက်ဆွဲ\"];\n    // keyword, results, debounce watch ဒီမှာ ရေးပါ\n    return { menu };\n  },\n  template: `\n    <div>\n      <h1>မီနူး ရှာဖွေရန်</h1>\n      <!-- label, input, aria-live, စာရင်း ဒီမှာ ပြပါ -->\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const menu = [\"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"မုန့်ဟင်းခါး\", \"ရှမ်းခေါက်ဆွဲ\"];\n    const keyword = ref(\"\");\n    const results = ref(menu);\n    let timer = null;\n    watch(keyword, (value) => {\n      clearTimeout(timer);\n      timer = setTimeout(() => {\n        results.value = menu.filter((m) => m.includes(value));\n      }, 400);\n    });\n    Vue.onUnmounted(() => clearTimeout(timer));\n    return { keyword, results };\n  },\n  template: `\n    <div>\n      <h1>မီနူး ရှာဖွေရန်</h1>\n      <p>\n        <label for=\"search\">ရှာရန် စာသား</label>\n        <input id=\"search\" v-model=\"keyword\" placeholder=\"ဥပမာ ကော\">\n      </p>\n      <p aria-live=\"polite\">ရလဒ် {{ results.length }} မျိုး တွေ့ပါသည်။</p>\n      <ul>\n        <li v-for=\"m in results\" :key=\"m\">{{ m }}</li>\n      </ul>\n      <p v-if=\"results.length === 0\">မတွေ့ပါ။</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "label for နှင့် input id ကို တူညီအောင် ထားပါ။",
+      "watch ထဲမှာ clearTimeout အရင် လုပ်ပြီး setTimeout ၄၀၀ ဖြင့် စစ်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true,
+     "htmlRequired": [
+      "for=\"search\"",
+      "id=\"search\"",
+      "aria-live=\"polite\"",
+      "clearTimeout(timer)",
+      "setTimeout("
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "vue-09-real-app",
+   "titleMm": "တကယ့် App ဆောက်ခြင်း — အကောင့်၊ Dashboard၊ Settings၊ Toast",
+   "titleEn": "vue-09-real-app",
+   "exercises": [
+    {
+     "id": "vue-026",
+     "type": "predict",
+     "titleMm": "Dashboard ကိန်းဂဏန်း ဘာပေါ်မလဲ",
+     "titleEn": "Predict dashboard numbers",
+     "promptMm": "အောက်ပါ dashboard ကို preview ကြည့်ရင် ဘာပေါ်လာမလဲ ခန့်မှန်းပါ။ ပြီးစီးတဲ့ အော်ဒါပဲ ရေတွက်တာကို သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict the dashboard totals.",
+     "starterCode": "createApp({\n  setup() {\n    const orders = ref([\n      { id: 1, amount: 3000, done: true },\n      { id: 2, amount: 1500, done: false },\n      { id: 3, amount: 2000, done: true },\n    ]);\n    const total = computed(() =>\n      orders.value.filter((o) => o.done)\n        .reduce((sum, o) => sum + o.amount, 0));\n    const pending = computed(() =>\n      orders.value.filter((o) => !o.done).length);\n    return { total, pending };\n  },\n  template: `\n    <div>\n      <p>အရောင်း: {{ total }} ကျပ်</p>\n      <p>စောင့်ဆဲ: {{ pending }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const orders = ref([\n      { id: 1, amount: 3000, done: true },\n      { id: 2, amount: 1500, done: false },\n      { id: 3, amount: 2000, done: true },\n    ]);\n    const total = computed(() =>\n      orders.value.filter((o) => o.done)\n        .reduce((sum, o) => sum + o.amount, 0));\n    const pending = computed(() =>\n      orders.value.filter((o) => !o.done).length);\n    return { total, pending };\n  },\n  template: `\n    <div>\n      <p>အရောင်း: {{ total }} ကျပ်</p>\n      <p>စောင့်ဆဲ: {{ pending }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "အရောင်း: 5000 ကျပ်\nစောင့်ဆဲ: 1",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပြီးစီးတာ 3000 နှင့် 2000 ဖြစ်လို့ စုစုပေါင်း 5000 ပါ။",
+      "မပြီးသေးတာ တစ်ခုတည်း ရှိလို့ စောင့်ဆဲက 1 ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true,
+     "htmlRequired": [
+      "filter((o) => o.done)",
+      "reduce(",
+      "{{ total }}"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-027",
+     "type": "fill",
+     "titleMm": "Login စစ်ဆေးမှု ဖြည့်ရန်",
+     "titleEn": "Fill in login validation",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ email မှာ @ မပါရင် အမှားပြပြီး password ၆ လုံးအောက် နည်းရင်လည်း အမှားပြရပါမယ်။",
+     "promptEn": "Fill in the blanks to validate the login form.",
+     "starterCode": "createApp({\n  setup() {\n    const email = ref(\"\");\n    const password = ref(\"\");\n    const error = ref(\"\");\n    const user = ref(null);\n    const login = () => {\n      error.value = \"\";\n      if (!email.value.___(\"@\")) {\n        error.value = \"email ပုံစံ မှားနေပါသည်။\";\n        return;\n      }\n      if (password.value.___ < 6) {\n        error.value = \"password အနည်းဆုံး ၆ လုံး ရှိရပါမည်။\";\n        return;\n      }\n      user.value = email.value;\n    };\n    return { email, password, error, user, login };\n  },\n  template: `\n    <div>\n      <p v-if=\"user\">{{ user }} ဖြင့် ဝင်ထားပါသည်။</p>\n      <form v-else @submit.prevent=\"login\">\n        <p><label for=\"email\">Email</label>\n          <input id=\"email\" v-model.trim=\"email\"></p>\n        <p><label for=\"pw\">Password</label>\n          <input id=\"pw\" type=\"password\" v-model=\"password\"></p>\n        <p v-if=\"error\" role=\"alert\">{{ error }}</p>\n        <button type=\"submit\">ဝင်မည်</button>\n      </form>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const email = ref(\"\");\n    const password = ref(\"\");\n    const error = ref(\"\");\n    const user = ref(null);\n    const login = () => {\n      error.value = \"\";\n      if (!email.value.includes(\"@\")) {\n        error.value = \"email ပုံစံ မှားနေပါသည်။\";\n        return;\n      }\n      if (password.value.length < 6) {\n        error.value = \"password အနည်းဆုံး ၆ လုံး ရှိရပါမည်။\";\n        return;\n      }\n      user.value = email.value;\n    };\n    return { email, password, error, user, login };\n  },\n  template: `\n    <div>\n      <p v-if=\"user\">{{ user }} ဖြင့် ဝင်ထားပါသည်။</p>\n      <form v-else @submit.prevent=\"login\">\n        <p><label for=\"email\">Email</label>\n          <input id=\"email\" v-model.trim=\"email\"></p>\n        <p><label for=\"pw\">Password</label>\n          <input id=\"pw\" type=\"password\" v-model=\"password\"></p>\n        <p v-if=\"error\" role=\"alert\">{{ error }}</p>\n        <button type=\"submit\">ဝင်မည်</button>\n      </form>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာသားထဲမှာ @ ပါမပါ includes ဖြင့် စစ်ရပါတယ်။",
+      "password အရှည်ကို .length ဖြင့် ယူရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "email.value.includes(\"@\")",
+      "password.value.length < 6"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-028",
+     "type": "fix",
+     "titleMm": "Toast timer မှားဖျက်တာ ပြင်ရန်",
+     "titleEn": "Fix the toast removal",
+     "promptMm": "toast တွေ ဆက်တိုက် ပေါ်လာရင် မှားတဲ့ toast က အရင် ပျောက်သွားပါတယ်။ timer က စာရင်း အစကို အမြဲ ဖျက်နေလို့ပါ။ id ဖြင့် ခွဲဖျက်အောင် ပြင်ပါ။",
+     "promptEn": "Toasts disappear in the wrong order. Fix removal by id.",
+     "starterCode": "createApp({\n  setup() {\n    const toasts = ref([]);\n    let nextId = 1;\n    const showToast = (message) => {\n      const id = nextId++;\n      toasts.value.push({ id, message });\n      setTimeout(() => { toasts.value.shift(); }, 2500);\n    };\n    return { toasts, showToast };\n  },\n  template: `\n    <div>\n      <button @click=\"showToast('ခြင်းထဲ ထည့်ပြီးပါပြီ')\">ခြင်းထဲ ထည့်</button>\n      <button @click=\"showToast('သိမ်းပြီးပါပြီ')\">သိမ်းမည်</button>\n      <div aria-live=\"polite\">\n        <p v-for=\"t in toasts\" :key=\"t.id\">{{ t.message }}</p>\n      </div>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const toasts = ref([]);\n    let nextId = 1;\n    const remove = (id) => {\n      toasts.value = toasts.value.filter((t) => t.id !== id);\n    };\n    const showToast = (message) => {\n      const id = nextId++;\n      toasts.value.push({ id, message });\n      setTimeout(() => remove(id), 2500);\n    };\n    return { toasts, showToast };\n  },\n  template: `\n    <div>\n      <button @click=\"showToast('ခြင်းထဲ ထည့်ပြီးပါပြီ')\">ခြင်းထဲ ထည့်</button>\n      <button @click=\"showToast('သိမ်းပြီးပါပြီ')\">သိမ်းမည်</button>\n      <div aria-live=\"polite\">\n        <p v-for=\"t in toasts\" :key=\"t.id\">{{ t.message }}</p>\n      </div>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "shift() က စာရင်း အစဆုံးကိုပဲ အမြဲ ဖျက်ပါတယ် — ကိုယ့် toast မဟုတ်လည်း ဖျက်မိပါတယ်။",
+      "filter ဖြင့် id မတူတာတွေပဲ ချန်ထားရင် ကိုယ့် toast တစ်ခုတည်း ပျောက်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true,
+     "htmlRequired": [
+      "filter((t) => t.id !== id)",
+      "remove(id)"
+     ],
+     "htmlForbidden": [
+      "toasts.value.shift()"
+     ]
+    },
+    {
+     "id": "vue-029",
+     "type": "fill",
+     "titleMm": "Settings သိမ်းရန် ဖြည့်ပါ",
+     "titleEn": "Fill in settings saving",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ settings ပြောင်းတိုင်း localStorage မှာ JSON အဖြစ် သိမ်းရပါမယ်။",
+     "promptEn": "Fill in the blanks to save settings.",
+     "starterCode": "createApp({\n  setup() {\n    const settings = reactive({ shopName: \"ရွှေမိုး ဆိုင်\", dark: false });\n    try {\n      const saved = JSON.parse(localStorage.getItem(\"mm-settings\") || \"null\");\n      if (saved) Object.assign(settings, saved);\n    } catch (e) { /* ပုံမှန်အတိုင်း စမည် */ }\n    const savedAt = ref(\"\");\n    ___(settings, (value) => {\n      try {\n        localStorage.___(\"mm-settings\", JSON.___(value));\n        savedAt.value = new Date().toLocaleTimeString();\n      } catch (e) { savedAt.value = \"သိမ်း၍ မရပါ\"; }\n    });\n    return { settings, savedAt };\n  },\n  template: `\n    <div>\n      <h1>ဆက်တင်</h1>\n      <p><label for=\"shop\">ဆိုင်နာမည်</label>\n        <input id=\"shop\" v-model=\"settings.shopName\"></p>\n      <p><label><input type=\"checkbox\" v-model=\"settings.dark\">\n        အမှောင်ပုံစံ</label></p>\n      <p v-if=\"savedAt\">သိမ်းချိန်: {{ savedAt }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const settings = reactive({ shopName: \"ရွှေမိုး ဆိုင်\", dark: false });\n    try {\n      const saved = JSON.parse(localStorage.getItem(\"mm-settings\") || \"null\");\n      if (saved) Object.assign(settings, saved);\n    } catch (e) { /* ပုံမှန်အတိုင်း စမည် */ }\n    const savedAt = ref(\"\");\n    watch(settings, (value) => {\n      try {\n        localStorage.setItem(\"mm-settings\", JSON.stringify(value));\n        savedAt.value = new Date().toLocaleTimeString();\n      } catch (e) { savedAt.value = \"သိမ်း၍ မရပါ\"; }\n    });\n    return { settings, savedAt };\n  },\n  template: `\n    <div>\n      <h1>ဆက်တင်</h1>\n      <p><label for=\"shop\">ဆိုင်နာမည်</label>\n        <input id=\"shop\" v-model=\"settings.shopName\"></p>\n      <p><label><input type=\"checkbox\" v-model=\"settings.dark\">\n        အမှောင်ပုံစံ</label></p>\n      <p v-if=\"savedAt\">သိမ်းချိန်: {{ savedAt }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "settings object ကို watch လုပ်ရင် property တစ်ခုခု ပြောင်းတိုင်း အလုပ်လုပ်ပါတယ်။",
+      "localStorage မှာ စာသားပဲ သိမ်းရလို့ JSON.stringify ဖြင့် ပြောင်းပြီး setItem သုံးပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "watch(settings",
+      "localStorage.setItem(\"mm-settings\"",
+      "JSON.stringify(value)"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-030",
+     "type": "project",
+     "titleMm": "Notification + Toast ဆိုင် App",
+     "titleEn": "Notifications and toast mini app",
+     "promptMm": "ဆိုင် app အသေးစား ဆောက်ပါ။ သတိပေးချက် စာရင်း (read အခြေအနေပါ)၊ မဖတ်ရသေးသည့် အရေအတွက် badge ကို computed ဖြင့် ပြပါ။ သတိပေးချက် နှိပ်ရင် ဖတ်ပြီးသား ဖြစ်ပြီး toast 'ဖတ်ပြီးသား မှတ်လိုက်ပါပြီ' ပေါ်ရပါမယ်။ 'အားလုံး ဖတ်ပြီး' ခလုတ်လည်း ထည့်ပါ။ toast နေရာမှာ aria-live ထည့်ပါ။",
+     "promptEn": "Build a notifications list with an unread badge and toasts.",
+     "starterCode": "createApp({\n  setup() {\n    // list, unread computed, toasts ဒီမှာ ဆောက်ပါ\n    return {};\n  },\n  template: `\n    <div>\n      <h1>သတိပေးချက်များ</h1>\n      <!-- badge, စာရင်း, toast ဒီမှာ ပြပါ -->\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const list = ref([\n      { id: 2, text: \"အော်ဒါအသစ် #102 ရောက်လာပါသည်\", read: false },\n      { id: 1, text: \"လက်ကျန် နည်းနေပါသည်\", read: false },\n    ]);\n    const toasts = ref([]);\n    let nextId = 1;\n    const unread = computed(() =>\n      list.value.filter((n) => !n.read).length);\n    const showToast = (message) => {\n      const id = nextId++;\n      toasts.value.push({ id, message });\n      setTimeout(() => {\n        toasts.value = toasts.value.filter((t) => t.id !== id);\n      }, 2500);\n    };\n    const markRead = (n) => {\n      if (!n.read) {\n        n.read = true;\n        showToast(\"ဖတ်ပြီးသား မှတ်လိုက်ပါပြီ\");\n      }\n    };\n    const markAll = () => {\n      list.value.forEach((n) => { n.read = true; });\n      showToast(\"အားလုံး ဖတ်ပြီးသား မှတ်လိုက်ပါပြီ\");\n    };\n    return { list, toasts, unread, markRead, markAll };\n  },\n  template: `\n    <div>\n      <h1>သတိပေးချက်များ\n        <span v-if=\"unread > 0\"\n          style=\"background:#c62828; color:#fff; border-radius:999px;\n            padding:1px 8px;\">{{ unread }}</span>\n      </h1>\n      <button @click=\"markAll\" :disabled=\"unread === 0\">\n        အားလုံး ဖတ်ပြီး</button>\n      <ul>\n        <li v-for=\"n in list\" :key=\"n.id\"\n          :style=\"n.read ? 'color:#888;' : 'font-weight:bold;'\"\n          @click=\"markRead(n)\">\n          {{ n.text }} {{ n.read ? \"\" : \"(အသစ်)\" }}\n        </li>\n      </ul>\n      <div aria-live=\"polite\">\n        <p v-for=\"t in toasts\" :key=\"t.id\">{{ t.message }}</p>\n      </div>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "unread ကို list ကနေ computed ဖြင့် တွက်ပါ — သီးခြား မသိမ်းပါနဲ့။",
+      "toast ကို id ဖြင့် ခွဲပြီး setTimeout ဖြင့် ဖျက်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true,
+     "htmlRequired": [
+      "computed(",
+      "unread",
+      "aria-live=\"polite\"",
+      "n.read = true"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  }
+ ]
 }
