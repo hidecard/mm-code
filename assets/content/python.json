@@ -3,7 +3,7 @@
  "language": "python",
  "titleMm": "Python အခြေခံ",
  "titleEn": "Python Basics",
- "version": 1,
+ "version": 2,
  "chapters": [
   {
    "id": "python-01-variables",
@@ -378,6 +378,243 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 2,
      "contentType": "project"
+    },
+    {
+     "id": "py-191",
+     "type": "predict",
+     "titleMm": "ဆိုင်ဖွင့်ချိန် လဲလှယ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "မနက်ဆိုင်းနဲ့ ညနေဆိုင်း ဝန်ထမ်းနှစ်ယောက် နေရာလဲထားသည်။ output ၂ ကြောင်းကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "morning = \"မသီတာ\"\nevening = \"ကိုဇော်\"\nmorning, evening = evening, morning\nprint(morning)\nprint(evening)\n",
+     "solutionCode": "morning = \"မသီတာ\"\nevening = \"ကိုဇော်\"\nmorning, evening = evening, morning\nprint(morning)\nprint(evening)\n",
+     "expectedOutput": "ကိုဇော်\nမသီတာ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "comma နဲ့ ခွဲရေးထားတဲ့ လဲလှယ်ပုံစံကို သတိပြုပါ။",
+      "လဲပြီးရင် morning ထဲမှာ မူလ evening တန်ဖိုး ရောက်သွားသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-192",
+     "type": "predict",
+     "titleMm": "ဈေးနှုန်း ထပ်တိုးခြင်း",
+     "titleEn": "",
+     "promptMm": "လက်ဖက်ရည်ဈေး တက်သွားတာကို += နဲ့ ပြထားသည်။ output ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "price = 800\nprice += 200\nprice += 100\nprint(price)\n",
+     "solutionCode": "price = 800\nprice += 200\nprice += 100\nprint(price)\n",
+     "expectedOutput": "1100",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "+= က ရှိပြီးသားတန်ဖိုးပေါ် ထပ်ပေါင်းသည်။",
+      "800 ကနေ စပြီး 200၊ ပြီးတော့ 100 ထပ်ပေါင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-193",
+     "type": "fix",
+     "titleMm": "နာမည်မှာ space ပါနေခြင်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသားအမည်ကို သိမ်းတဲ့ code က error တက်နေသည်။ variable နာမည်ကို ပြင်ပြီး အမည်ကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "student name = \"အောင်ခန့်\"\nprint(student name)\n",
+     "solutionCode": "student_name = \"အောင်ခန့်\"\nprint(student_name)\n",
+     "expectedOutput": "အောင်ခန့်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "variable နာမည်မှာ space ပါလို့မရပါ။",
+      "စကားလုံးနှစ်ခုကို underscore (_) နဲ့ ဆက်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-194",
+     "type": "fix",
+     "titleMm": "True ကို စာလုံးအသေးနဲ့ ရေးမိခြင်း",
+     "titleEn": "",
+     "promptMm": "ဆိုင်ဖွင့်ထားကြောင်း ပြတဲ့ code က error တက်နေသည်။ bool တန်ဖိုးကို မှန်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "is_open = true\nprint(is_open)\n",
+     "solutionCode": "is_open = True\nprint(is_open)\n",
+     "expectedOutput": "True",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "bool တန်ဖိုးတွေကို စာလုံးအကြီးနဲ့ စရေးရသည်။",
+      "true အစား True လို့ ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-195",
+     "type": "fill",
+     "titleMm": "မြို့အမည် သိမ်းခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး မြို့အမည်ကို variable ထဲ သိမ်းကာ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "city ____ \"မန္တလေး\"\nprint(city)\n",
+     "solutionCode": "city = \"မန္တလေး\"\nprint(city)\n",
+     "expectedOutput": "မန္တလေး",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "တန်ဖိုးထည့်တဲ့ သင်္ကေတကို စဉ်းစားပါ။",
+      "= က ညာဘက်တန်ဖိုးကို ဘယ်ဘက်နာမည်ထဲ ထည့်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-196",
+     "type": "fill",
+     "titleMm": "အမျိုးအစား စစ်တဲ့ function",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး လစာတန်ဖိုးရဲ့ type ကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "salary = 450000\nprint(____(salary))\n",
+     "solutionCode": "salary = 450000\nprint(type(salary))\n",
+     "expectedOutput": "<class 'int'>",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမျိုးအစားကို ပြန်ပေးတဲ့ function နာမည်ကို စဉ်းစားပါ။",
+      "type() ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-197",
+     "type": "function",
+     "titleMm": "ပစ္စည်းစုစုပေါင်း function",
+     "titleEn": "",
+     "promptMm": "total_price(price, qty) function ကို ရေးပါ။ ဈေးနှုန်းနဲ့ အရေအတွက်ကို မြှောက်ပြီး စုစုပေါင်းကို return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def total_price(price, qty):\n    return price * qty\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(total_price(800, 3))",
+       "expectedOutput": "2400"
+      },
+      {
+       "name": "test-2",
+       "code": "print(total_price(1500, 2))",
+       "expectedOutput": "3000"
+      },
+      {
+       "name": "test-3",
+       "code": "print(total_price(500, 0))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "return နဲ့ အဖြေကို ပြန်ပေးရသည်။",
+      "မြှောက်ခြင်းသင်္ကေတက * ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-198",
+     "type": "function",
+     "titleMm": "ဆိုင်နှုတ်ဆက်စကား function",
+     "titleEn": "",
+     "promptMm": "greet_shop(name) function ကို ရေးပါ။ 'ကြိုဆိုပါတယ် ' နောက်မှာ ဆိုင်အမည်ဆက်ထားတဲ့ စာသားကို return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def greet_shop(name):\n    return \"ကြိုဆိုပါတယ် \" + name\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(greet_shop(\"ရွှေမိုး\"))",
+       "expectedOutput": "ကြိုဆိုပါတယ် ရွှေမိုး"
+      },
+      {
+       "name": "test-2",
+       "code": "print(greet_shop(\"အေးမြတ်\"))",
+       "expectedOutput": "ကြိုဆိုပါတယ် အေးမြတ်"
+      }
+     ],
+     "hintsMm": [
+      "စာသားနှစ်ခုကို + နဲ့ ဆက်နိုင်သည်။",
+      "space ပါဖို့ မမေ့ပါနဲ့။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-199",
+     "type": "project",
+     "titleMm": "မုန့်ဆိုင် ပြေစာအသေး",
+     "titleEn": "",
+     "promptMm": "variable တွေသုံးပြီး မုန့်ဆိုင် ပြေစာအသေးလေး ထုတ်ပါ။ မုန့်အမည် 'ကိတ်မုန့်'၊ ဈေးနှုန်း 2000၊ အရေအတွက် 3 ဖြစ်ပြီး အမည်နဲ့ စုစုပေါင်းကို တစ်ကြောင်းစီ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "item = \"ကိတ်မုန့်\"\nprice = 2000\nqty = 3\nprint(item)\nprint(price * qty)\n",
+     "expectedOutput": "ကိတ်မုန့်\n6000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "variable သုံးခု အရင် သတ်မှတ်ပါ။",
+      "စုစုပေါင်းက price * qty ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-200",
+     "type": "project",
+     "titleMm": "ကျောင်းသားကတ် အချက်အလက်",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသားတစ်ယောက်ရဲ့ အမည် 'သီရိ'၊ အတန်း 10၊ အမှတ် 92.5 တို့ကို variable တွေမှာ သိမ်းပြီး တစ်ကြောင်းစီ print ထုတ်ပါ။ နောက်ဆုံးမှာ အမှတ်ရဲ့ type ကိုပါ ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "name = \"သီရိ\"\ngrade = 10\nscore = 92.5\nprint(name)\nprint(grade)\nprint(score)\nprint(type(score))\n",
+     "expectedOutput": "သီရိ\n10\n92.5\n<class 'float'>",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမှတ်က ဒသမကိန်း float ဖြစ်သည်။",
+      "type() နဲ့ စစ်ထုတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -770,6 +1007,252 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-201",
+     "type": "predict",
+     "titleMm": "ထပ်ကိန်း တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "ငွေစုတာ နှစ်ဆတိုးသွားပုံကို ** နဲ့ ပြထားသည်။ output ၂ ကြောင်းကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "print(2 ** 5)\nprint(10 ** 3)\n",
+     "solutionCode": "print(2 ** 5)\nprint(10 ** 3)\n",
+     "expectedOutput": "32\n1000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "** က ထပ်ကိန်း (power) ဖြစ်သည်။",
+      "2 ** 5 ဆိုတာ 2 ကို ၅ ကြိမ် မြှောက်တာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-202",
+     "type": "predict",
+     "titleMm": "နှိုင်းယှဉ်မှု ရလဒ်များ",
+     "titleEn": "",
+     "promptMm": "လစာနဲ့ ကုန်ကျစရိတ် နှိုင်းယှဉ်ထားသည်။ True/False output ၃ ကြောင်းကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "salary = 500000\ncost = 350000\nprint(salary > cost)\nprint(salary == cost)\nprint(cost >= 350000)\n",
+     "solutionCode": "salary = 500000\ncost = 350000\nprint(salary > cost)\nprint(salary == cost)\nprint(cost >= 350000)\n",
+     "expectedOutput": "True\nFalse\nTrue",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "နှိုင်းယှဉ်မှုရလဒ်က True ဒါမှမဟုတ် False ဖြစ်သည်။",
+      ">= က တူညီတာကိုပါ ပါဝင်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-203",
+     "type": "fix",
+     "titleMm": "input ကို ကိန်းမပြောင်းမိခြင်း",
+     "titleEn": "",
+     "promptMm": "အသက်ကို ဖတ်ပြီး နောက်နှစ်အသက် တွက်တဲ့ code က error တက်နေသည်။ input ကို ကိန်းပြောင်းအောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "age = input(\"အသက်: \")\nprint(age + 1)\n",
+     "solutionCode": "age = int(input(\"အသက်: \"))\nprint(age + 1)\n",
+     "expectedOutput": "အသက်: 17",
+     "stdin": [
+      "16"
+     ],
+     "tests": [],
+     "hintsMm": [
+      "input() က စာသားပဲ ပြန်ပေးသည်။",
+      "int() နဲ့ ပတ်ပြီး ပြောင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-204",
+     "type": "fix",
+     "titleMm": "လျှော့ဈေး ကွင်းလိုနေခြင်း",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်း 10000 ကနေ 10% လျှော့ပြီး ပို့ဆောင်ခ 1500 ပေါင်းရမယ့် code က အဖြေမှားနေသည်။ ကွင်းစကွင်းပိတ် ထည့်ပြီး ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "price = 10000\ntotal = price - price * 10 / 100 + 1500\nprint(total)\n",
+     "solutionCode": "price = 10000\ntotal = price - (price * 10 / 100) + 1500\nprint(total)\n",
+     "expectedOutput": "10500.0",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "တွက်ချက်မှုအစီအစဉ်ကို ပြန်စစ်ပါ။",
+      "လျှော့ဈေးအပိုင်းကို ကွင်းနဲ့ အရင်တွက်စေပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-205",
+     "type": "fill",
+     "titleMm": "ဈေးနှုန်း ဖတ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး ရိုက်ထည့်တဲ့ ဈေးနှုန်းကို ကိန်းအဖြစ် ဖတ်ကာ ၂ ဆတန်ဖိုးကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "price = ____(input(\"ဈေးနှုန်း: \"))\nprint(price * 2)\n",
+     "solutionCode": "price = int(input(\"ဈေးနှုန်း: \"))\nprint(price * 2)\n",
+     "expectedOutput": "ဈေးနှုန်း: 5000",
+     "stdin": [
+      "2500"
+     ],
+     "tests": [],
+     "hintsMm": [
+      "စာသားကို ကိန်းပြောင်းတဲ့ function ကို စဉ်းစားပါ။",
+      "int() ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-206",
+     "type": "fill",
+     "titleMm": "အကြွင်းရှာ သင်္ကေတ ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး 47 ကို 5 နဲ့ စားတဲ့ အကြွင်းကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "print(47 ____ 5)\n",
+     "solutionCode": "print(47 % 5)\n",
+     "expectedOutput": "2",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အကြွင်းရှာတဲ့ operator ကို စဉ်းစားပါ။",
+      "% သင်္ကေတကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-207",
+     "type": "function",
+     "titleMm": "အကြွေပြန်အမ်းငွေ function",
+     "titleEn": "",
+     "promptMm": "change(amount, paid) function ကို ရေးပါ။ ပေးလိုက်တဲ့ငွေ paid ကနေ ကျသင့်ငွေ amount ကို နှုတ်ပြီး အကြွေကို return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def change(amount, paid):\n    return paid - amount\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(change(3700, 5000))",
+       "expectedOutput": "1300"
+      },
+      {
+       "name": "test-2",
+       "code": "print(change(10000, 10000))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "paid - amount ကို return ပြန်ပါ။",
+      "အစီအစဉ် မမှားပါစေနဲ့။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-208",
+     "type": "function",
+     "titleMm": "ကြာချိန်ကို နာရီနှင့် မိနစ် ခွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "to_hours(minutes) function ကို ရေးပါ။ မိနစ်ကို နာရီအပြည့်နဲ့ ကျန်မိနစ် အတွဲ (tuple) အဖြစ် return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def to_hours(minutes):\n    return minutes // 60, minutes % 60\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(to_hours(150))",
+       "expectedOutput": "(2, 30)"
+      },
+      {
+       "name": "test-2",
+       "code": "print(to_hours(45))",
+       "expectedOutput": "(0, 45)"
+      },
+      {
+       "name": "test-3",
+       "code": "print(to_hours(120))",
+       "expectedOutput": "(2, 0)"
+      }
+     ],
+     "hintsMm": [
+      "// က နာရီအပြည့်၊ % က ကျန်မိနစ် ဖြစ်သည်။",
+      "comma နဲ့ ခွဲရေးရင် tuple ပြန်ပေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-209",
+     "type": "project",
+     "titleMm": "ဈေးဝယ် ဘေလ်တွက်စက်",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းဈေးနှုန်းနဲ့ အရေအတွက်ကို input နဲ့ ဖတ်ပြီး f-string နဲ့ 'စုစုပေါင်း X ကျပ်' ပုံစံ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "price = int(input(\"ဈေးနှုန်း: \"))\nqty = int(input(\"အရေအတွက်: \"))\nprint(f\"စုစုပေါင်း {price * qty} ကျပ်\")\n",
+     "expectedOutput": "ဈေးနှုန်း: အရေအတွက်: စုစုပေါင်း 6000 ကျပ်",
+     "stdin": [
+      "1500",
+      "4"
+     ],
+     "tests": [],
+     "hintsMm": [
+      "input နှစ်ခုလုံးကို int() ပြောင်းပါ။",
+      "f-string ထဲမှာ တွက်ချက်မှု တိုက်ရိုက်ရေးနိုင်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-210",
+     "type": "project",
+     "titleMm": "အပူချိန် ပြောင်းလဲခြင်း",
+     "titleEn": "",
+     "promptMm": "Celsius အပူချိန်ကို input နဲ့ ဖတ်ပြီး Fahrenheit အဖြစ် ပြောင်းကာ print ထုတ်ပါ။ ပုံသေနည်းက F = C * 9 / 5 + 32 ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "celsius = float(input(\"Celsius: \"))\nfahrenheit = celsius * 9 / 5 + 32\nprint(fahrenheit)\n",
+     "expectedOutput": "Celsius: 95.0",
+     "stdin": [
+      "35"
+     ],
+     "tests": [],
+     "hintsMm": [
+      "ဒသမပါနိုင်လို့ float() သုံးပါ။",
+      "မြှောက်စားကို ပေါင်းတာထက် အရင်လုပ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -1175,6 +1658,252 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-211",
+     "type": "predict",
+     "titleMm": "အထပ်လိုက် if စစ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "အသက်နဲ့ လက်မှတ်ရှိမရှိ စစ်ထားသည်။ output ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "age = 18\nhas_ticket = True\nif age >= 18:\n    if has_ticket:\n        print(\"ဝင်လို့ရသည်\")\n    else:\n        print(\"လက်မှတ်လိုသည်\")\nelse:\n    print(\"အသက်မပြည့်သေးပါ\")\n",
+     "solutionCode": "age = 18\nhas_ticket = True\nif age >= 18:\n    if has_ticket:\n        print(\"ဝင်လို့ရသည်\")\n    else:\n        print(\"လက်မှတ်လိုသည်\")\nelse:\n    print(\"အသက်မပြည့်သေးပါ\")\n",
+     "expectedOutput": "ဝင်လို့ရသည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အပြင် if က အရင် စစ်သည်။",
+      "အတွင်း if က လက်မှတ်ကို စစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-212",
+     "type": "predict",
+     "titleMm": "and/or ပေါင်းစပ်စစ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသားကတ် ဒါမှမဟုတ် ဝန်ထမ်းကတ် ရှိရင် လျှော့ဈေးရသည်။ output ၂ ကြောင်းကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "student = False\nstaff = True\nprint(student or staff)\nprint(student and staff)\n",
+     "solutionCode": "student = False\nstaff = True\nprint(student or staff)\nprint(student and staff)\n",
+     "expectedOutput": "True\nFalse",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "or က တစ်ခုမှန်ရင် True ဖြစ်သည်။",
+      "and က နှစ်ခုလုံး မှန်မှ True ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-213",
+     "type": "fix",
+     "titleMm": "ပညာသင်ဆု အမှတ်စည်း",
+     "titleEn": "",
+     "promptMm": "အမှတ် 80 အတိအကျရရင် ပညာသင်ဆုရရမယ့် code က 80 ရသူကို ငြင်းနေသည်။ နှိုင်းယှဉ်သင်္ကေတကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "score = 80\nif score > 80:\n    print(\"ပညာသင်ဆုရသည်\")\nelse:\n    print(\"မရပါ\")\n",
+     "solutionCode": "score = 80\nif score >= 80:\n    print(\"ပညာသင်ဆုရသည်\")\nelse:\n    print(\"မရပါ\")\n",
+     "expectedOutput": "ပညာသင်ဆုရသည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "80 အတိအကျကိုပါ ပါဝင်စေချင်သည်။",
+      "> အစား >= ကို သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-214",
+     "type": "fix",
+     "titleMm": "အဆင့် elif အစီအစဉ် မှားခြင်း",
+     "titleEn": "",
+     "promptMm": "အမှတ် 95 ရသူက A ရရမယ့်အစား C ရနေသည်။ elif အစီအစဉ်ကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "score = 95\nif score >= 60:\n    grade = \"C\"\nelif score >= 75:\n    grade = \"B\"\nelif score >= 90:\n    grade = \"A\"\nelse:\n    grade = \"D\"\nprint(grade)\n",
+     "solutionCode": "score = 95\nif score >= 90:\n    grade = \"A\"\nelif score >= 75:\n    grade = \"B\"\nelif score >= 60:\n    grade = \"C\"\nelse:\n    grade = \"D\"\nprint(grade)\n",
+     "expectedOutput": "A",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပထမဆုံးမှန်တဲ့ အပိုင်းမှာတင် ရပ်သွားသည်။",
+      "အကြီးဆုံးအခြေအနေကို အရင် စစ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-215",
+     "type": "fill",
+     "titleMm": "မိုးရွာရင် ထီးယူခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး မိုးရွာနေရင် 'ထီးယူပါ' လို့ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "is_raining = True\nif ____:\n    print(\"ထီးယူပါ\")\n",
+     "solutionCode": "is_raining = True\nif is_raining:\n    print(\"ထီးယူပါ\")\n",
+     "expectedOutput": "ထီးယူပါ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "bool variable ကို တိုက်ရိုက် စစ်နိုင်သည်။",
+      "is_raining ကိုပဲ ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-216",
+     "type": "fill",
+     "titleMm": "ဆိုင်ဖွင့်/ပိတ် else ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး ဆိုင်ပိတ်ထားရင် 'ပိတ်ထားသည်' လို့ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "is_open = False\nif is_open:\n    print(\"ဖွင့်ထားသည်\")\n____:\n    print(\"ပိတ်ထားသည်\")\n",
+     "solutionCode": "is_open = False\nif is_open:\n    print(\"ဖွင့်ထားသည်\")\nelse:\n    print(\"ပိတ်ထားသည်\")\n",
+     "expectedOutput": "ပိတ်ထားသည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "if မမှန်ရင် လုပ်ရမယ့် အပိုင်းကို စဉ်းစားပါ။",
+      "else ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-217",
+     "type": "function",
+     "titleMm": "အသက်အလိုက် လက်မှတ်ဈေး",
+     "titleEn": "",
+     "promptMm": "ticket_price(age) function ကို ရေးပါ။ အသက် 12 အောက်ဆို 1000၊ 60 နဲ့အထက်ဆို 1500၊ ကျန်တာဆို 3000 return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def ticket_price(age):\n    if age < 12:\n        return 1000\n    elif age >= 60:\n        return 1500\n    else:\n        return 3000\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(ticket_price(8))",
+       "expectedOutput": "1000"
+      },
+      {
+       "name": "test-2",
+       "code": "print(ticket_price(65))",
+       "expectedOutput": "1500"
+      },
+      {
+       "name": "test-3",
+       "code": "print(ticket_price(30))",
+       "expectedOutput": "3000"
+      }
+     ],
+     "hintsMm": [
+      "if/elif/else သုံးဆင့် ခွဲပါ။",
+      "အစွန်းတန်ဖိုး 12 နဲ့ 60 ကို သတိပြုပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-218",
+     "type": "function",
+     "titleMm": "လျှော့ဈေးနှုန်း သတ်မှတ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "discount_rate(amount) function ကို ရေးပါ။ 100000 နဲ့အထက်ဆို 10၊ 50000 နဲ့အထက်ဆို 5၊ ကျန်တာဆို 0 (ရာခိုင်နှုန်း) return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def discount_rate(amount):\n    if amount >= 100000:\n        return 10\n    elif amount >= 50000:\n        return 5\n    else:\n        return 0\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(discount_rate(120000))",
+       "expectedOutput": "10"
+      },
+      {
+       "name": "test-2",
+       "code": "print(discount_rate(50000))",
+       "expectedOutput": "5"
+      },
+      {
+       "name": "test-3",
+       "code": "print(discount_rate(20000))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "အကြီးဆုံးပမာဏကို အရင် စစ်ပါ။",
+      ">= သုံးဖို့ မမေ့ပါနဲ့။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-219",
+     "type": "project",
+     "titleMm": "စာမေးပွဲ ရလဒ်ကြေညာချက်",
+     "titleEn": "",
+     "promptMm": "အမှတ်ကို input နဲ့ ဖတ်ပြီး 75 နဲ့အထက်ဆို 'ဂုဏ်ထူးဖြင့် အောင်သည်'၊ 40 နဲ့အထက်ဆို 'အောင်သည်'၊ ကျန်တာဆို 'ကျသည်' လို့ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "score = int(input(\"အမှတ်: \"))\nif score >= 75:\n    print(\"ဂုဏ်ထူးဖြင့် အောင်သည်\")\nelif score >= 40:\n    print(\"အောင်သည်\")\nelse:\n    print(\"ကျသည်\")\n",
+     "expectedOutput": "အမှတ်: ဂုဏ်ထူးဖြင့် အောင်သည်",
+     "stdin": [
+      "82"
+     ],
+     "tests": [],
+     "hintsMm": [
+      "input ကို int() ပြောင်းပါ။",
+      "75 ကို 40 ထက် အရင် စစ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-220",
+     "type": "project",
+     "titleMm": "ဆိုင် လျှော့ဈေးပြေစာ",
+     "titleEn": "",
+     "promptMm": "ဝယ်ယူပမာဏကို input နဲ့ ဖတ်ပြီး 50000 နဲ့အထက်ဆို 5% လျှော့ကာ ပေးရမယ့်ငွေကို print ထုတ်ပါ။ မပြည့်ရင် မူရင်းပမာဏကိုပဲ ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "amount = int(input(\"ပမာဏ: \"))\nif amount >= 50000:\n    amount = amount - amount * 5 // 100\nprint(amount)\n",
+     "expectedOutput": "ပမာဏ: 76000",
+     "stdin": [
+      "80000"
+     ],
+     "tests": [],
+     "hintsMm": [
+      "လျှော့ဈေးကို amount * 5 // 100 နဲ့ ရှာပါ။",
+      "အခြေအနေမမှန်ရင် ပမာဏ မပြောင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -1565,6 +2294,243 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-221",
+     "type": "predict",
+     "titleMm": "ပြောင်းပြန် ရေတွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "range ကို အနုတ်ခုန်နှုန်းနဲ့ သုံးထားသည်။ output ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "for i in range(5, 0, -1):\n    print(i)\n",
+     "solutionCode": "for i in range(5, 0, -1):\n    print(i)\n",
+     "expectedOutput": "5\n4\n3\n2\n1",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "တတိယတန်ဖိုး -1 က ခုန်နှုန်း ဖြစ်သည်။",
+      "အဆုံးကိန်း 0 ကိုယ်တိုင် မပါပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-222",
+     "type": "predict",
+     "titleMm": "break နှင့် continue ပေါင်းစပ်",
+     "titleEn": "",
+     "promptMm": "loop ထဲမှာ continue နဲ့ break နှစ်ခုလုံး ပါဝင်သည်။ output ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "for i in range(1, 8):\n    if i == 3:\n        continue\n    if i == 6:\n        break\n    print(i)\n",
+     "solutionCode": "for i in range(1, 8):\n    if i == 3:\n        continue\n    if i == 6:\n        break\n    print(i)\n",
+     "expectedOutput": "1\n2\n4\n5",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "continue က 3 ကို ကျော်သည်။",
+      "break က 6 ရောက်ရင် ရပ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-223",
+     "type": "fix",
+     "titleMm": "range အဆုံးကိန်း လွဲနေခြင်း",
+     "titleEn": "",
+     "promptMm": "1 ကနေ 5 အထိ print ထုတ်ချင်တဲ့ code က 4 အထိပဲ ထွက်နေသည်။ range ကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "for i in range(1, 5):\n    print(i)\n",
+     "solutionCode": "for i in range(1, 6):\n    print(i)\n",
+     "expectedOutput": "1\n2\n3\n4\n5",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "range ရဲ့ အဆုံးကိန်း မပါဝင်ပါ။",
+      "5 ပါချင်ရင် အဆုံးကို 6 ထားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-224",
+     "type": "fix",
+     "titleMm": "စုစုပေါင်း အတွင်းမှာ ပြန်စခြင်း",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်းတွေ ပေါင်းတဲ့ code က နောက်ဆုံးတစ်ခုပဲ ပြနေသည်။ total ကို မှန်တဲ့နေရာမှာ ထားပါ။",
+     "promptEn": "",
+     "starterCode": "prices = [1000, 2000, 3000]\nfor price in prices:\n    total = 0\n    total += price\nprint(total)\n",
+     "solutionCode": "prices = [1000, 2000, 3000]\ntotal = 0\nfor price in prices:\n    total += price\nprint(total)\n",
+     "expectedOutput": "6000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "total = 0 က loop ထဲမှာ ရှိနေတာ သတိပြုပါ။",
+      "total ကို loop မစခင် တစ်ခါပဲ သတ်မှတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-225",
+     "type": "fill",
+     "titleMm": "for loop ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး 0 ကနေ 2 အထိ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "for i in ____(3):\n    print(i)\n",
+     "solutionCode": "for i in range(3):\n    print(i)\n",
+     "expectedOutput": "0\n1\n2",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကိန်းစဉ် ထုတ်ပေးတဲ့ function ကို စဉ်းစားပါ။",
+      "range() ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-226",
+     "type": "fill",
+     "titleMm": "while အခြေအနေ ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး count က 3 ထက် ငယ်နေသရွေ့ loop လည်ကာ နောက်ဆုံးတန်ဖိုးကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "count = 0\nwhile count ____ 3:\n    count += 1\nprint(count)\n",
+     "solutionCode": "count = 0\nwhile count < 3:\n    count += 1\nprint(count)\n",
+     "expectedOutput": "3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "'ငယ်သည်' သင်္ကေတကို စဉ်းစားပါ။",
+      "< ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-227",
+     "type": "function",
+     "titleMm": "နှစ်ထပ်ကိန်း ပေါင်းလဒ်",
+     "titleEn": "",
+     "promptMm": "sum_squares(n) function ကို ရေးပါ။ 1 ကနေ n အထိ ကိန်းတွေရဲ့ နှစ်ထပ်ကိန်း ပေါင်းလဒ်ကို return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def sum_squares(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i * i\n    return total\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(sum_squares(3))",
+       "expectedOutput": "14"
+      },
+      {
+       "name": "test-2",
+       "code": "print(sum_squares(1))",
+       "expectedOutput": "1"
+      },
+      {
+       "name": "test-3",
+       "code": "print(sum_squares(5))",
+       "expectedOutput": "55"
+      }
+     ],
+     "hintsMm": [
+      "range(1, n + 1) သုံးပါ။",
+      "total ထဲ i * i ပေါင်းထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-228",
+     "type": "function",
+     "titleMm": "စာသား ထပ်ခါရေးခြင်း",
+     "titleEn": "",
+     "promptMm": "repeat_text(text, times) function ကို ရေးပါ။ text ကို times ကြိမ် ဆက်ထားတဲ့ စာသားကို return ပြန်ပေးရမည်။ loop သုံးပြီး တည်ဆောက်ပါ။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def repeat_text(text, times):\n    result = \"\"\n    for _ in range(times):\n        result += text\n    return result\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(repeat_text('ဟေး', 3))",
+       "expectedOutput": "ဟေးဟေးဟေး"
+      },
+      {
+       "name": "test-2",
+       "code": "print(repeat_text('ab', 2))",
+       "expectedOutput": "abab"
+      }
+     ],
+     "hintsMm": [
+      "အလွတ်စာသားကနေ စပြီး ဆက်ထည့်ပါ။",
+      "range(times) ကြိမ် လည်ရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-229",
+     "type": "project",
+     "titleMm": "ကြယ်တြိဂံ ပုံစံ",
+     "titleEn": "",
+     "promptMm": "loop သုံးပြီး ကြယ် 1 လုံးကနေ 4 လုံးအထိ တိုးလာတဲ့ တြိဂံပုံစံ ၄ ကြောင်း print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "for i in range(1, 5):\n    print(\"*\" * i)\n",
+     "expectedOutput": "*\n**\n***\n****",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာသားကို ကိန်းနဲ့ မြှောက်ရင် ထပ်ထွက်သည်။",
+      "i က 1 ကနေ 4 အထိ တိုးသွားသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-230",
+     "type": "project",
+     "titleMm": "အပတ်စဉ် ငွေစုဇယား",
+     "titleEn": "",
+     "promptMm": "နေ့ 1 ကနေ 5 အထိ တစ်နေ့ 2000 ကျပ် စုသွားပုံကို f-string နဲ့ 'နေ့ X: စုစုပေါင်း Y' ပုံစံ တစ်ကြောင်းစီ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "saved = 0\nfor day in range(1, 6):\n    saved += 2000\n    print(f\"နေ့ {day}: စုစုပေါင်း {saved}\")\n",
+     "expectedOutput": "နေ့ 1: စုစုပေါင်း 2000\nနေ့ 2: စုစုပေါင်း 4000\nနေ့ 3: စုစုပေါင်း 6000\nနေ့ 4: စုစုပေါင်း 8000\nနေ့ 5: စုစုပေါင်း 10000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "saved ကို loop အပြင်မှာ 0 ကနေ စပါ။",
+      "တစ်ကြိမ်ချင်း 2000 ပေါင်းထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -1950,6 +2916,243 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-231",
+     "type": "predict",
+     "titleMm": "စာသား ပြောင်းပြန်လှန်ခြင်း",
+     "titleEn": "",
+     "promptMm": "slicing နဲ့ စာသားကို ပြောင်းပြန်လှန်ထားသည်။ output ၂ ကြောင်းကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "word = \"Python\"\nprint(word[::-1])\nprint(word[::2])\n",
+     "solutionCode": "word = \"Python\"\nprint(word[::-1])\nprint(word[::2])\n",
+     "expectedOutput": "nohtyP\nPto",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "[::-1] က အဆုံးကနေ ပြန်ဖတ်သည်။",
+      "[::2] က တစ်လုံးကျော် ယူသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-232",
+     "type": "predict",
+     "titleMm": "split နှင့် join ပေါင်းစပ်",
+     "titleEn": "",
+     "promptMm": "ဝါကျကို ခွဲပြီး သင်္ကေတနဲ့ ပြန်ဆက်ထားသည်။ output ၂ ကြောင်းကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "sentence = \"rice tea cake\"\nwords = sentence.split()\nprint(len(words))\nprint(\"-\".join(words))\n",
+     "solutionCode": "sentence = \"rice tea cake\"\nwords = sentence.split()\nprint(len(words))\nprint(\"-\".join(words))\n",
+     "expectedOutput": "3\nrice-tea-cake",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "split() က စကားလုံး list ပြန်ပေးသည်။",
+      "join က - နဲ့ ဆက်ပေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-233",
+     "type": "fix",
+     "titleMm": "string ကို တိုက်ရိုက် ပြင်မိခြင်း",
+     "titleEn": "",
+     "promptMm": "မြို့အမည်ရဲ့ ပထမစာလုံးကို အကြီးပြောင်းချင်တဲ့ code က error တက်နေသည်။ string က ပြင်လို့မရတာကို သတိပြုပြီး ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "city = \"yangon\"\ncity[0] = \"Y\"\nprint(city)\n",
+     "solutionCode": "city = \"yangon\"\ncity = \"Y\" + city[1:]\nprint(city)\n",
+     "expectedOutput": "Yangon",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "string ရဲ့ စာလုံးကို တိုက်ရိုက် အစားထိုးလို့မရပါ။",
+      "အသစ်တစ်ခု တည်ဆောက်ပြီး ပြန်သိမ်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-234",
+     "type": "fix",
+     "titleMm": "upper ရလဒ် မသိမ်းမိခြင်း",
+     "titleEn": "",
+     "promptMm": "ဆိုင်အမည်ကို အကြီးပြောင်းချင်တဲ့ code က မူရင်းအတိုင်းပဲ ထွက်နေသည်။ ရလဒ်ကို ပြန်သိမ်းအောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "shop = \"shwe tea\"\nshop.upper()\nprint(shop)\n",
+     "solutionCode": "shop = \"shwe tea\"\nshop = shop.upper()\nprint(shop)\n",
+     "expectedOutput": "SHWE TEA",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "method က မူရင်းကို မပြောင်းပါ။",
+      "ရလဒ်ကို shop ထဲ ပြန်သိမ်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-235",
+     "type": "fill",
+     "titleMm": "space ဖယ်တဲ့ method",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး အမည်အစနဲ့ အဆုံးက space တွေကို ဖယ်ကာ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "name = \"  Aung Aung  \"\nprint(name.____())\n",
+     "solutionCode": "name = \"  Aung Aung  \"\nprint(name.strip())\n",
+     "expectedOutput": "Aung Aung",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "space ဖယ်တဲ့ method နာမည်ကို စဉ်းစားပါ။",
+      "strip() ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-236",
+     "type": "fill",
+     "titleMm": "စာသား အစားထိုးခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး 'tea' ကို 'coffee' နဲ့ အစားထိုးကာ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "menu = \"tea and cake\"\nprint(menu.____(\"tea\", \"coffee\"))\n",
+     "solutionCode": "menu = \"tea and cake\"\nprint(menu.replace(\"tea\", \"coffee\"))\n",
+     "expectedOutput": "coffee and cake",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အစားထိုးတဲ့ method နာမည်ကို စဉ်းစားပါ။",
+      "replace(old, new) ပုံစံ ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-237",
+     "type": "function",
+     "titleMm": "စကားလုံး အရေအတွက်",
+     "titleEn": "",
+     "promptMm": "count_words(sentence) function ကို ရေးပါ။ ဝါကျထဲက စကားလုံးအရေအတွက်ကို return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def count_words(sentence):\n    return len(sentence.split())\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(count_words('rice tea cake'))",
+       "expectedOutput": "3"
+      },
+      {
+       "name": "test-2",
+       "code": "print(count_words('hello'))",
+       "expectedOutput": "1"
+      },
+      {
+       "name": "test-3",
+       "code": "print(count_words('a b c d e'))",
+       "expectedOutput": "5"
+      }
+     ],
+     "hintsMm": [
+      "split() နဲ့ ခွဲပြီး len() ရေပါ။",
+      "အလွတ်ဝါကျဆိုရင် 0 ရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-238",
+     "type": "function",
+     "titleMm": "အမည်ပုံစံ သပ်ရပ်အောင်",
+     "titleEn": "",
+     "promptMm": "format_name(first, last) function ကို ရေးပါ။ နာမည်နှစ်ခုလုံးကို title ပုံစံပြောင်းပြီး space နဲ့ ဆက်ကာ return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def format_name(first, last):\n    return first.title() + \" \" + last.title()\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(format_name('aung','khant'))",
+       "expectedOutput": "Aung Khant"
+      },
+      {
+       "name": "test-2",
+       "code": "print(format_name('MA','THIRI'))",
+       "expectedOutput": "Ma Thiri"
+      }
+     ],
+     "hintsMm": [
+      "title() က ပထမစာလုံးကို အကြီးလုပ်သည်။",
+      "space နဲ့ ဆက်ဖို့ မမေ့ပါနဲ့။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-239",
+     "type": "project",
+     "titleMm": "ဆိုင်းဘုတ် banner",
+     "titleEn": "",
+     "promptMm": "ဆိုင်အမည် 'SHWE TEA' ကို ကြယ်တွေနဲ့ ဝိုင်းထားတဲ့ banner ၃ ကြောင်း print ထုတ်ပါ။ အပေါ်နဲ့ အောက်မှာ ကြယ် 10 လုံး၊ အလယ်မှာ အမည်ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "print(\"*\" * 10)\nprint(\"SHWE TEA\")\nprint(\"*\" * 10)\n",
+     "expectedOutput": "**********\nSHWE TEA\n**********",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာသားကို ကိန်းနဲ့ မြှောက်နိုင်သည်။",
+      "၃ ကြောင်း သီးခြား print ထုတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-240",
+     "type": "project",
+     "titleMm": "စကားလုံး အလျားများ",
+     "titleEn": "",
+     "promptMm": "'rice noodle soup' ဝါကျကို ခွဲပြီး စကားလုံးတစ်လုံးချင်းရဲ့ အလျားကို တစ်ကြောင်းစီ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "sentence = \"rice noodle soup\"\nfor word in sentence.split():\n    print(len(word))\n",
+     "expectedOutput": "4\n6\n4",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "split() နဲ့ အရင် ခွဲပါ။",
+      "len() နဲ့ အလျား တိုင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -2321,6 +3524,238 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-241",
+     "type": "predict",
+     "titleMm": "အနုတ် index နှင့် slicing",
+     "titleEn": "",
+     "promptMm": "list ရဲ့ နောက်ဆုံးပစ္စည်းနဲ့ အပိုင်းကို ယူထားသည်။ output ၂ ကြောင်းကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "items = [\"rice\", \"oil\", \"salt\", \"sugar\"]\nprint(items[-2])\nprint(items[1:3])\n",
+     "solutionCode": "items = [\"rice\", \"oil\", \"salt\", \"sugar\"]\nprint(items[-2])\nprint(items[1:3])\n",
+     "expectedOutput": "salt\n['oil', 'salt']",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "[-2] က အဆုံးကနေ ဒုတိယပစ္စည်း ဖြစ်သည်။",
+      "[1:3] က index 1 နဲ့ 2 ပဲ ပါဝင်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-242",
+     "type": "predict",
+     "titleMm": "sort နှင့် sorted ကွာခြားချက်",
+     "titleEn": "",
+     "promptMm": "sorted() သုံးပြီးနောက် မူရင်း list ဘယ်လိုဖြစ်နေလဲ ခန့်မှန်းပါ။ output ၂ ကြောင်း ထွက်မည်။",
+     "promptEn": "",
+     "starterCode": "scores = [70, 95, 60]\nprint(sorted(scores))\nprint(scores)\n",
+     "solutionCode": "scores = [70, 95, 60]\nprint(sorted(scores))\nprint(scores)\n",
+     "expectedOutput": "[60, 70, 95]\n[70, 95, 60]",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sorted() က list အသစ် ပြန်ပေးသည်။",
+      "မူရင်း list က မပြောင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-243",
+     "type": "fix",
+     "titleMm": "append နဲ့ extend မှားသုံးခြင်း",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းနှစ်ခု ထပ်ထည့်ချင်တဲ့ code က list ထဲမှာ list ဝင်သွားသည်။ မှန်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "items = [\"rice\", \"oil\"]\nitems.append([\"salt\", \"sugar\"])\nprint(items)\n",
+     "solutionCode": "items = [\"rice\", \"oil\"]\nitems.extend([\"salt\", \"sugar\"])\nprint(items)\n",
+     "expectedOutput": "['rice', 'oil', 'salt', 'sugar']",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "append က တစ်ခုလုံးကို ပစ္စည်းတစ်ခုအဖြစ် ထည့်သည်။",
+      "extend က တစ်ခုချင်း ထည့်ပေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-244",
+     "type": "fix",
+     "titleMm": "လှည့်နေတုန်း ဖယ်မိခြင်း",
+     "titleEn": "",
+     "promptMm": "အမှတ် 40 အောက် အားလုံး ဖယ်ချင်တဲ့ code က တစ်ခုကျန်နေသည်။ comprehension နဲ့ ပြန်ရေးပြီး ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "scores = [30, 80, 25, 90]\nfor s in scores:\n    if s < 40:\n        scores.remove(s)\nprint(scores)\n",
+     "solutionCode": "scores = [30, 80, 25, 90]\nscores = [s for s in scores if s >= 40]\nprint(scores)\n",
+     "expectedOutput": "[80, 90]",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လှည့်နေတဲ့ list ကို ပြင်ရင် ပစ္စည်း ကျော်သွားတတ်သည်။",
+      "comprehension နဲ့ list အသစ် တည်ဆောက်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-245",
+     "type": "fill",
+     "titleMm": "list ထဲ ထည့်တဲ့ method",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး 'sugar' ကို စာရင်းအဆုံးမှာ ထည့်ကာ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "items = [\"rice\", \"oil\"]\nitems.____(\"sugar\")\nprint(items)\n",
+     "solutionCode": "items = [\"rice\", \"oil\"]\nitems.append(\"sugar\")\nprint(items)\n",
+     "expectedOutput": "['rice', 'oil', 'sugar']",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အဆုံးမှာ ထည့်တဲ့ method ကို စဉ်းစားပါ။",
+      "append() ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-246",
+     "type": "fill",
+     "titleMm": "နောက်ဆုံးပစ္စည်း ထုတ်ယူခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး နောက်ဆုံးပစ္စည်းကို ထုတ်ယူကာ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "items = [\"rice\", \"oil\", \"salt\"]\nlast = items.____()\nprint(last)\n",
+     "solutionCode": "items = [\"rice\", \"oil\", \"salt\"]\nlast = items.pop()\nprint(last)\n",
+     "expectedOutput": "salt",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဖယ်ပြီး ပြန်ပေးတဲ့ method ကို စဉ်းစားပါ။",
+      "pop() က နောက်ဆုံးပစ္စည်းကို ထုတ်ပေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-247",
+     "type": "function",
+     "titleMm": "ပျမ်းမျှအမှတ် function",
+     "titleEn": "",
+     "promptMm": "average_list(numbers) function ကို ရေးပါ။ ကိန်းစာရင်းရဲ့ ပျမ်းမျှကို return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def average_list(numbers):\n    return sum(numbers) / len(numbers)\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(average_list([80, 90, 70]))",
+       "expectedOutput": "80.0"
+      },
+      {
+       "name": "test-2",
+       "code": "print(average_list([100]))",
+       "expectedOutput": "100.0"
+      }
+     ],
+     "hintsMm": [
+      "sum() ကို len() နဲ့ စားပါ။",
+      "/ သုံးရင် float ရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-248",
+     "type": "function",
+     "titleMm": "စည်းကမ်းအထက် ရေတွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "count_above(numbers, limit) function ကို ရေးပါ။ limit ထက် ကြီးတဲ့ ကိန်းအရေအတွက်ကို return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def count_above(numbers, limit):\n    count = 0\n    for n in numbers:\n        if n > limit:\n            count += 1\n    return count\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(count_above([10, 50, 30, 80], 40))",
+       "expectedOutput": "2"
+      },
+      {
+       "name": "test-2",
+       "code": "print(count_above([1, 2], 5))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "loop နဲ့ တစ်ခုချင်း စစ်ပါ။",
+      "ကြီးမှသာ ရေတွက်ပါ၊ တူရင် မရေပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-249",
+     "type": "project",
+     "titleMm": "ဈေးဝယ်ခြင်း စီမံမှု",
+     "titleEn": "",
+     "promptMm": "ဈေးဝယ်စာရင်း ['rice', 'oil', 'salt'] ကနေ 'oil' ကို ဖယ်ပြီး 'sugar' နဲ့ 'tea' ကို ထည့်ကာ စီပြီးသား စာရင်းနဲ့ ပစ္စည်းအရေအတွက်ကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "items = [\"rice\", \"oil\", \"salt\"]\nitems.remove(\"oil\")\nitems.append(\"sugar\")\nitems.append(\"tea\")\nitems.sort()\nprint(items)\nprint(len(items))\n",
+     "expectedOutput": "['rice', 'salt', 'sugar', 'tea']\n4",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "remove, append, sort အစီအစဉ် မှန်ပါစေ။",
+      "len() နဲ့ အရေအတွက် ရေပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-250",
+     "type": "project",
+     "titleMm": "အမှတ်စာရင်း အကျဉ်းချုပ်",
+     "titleEn": "",
+     "promptMm": "အမှတ်စာရင်း [85, 42, 97, 60, 38] ကနေ အမြင့်ဆုံး၊ အနိမ့်ဆုံးနဲ့ အောင်သူ (40 နဲ့အထက်) အရေအတွက်ကို တစ်ကြောင်းစီ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "scores = [85, 42, 97, 60, 38]\nprint(max(scores))\nprint(min(scores))\nprint(len([s for s in scores if s >= 40]))\n",
+     "expectedOutput": "97\n38\n4",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "max() နဲ့ min() သုံးပါ။",
+      "comprehension နဲ့ စစ်ထုတ်ပြီး ရေပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -2693,6 +4128,238 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-251",
+     "type": "predict",
+     "titleMm": "keys နှင့် values ကြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "မီနူး dict ရဲ့ key တွေနဲ့ value တွေ ပေါင်းလဒ်ကို ခန့်မှန်းပါ။ output ၂ ကြောင်း ထွက်မည်။",
+     "promptEn": "",
+     "starterCode": "menu = {\"tea\": 800, \"cake\": 2000}\nprint(sorted(menu.keys()))\nprint(sum(menu.values()))\n",
+     "solutionCode": "menu = {\"tea\": 800, \"cake\": 2000}\nprint(sorted(menu.keys()))\nprint(sum(menu.values()))\n",
+     "expectedOutput": "['cake', 'tea']\n2800",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "keys() က နာမည်တွေ ပေးသည်။",
+      "values() က ဈေးနှုန်းတွေ ပေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-252",
+     "type": "predict",
+     "titleMm": "set ပေါင်းခြင်းနှင့် ထပ်တူ",
+     "titleEn": "",
+     "promptMm": "ဘာသာရပ် set နှစ်ခုရဲ့ ပေါင်းလဒ်နဲ့ ထပ်တူကို ခန့်မှန်းပါ။ output ၂ ကြောင်း ထွက်မည်။",
+     "promptEn": "",
+     "starterCode": "a = {1, 2, 3}\nb = {3, 4}\nprint(sorted(a | b))\nprint(sorted(a & b))\n",
+     "solutionCode": "a = {1, 2, 3}\nb = {3, 4}\nprint(sorted(a | b))\nprint(sorted(a & b))\n",
+     "expectedOutput": "[1, 2, 3, 4]\n[3]",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "| က ပေါင်းပြီး ထပ်နေတာ ဖယ်သည်။",
+      "& က နှစ်ခုလုံးမှာ ပါတာပဲ ပေးသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-253",
+     "type": "fix",
+     "titleMm": "ရေတွက်ရာမှာ KeyError",
+     "titleEn": "",
+     "promptMm": "ရောင်းရတဲ့ အကြိမ်ရေ ရေတွက်တဲ့ code က ပထမဆုံးအကြိမ်မှာ error တက်နေသည်။ get() ပုံစံနဲ့ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "counts = {}\nfor item in [\"tea\", \"cake\", \"tea\"]:\n    counts[item] += 1\nprint(counts)\n",
+     "solutionCode": "counts = {}\nfor item in [\"tea\", \"cake\", \"tea\"]:\n    counts[item] = counts.get(item, 0) + 1\nprint(counts)\n",
+     "expectedOutput": "{'tea': 2, 'cake': 1}",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "key မရှိသေးရင် += လုပ်လို့မရပါ။",
+      "counts.get(item, 0) + 1 ပုံစံ သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-254",
+     "type": "fix",
+     "titleMm": "set ကို append လုပ်မိခြင်း",
+     "titleEn": "",
+     "promptMm": "bus လမ်းကြောင်းအသစ် ထည့်ချင်တဲ့ code က error တက်နေသည်။ set အတွက် မှန်တဲ့ method နဲ့ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "routes = {1, 2, 3}\nroutes.append(4)\nprint(sorted(routes))\n",
+     "solutionCode": "routes = {1, 2, 3}\nroutes.add(4)\nprint(sorted(routes))\n",
+     "expectedOutput": "[1, 2, 3, 4]",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "set မှာ append မရှိပါ။",
+      "add() ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-255",
+     "type": "fill",
+     "titleMm": "dict တန်ဖိုး ဖတ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး 'rice' ရဲ့ ဈေးနှုန်းကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "prices = {\"rice\": 3000, \"oil\": 5000}\nprint(prices[____])\n",
+     "solutionCode": "prices = {\"rice\": 3000, \"oil\": 5000}\nprint(prices[\"rice\"])\n",
+     "expectedOutput": "3000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "key ကို စတုရန်းကွင်းထဲ ရေးရသည်။",
+      "ကိုးကားချက်နဲ့ \"rice\" လို့ ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-256",
+     "type": "fill",
+     "titleMm": "set ထပ်တူ သင်္ကေတ",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး နှစ်ခုလုံးမှာ ပါတဲ့ ကိန်းတွေကို စီပြီး print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(sorted(a ____ b))\n",
+     "solutionCode": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(sorted(a & b))\n",
+     "expectedOutput": "[2, 3]",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ထပ်တူရှာတဲ့ သင်္ကေတကို စဉ်းစားပါ။",
+      "& ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-257",
+     "type": "function",
+     "titleMm": "မီနူးဈေးနှုန်း ရှာခြင်း",
+     "titleEn": "",
+     "promptMm": "price_of(menu, item) function ကို ရေးပါ။ item ရဲ့ ဈေးနှုန်းကို return ပြန်ပေးပြီး မရှိရင် 0 ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def price_of(menu, item):\n    return menu.get(item, 0)\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(price_of({'tea': 800, 'cake': 2000}, 'tea'))",
+       "expectedOutput": "800"
+      },
+      {
+       "name": "test-2",
+       "code": "print(price_of({'tea': 800}, 'juice'))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "get() နဲ့ default 0 ပေးပါ။",
+      "KeyError မတက်အောင် ကာကွယ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-258",
+     "type": "function",
+     "titleMm": "စာလုံး အကြိမ်ရေ ရေတွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "count_letters(word) function ကို ရေးပါ။ စာလုံးတစ်လုံးချင်းရဲ့ အကြိမ်ရေကို dict အဖြစ် return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def count_letters(word):\n    counts = {}\n    for ch in word:\n        counts[ch] = counts.get(ch, 0) + 1\n    return counts\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(count_letters('banana'))",
+       "expectedOutput": "{'b': 1, 'a': 3, 'n': 2}"
+      },
+      {
+       "name": "test-2",
+       "code": "print(count_letters('tea'))",
+       "expectedOutput": "{'t': 1, 'e': 1, 'a': 1}"
+      }
+     ],
+     "hintsMm": [
+      "get() ပုံစံနဲ့ ရေတွက်ပါ။",
+      "dict ကို return ပြန်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 3,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-259",
+     "type": "project",
+     "titleMm": "ဆိုင်မီနူး မှာယူမှု စုစုပေါင်း",
+     "titleEn": "",
+     "promptMm": "မီနူး {'tea': 800, 'cake': 2000, 'juice': 2500} ကနေ tea 2 ခွက်နဲ့ cake 1 ခု မှာယူတဲ့ စုစုပေါင်းကို တွက်ပြီး print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "menu = {\"tea\": 800, \"cake\": 2000, \"juice\": 2500}\ntotal = menu[\"tea\"] * 2 + menu[\"cake\"]\nprint(total)\n",
+     "expectedOutput": "3600",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "dict ကနေ ဈေးနှုန်း ယူပါ။",
+      "အရေအတွက်နဲ့ မြှောက်ဖို့ မမေ့ပါနဲ့။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-260",
+     "type": "project",
+     "titleMm": "တက်ရောက်မှု စစ်ဆေးခြင်း",
+     "titleEn": "",
+     "promptMm": "ကျောင်းသားအားလုံး {'Aung', 'Mya', 'Thiri', 'Zaw', 'Nilar'} ထဲက တက်ရောက်သူ {'Aung', 'Thiri', 'Nilar'} ကို နှုတ်ပြီး မလာတဲ့သူတွေကို စီပြီး print ထုတ်ပါ။ ပြီးရင် မလာသူ အရေအတွက်ကိုပါ ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "all_students = {\"Aung\", \"Mya\", \"Thiri\", \"Zaw\", \"Nilar\"}\npresent = {\"Aung\", \"Thiri\", \"Nilar\"}\nabsent = all_students - present\nprint(sorted(absent))\nprint(len(absent))\n",
+     "expectedOutput": "['Mya', 'Zaw']\n2",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "set နှုတ်ခြင်းနဲ့ ကွာခြားချက် ရှာပါ။",
+      "sorted() နဲ့ အစီအစဉ် ချပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -3084,6 +4751,243 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-261",
+     "type": "predict",
+     "titleMm": "recursion အခြေခံ",
+     "titleEn": "",
+     "promptMm": "function က ကိုယ့်ကိုယ်ကို ပြန်ခေါ်တဲ့ recursion ပုံစံ ဖြစ်သည်။ output ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "def countdown(n):\n    if n == 0:\n        return 0\n    return n + countdown(n - 1)\nprint(countdown(4))\n",
+     "solutionCode": "def countdown(n):\n    if n == 0:\n        return 0\n    return n + countdown(n - 1)\nprint(countdown(4))\n",
+     "expectedOutput": "10",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "4 + 3 + 2 + 1 + 0 ကို တွက်ပါ။",
+      "n == 0 ရောက်ရင် ရပ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 3,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-262",
+     "type": "predict",
+     "titleMm": "lambda နဲ့ map ပုံစံ",
+     "titleEn": "",
+     "promptMm": "lambda ကို comprehension ထဲမှာ သုံးထားသည်။ output ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "double = lambda x: x * 2\nprint([double(n) for n in [1, 2, 3]])\n",
+     "solutionCode": "double = lambda x: x * 2\nprint([double(n) for n in [1, 2, 3]])\n",
+     "expectedOutput": "[2, 4, 6]",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "double က ၂ နဲ့ မြှောက်သည်။",
+      "list တစ်ခုချင်းကို သက်ရောက်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-263",
+     "type": "fix",
+     "titleMm": "keyword argument အစီအစဉ်",
+     "titleEn": "",
+     "promptMm": "ပြေစာစာသား ထုတ်တဲ့ function ကို ခေါ်ရာမှာ တန်ဖိုးတွေ လွဲနေသည်။ keyword argument သုံးပြီး ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "def receipt(item, price):\n    return f\"{item}: {price} ကျပ်\"\nprint(receipt(800, \"tea\"))\n",
+     "solutionCode": "def receipt(item, price):\n    return f\"{item}: {price} ကျပ်\"\nprint(receipt(price=800, item=\"tea\"))\n",
+     "expectedOutput": "tea: 800 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "parameter အစီအစဉ်နဲ့ ပေးတဲ့တန်ဖိုး လွဲနေသည်။",
+      "နာမည်တပ်ပြီး ပေးရင် အစီအစဉ် မလိုပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-264",
+     "type": "fix",
+     "titleMm": "recursion ရပ်မသွားခြင်း",
+     "titleEn": "",
+     "promptMm": "factorial တွက်တဲ့ function က မရပ်ဘဲ error တက်နေသည်။ ရပ်ရမယ့် အခြေအနေ (base case) ကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "def factorial(n):\n    if n < 0:\n        return 1\n    return n * factorial(n - 1)\nprint(factorial(5))\n",
+     "solutionCode": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\nprint(factorial(5))\n",
+     "expectedOutput": "120",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "n က 0 ရောက်တဲ့အခါ ဘာဖြစ်သလဲ စဉ်းစားပါ။",
+      "n <= 1 မှာ 1 ပြန်ပေးရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-265",
+     "type": "fill",
+     "titleMm": "function သတ်မှတ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး square function ကို သတ်မှတ်ကာ 6 ရဲ့ နှစ်ထပ်ကိန်းကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "____ square(n):\n    return n * n\nprint(square(6))\n",
+     "solutionCode": "def square(n):\n    return n * n\nprint(square(6))\n",
+     "expectedOutput": "36",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "function သတ်မှတ်တဲ့ keyword ကို စဉ်းစားပါ။",
+      "def ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-266",
+     "type": "fill",
+     "titleMm": "lambda ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး ကိန်းကို 10 ပေါင်းတဲ့ lambda function ဖန်တီးကာ 5 နဲ့ ခေါ်ပြီး print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "add_ten = ____ x: x + 10\nprint(add_ten(5))\n",
+     "solutionCode": "add_ten = lambda x: x + 10\nprint(add_ten(5))\n",
+     "expectedOutput": "15",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "တစ်ကြောင်းတည်း function keyword ကို စဉ်းစားပါ။",
+      "lambda ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-267",
+     "type": "function",
+     "titleMm": "သီးသန့်ကိန်း စစ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "is_prime(n) function ကို ရေးပါ။ n က သီးသန့်ကိန်း (prime) ဖြစ်ရင် True၊ မဟုတ်ရင် False return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, n):\n        if n % i == 0:\n            return False\n    return True\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(is_prime(7))",
+       "expectedOutput": "True"
+      },
+      {
+       "name": "test-2",
+       "code": "print(is_prime(9))",
+       "expectedOutput": "False"
+      },
+      {
+       "name": "test-3",
+       "code": "print(is_prime(2))",
+       "expectedOutput": "True"
+      }
+     ],
+     "hintsMm": [
+      "2 ကနေ n-1 အထိ စားကြည့်ပါ။",
+      "အကြွင်း 0 ဖြစ်ရင် prime မဟုတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 3,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-268",
+     "type": "function",
+     "titleMm": "လစာအခွန် တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "salary_tax(income) function ကို ရေးပါ။ ဝင်ငွေ 500000 အထက်ဆို အပိုငွေရဲ့ 10% ကို အခွန်အဖြစ် return ပြန်ပေးပြီး မဟုတ်ရင် 0 ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def salary_tax(income):\n    if income > 500000:\n        return (income - 500000) * 10 // 100\n    return 0\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(salary_tax(700000))",
+       "expectedOutput": "20000"
+      },
+      {
+       "name": "test-2",
+       "code": "print(salary_tax(400000))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "500000 ကျော်တဲ့အပိုင်းကိုပဲ တွက်ပါ။",
+      "// 100 နဲ့ ကိန်းပြည့် ယူပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-269",
+     "type": "project",
+     "titleMm": "ဂဏန်းတွက်စက် function များ",
+     "titleEn": "",
+     "promptMm": "add နဲ့ multiply function နှစ်ခု သတ်မှတ်ပြီး add(1200, 800) နဲ့ multiply(6, 7) ရလဒ်တွေကို တစ်ကြောင်းစီ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "def add(a, b):\n    return a + b\ndef multiply(a, b):\n    return a * b\nprint(add(1200, 800))\nprint(multiply(6, 7))\n",
+     "expectedOutput": "2000\n42",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "function နှစ်ခု သီးခြား သတ်မှတ်ပါ။",
+      "return သုံးဖို့ မမေ့ပါနဲ့။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-270",
+     "type": "project",
+     "titleMm": "အပူချိန် ပြောင်းလဲ အစီရင်ခံစာ",
+     "titleEn": "",
+     "promptMm": "to_fahrenheit(celsius) function သတ်မှတ်ပြီး 0, 25, 100 ဒီဂရီတွေကို ပြောင်းကာ တစ်ကြောင်းစီ print ထုတ်ပါ။ ပုံသေနည်းက F = C * 9 // 5 + 32 ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "def to_fahrenheit(celsius):\n    return celsius * 9 // 5 + 32\nfor c in [0, 25, 100]:\n    print(to_fahrenheit(c))\n",
+     "expectedOutput": "32\n77\n212",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "loop နဲ့ တန်ဖိုးသုံးခု လှည့်ပါ။",
+      "// 5 နဲ့ ကိန်းပြည့် ယူပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -3461,6 +5365,238 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-271",
+     "type": "predict",
+     "titleMm": "try/except/else/finally အစီအစဉ်",
+     "titleEn": "",
+     "promptMm": "error မဖြစ်တဲ့ အခြေအနေမှာ ဘယ်အပိုင်းတွေ အလုပ်လုပ်မလဲ ခန့်မှန်းပါ။ output ကို ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "try:\n    number = int(\"42\")\nexcept ValueError:\n    print(\"error\")\nelse:\n    print(number)\nfinally:\n    print(\"done\")\n",
+     "solutionCode": "try:\n    number = int(\"42\")\nexcept ValueError:\n    print(\"error\")\nelse:\n    print(number)\nfinally:\n    print(\"done\")\n",
+     "expectedOutput": "42\ndone",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "int(\"42\") က အောင်မြင်သည်။",
+      "finally က အမြဲ အလုပ်လုပ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-272",
+     "type": "predict",
+     "titleMm": "ဂဏန်းပြောင်းမရတဲ့ အခြေအနေ",
+     "titleEn": "",
+     "promptMm": "ဈေးနှုန်းစာသား ပြောင်းမရတဲ့အခါ ဘာထွက်မလဲ ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "price_text = \"abc\"\ntry:\n    price = int(price_text)\n    print(price)\nexcept ValueError:\n    print(\"ဈေးနှုန်း မမှန်ပါ\")\n",
+     "solutionCode": "price_text = \"abc\"\ntry:\n    price = int(price_text)\n    print(price)\nexcept ValueError:\n    print(\"ဈေးနှုန်း မမှန်ပါ\")\n",
+     "expectedOutput": "ဈေးနှုန်း မမှန်ပါ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "int(\"abc\") က ValueError တက်သည်။",
+      "except အပိုင်းကို လုပ်ဆောင်မည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-273",
+     "type": "fix",
+     "titleMm": "file mode မှားခြင်း",
+     "titleEn": "",
+     "promptMm": "မှတ်စုကို file ထဲ ရေးချင်တဲ့ code က error တက်နေသည်။ mode ကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "with open(\"note.txt\", \"r\") as f:\n    f.write(\"မင်္ဂလာပါ\\n\")\nprint(\"ရေးပြီးပြီ\")\n",
+     "solutionCode": "with open(\"note.txt\", \"w\") as f:\n    f.write(\"မင်္ဂလာပါ\\n\")\nprint(\"ရေးပြီးပြီ\")\n",
+     "expectedOutput": "ရေးပြီးပြီ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "\"r\" က ဖတ်ဖို့သက်သက် ဖြစ်သည်။",
+      "ရေးချင်ရင် \"w\" mode သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-274",
+     "type": "fix",
+     "titleMm": "error အမျိုးအစား လွဲဖမ်းခြင်း",
+     "titleEn": "",
+     "promptMm": "သုညနဲ့ စားမိတဲ့ error ကို ဖမ်းချင်တဲ့ code က မဖမ်းနိုင်ဘဲ ရပ်သွားသည်။ except အမျိုးအစားကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "try:\n    result = 100 // 0\n    print(result)\nexcept ValueError:\n    print(\"သုညနဲ့ စားလို့မရပါ\")\n",
+     "solutionCode": "try:\n    result = 100 // 0\n    print(result)\nexcept ZeroDivisionError:\n    print(\"သုညနဲ့ စားလို့မရပါ\")\n",
+     "expectedOutput": "သုညနဲ့ စားလို့မရပါ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "သုညနဲ့ စားရင် ဘယ် error တက်သလဲ စဉ်းစားပါ။",
+      "ZeroDivisionError ကို ဖမ်းရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-275",
+     "type": "fill",
+     "titleMm": "file ဖွင့်တဲ့ keyword",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး note.txt ထဲ 'hello' ရေးကာ 'ပြီးပြီ' လို့ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "____ open(\"note.txt\", \"w\") as f:\n    f.write(\"hello\\n\")\nprint(\"ပြီးပြီ\")\n",
+     "solutionCode": "with open(\"note.txt\", \"w\") as f:\n    f.write(\"hello\\n\")\nprint(\"ပြီးပြီ\")\n",
+     "expectedOutput": "ပြီးပြီ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "file ကို အလိုအလျောက် ပိတ်ပေးတဲ့ keyword ကို စဉ်းစားပါ။",
+      "with ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-276",
+     "type": "fill",
+     "titleMm": "except ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး ဂဏန်းပြောင်းမရရင် 'မမှန်ပါ' လို့ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "try:\n    number = int(\"xyz\")\n    print(number)\n____ ValueError:\n    print(\"မမှန်ပါ\")\n",
+     "solutionCode": "try:\n    number = int(\"xyz\")\n    print(number)\nexcept ValueError:\n    print(\"မမှန်ပါ\")\n",
+     "expectedOutput": "မမှန်ပါ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "error ဖမ်းတဲ့ keyword ကို စဉ်းစားပါ။",
+      "except ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-277",
+     "type": "function",
+     "titleMm": "လုံခြုံစွာ စားခြင်း",
+     "titleEn": "",
+     "promptMm": "safe_divide(a, b) function ကို ရေးပါ။ a ကို b နဲ့ စားတဲ့ ကိန်းပြည့်စားလဒ်ကို return ပြန်ပေးပြီး b က သုညဆိုရင် 0 ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def safe_divide(a, b):\n    try:\n        return a // b\n    except ZeroDivisionError:\n        return 0\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(safe_divide(100, 4))",
+       "expectedOutput": "25"
+      },
+      {
+       "name": "test-2",
+       "code": "print(safe_divide(100, 0))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "try/except နဲ့ ကာကွယ်ပါ။",
+      "ZeroDivisionError ကို ဖမ်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-278",
+     "type": "function",
+     "titleMm": "ဈေးနှုန်း လုံခြုံစွာ ပြောင်းခြင်း",
+     "titleEn": "",
+     "promptMm": "parse_price(text) function ကို ရေးပါ။ စာသားကို ကိန်းပြောင်းပြီး return ပြန်ပေးကာ ပြောင်းမရရင် 0 ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def parse_price(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(parse_price('3500'))",
+       "expectedOutput": "3500"
+      },
+      {
+       "name": "test-2",
+       "code": "print(parse_price('abc'))",
+       "expectedOutput": "0"
+      }
+     ],
+     "hintsMm": [
+      "int() ကို try ထဲ ထားပါ။",
+      "ValueError ဆိုရင် 0 ပြန်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-279",
+     "type": "project",
+     "titleMm": "မှတ်စု file ရေးပြီး ရေတွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "note.txt ထဲကို စာကြောင်း ၃ ကြောင်း ('tea', 'cake', 'juice') ရေးပြီး ပြန်ဖတ်ကာ စာကြောင်းအရေအတွက်ကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "with open(\"note.txt\", \"w\") as f:\n    f.write(\"tea\\n\")\n    f.write(\"cake\\n\")\n    f.write(\"juice\\n\")\nwith open(\"note.txt\") as f:\n    lines = f.readlines()\nprint(len(lines))\n",
+     "expectedOutput": "3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "\"w\" mode နဲ့ အရင် ရေးပါ။",
+      "readlines() နဲ့ ပြန်ဖတ်ပြီး len() ရေပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-280",
+     "type": "project",
+     "titleMm": "ရောင်းအား file စုစုပေါင်း",
+     "titleEn": "",
+     "promptMm": "sales.txt ထဲကို ပမာဏ ၃ ခု (3000, 4500, 2500) တစ်ကြောင်းစီ ရေးပြီး ပြန်ဖတ်ကာ စုစုပေါင်းကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "with open(\"sales.txt\", \"w\") as f:\n    f.write(\"3000\\n\")\n    f.write(\"4500\\n\")\n    f.write(\"2500\\n\")\ntotal = 0\nwith open(\"sales.txt\") as f:\n    for line in f:\n        total += int(line.strip())\nprint(total)\n",
+     "expectedOutput": "10000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဖတ်လာတဲ့စာကြောင်းကို strip ပြီး int() ပြောင်းပါ။",
+      "total ထဲ စုထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -3828,6 +5964,238 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-281",
+     "type": "predict",
+     "titleMm": "floor နှင့် ceil",
+     "titleEn": "",
+     "promptMm": "math module ရဲ့ floor နဲ့ ceil ရလဒ်တွေကို ခန့်မှန်းပါ။ output ၂ ကြောင်း ထွက်မည်။",
+     "promptEn": "",
+     "starterCode": "import math\nprint(math.floor(7.8))\nprint(math.ceil(7.2))\n",
+     "solutionCode": "import math\nprint(math.floor(7.8))\nprint(math.ceil(7.2))\n",
+     "expectedOutput": "7\n8",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "floor က အောက်ကို ချသည်။",
+      "ceil က အပေါ်ကို တင်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-282",
+     "type": "predict",
+     "titleMm": "seed ထားတဲ့ choice",
+     "titleEn": "",
+     "promptMm": "seed ထားလို့ ရွေးချယ်မှုက ပုံသေဖြစ်နေသည်။ output ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "import random\nrandom.seed(7)\nprint(random.choice([\"Aung\", \"Mya\", \"Zaw\"]))\n",
+     "solutionCode": "import random\nrandom.seed(7)\nprint(random.choice([\"Aung\", \"Mya\", \"Zaw\"]))\n",
+     "expectedOutput": "Mya",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "seed တူရင် ရလဒ် တူသည်။",
+      "code ကို စိတ်ထဲက run ကြည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-283",
+     "type": "fix",
+     "titleMm": "import ပုံစံနဲ့ သုံးပုံ လွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "sqrt သုံးချင်တဲ့ code က error တက်နေသည်။ import လုပ်ပုံနဲ့ သုံးပုံ ကိုက်ညီအောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "import math\nprint(sqrt(144))\n",
+     "solutionCode": "import math\nprint(math.sqrt(144))\n",
+     "expectedOutput": "12.0",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "import math လုပ်ထားရင် ရှေ့မှာ math. တပ်ရသည်။",
+      "math.sqrt(144) လို့ ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-284",
+     "type": "fix",
+     "titleMm": "randint အပိုင်းအခြား လွဲခြင်း",
+     "titleEn": "",
+     "promptMm": "အန်စာ 1 ကနေ 6 အထိ ထွက်ရမယ့် code က 0 ပါ ထွက်နိုင်နေသည်။ seed ထားပြီး အပိုင်းအခြားကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "import random\nrandom.seed(3)\nprint(random.randint(0, 6))\n",
+     "solutionCode": "import random\nrandom.seed(3)\nprint(random.randint(1, 6))\n",
+     "expectedOutput": "2",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အန်စာမှာ 0 မရှိပါ။",
+      "randint(1, 6) လို့ ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-285",
+     "type": "fill",
+     "titleMm": "math import ဖြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး 81 ရဲ့ နှစ်ထပ်ကိန်းရင်းကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "____ math\nprint(math.sqrt(81))\n",
+     "solutionCode": "import math\nprint(math.sqrt(81))\n",
+     "expectedOutput": "9.0",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "module ယူသုံးတဲ့ keyword ကို စဉ်းစားပါ။",
+      "import ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-286",
+     "type": "fill",
+     "titleMm": "ရက်စွဲ ကွာခြားချက်",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး ရက်စွဲနှစ်ခုကြား ရက်ပေါင်းကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "from datetime import date\nstart = date(2026, 12, 1)\nend = date(2026, 12, 25)\nprint((end - start).____)\n",
+     "solutionCode": "from datetime import date\nstart = date(2026, 12, 1)\nend = date(2026, 12, 25)\nprint((end - start).days)\n",
+     "expectedOutput": "24",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကွာခြားချက်ကနေ ရက်ပေါင်း ယူတဲ့ attribute ကို စဉ်းစားပါ။",
+      "days ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-287",
+     "type": "function",
+     "titleMm": "အဝိုင်းဧရိယာ function",
+     "titleEn": "",
+     "promptMm": "circle_area(radius) function ကို ရေးပါ။ math.pi သုံးပြီး ဧရိယာကို ဒသမ ၂ နေရာအထိ round လုပ်ကာ return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "import math\ndef circle_area(radius):\n    return round(math.pi * radius * radius, 2)\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(circle_area(7))",
+       "expectedOutput": "153.94"
+      },
+      {
+       "name": "test-2",
+       "code": "print(circle_area(1))",
+       "expectedOutput": "3.14"
+      }
+     ],
+     "hintsMm": [
+      "ဧရိယာ = pi × r × r ဖြစ်သည်။",
+      "round(..., 2) နဲ့ ချိန်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-288",
+     "type": "function",
+     "titleMm": "ရက်ပေါင်း တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "days_between(day1, day2) function ကို ရေးပါ။ 2026 ခုနှစ် ဒီဇင်ဘာလထဲက ရက်နှစ်ရက်ကြား ကွာခြားချက်ကို return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "from datetime import date\ndef days_between(day1, day2):\n    return (date(2026, 12, day2) - date(2026, 12, day1)).days\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(days_between(1, 25))",
+       "expectedOutput": "24"
+      },
+      {
+       "name": "test-2",
+       "code": "print(days_between(24, 31))",
+       "expectedOutput": "7"
+      }
+     ],
+     "hintsMm": [
+      "date နှစ်ခု နှုတ်ပြီး .days ယူပါ။",
+      "အစီအစဉ် မမှားပါစေနဲ့။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-289",
+     "type": "project",
+     "titleMm": "အန်စာ သုံးကြိမ် လှိမ့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "random.seed(10) ထားပြီး အန်စာ (1-6) သုံးကြိမ် လှိမ့်ကာ ရလဒ် list နဲ့ စုစုပေါင်းကို တစ်ကြောင်းစီ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "import random\nrandom.seed(10)\nrolls = [random.randint(1, 6) for _ in range(3)]\nprint(rolls)\nprint(sum(rolls))\n",
+     "expectedOutput": "[5, 1, 4]\n10",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "seed ကို အရင် ထားပါ။",
+      "comprehension နဲ့ သုံးကြိမ် လှိမ့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-290",
+     "type": "project",
+     "titleMm": "လစာရက် ရေတွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "ဒီနေ့ 2026-12-24 ကနေ လစာရက် 2027-01-05 အထိ ကျန်ရက်ပေါင်းကို တွက်ပြီး 'ကျန်ရက် X ရက်' ပုံစံ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "from datetime import date\ntoday = date(2026, 12, 24)\npayday = date(2027, 1, 5)\nprint(f\"ကျန်ရက် {(payday - today).days} ရက်\")\n",
+     "expectedOutput": "ကျန်ရက် 12 ရက်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "date နှစ်ခု နှုတ်ပါ။",
+      "f-string နဲ့ ထုတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -4190,6 +6558,238 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-291",
+     "type": "predict",
+     "titleMm": "ဈေးအလိုက် စီခြင်း",
+     "titleEn": "",
+     "promptMm": "ပစ္စည်းတွေကို ဈေးအလိုက် စီထားသည်။ အသက်သာဆုံးနဲ့ အကြီးဆုံး ပစ္စည်းအမည်ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "products = [(\"rice\", 3000), (\"oil\", 5000), (\"salt\", 800)]\nranked = sorted(products, key=lambda p: p[1])\nprint(ranked[0][0])\nprint(ranked[-1][0])\n",
+     "solutionCode": "products = [(\"rice\", 3000), (\"oil\", 5000), (\"salt\", 800)]\nranked = sorted(products, key=lambda p: p[1])\nprint(ranked[0][0])\nprint(ranked[-1][0])\n",
+     "expectedOutput": "salt\noil",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "key=lambda p: p[1] က ဈေးအပေါ် စီသည်။",
+      "[0] က အသက်သာဆုံး ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-292",
+     "type": "predict",
+     "titleMm": "စစ်ထုတ်ပြီး ရေတွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "အောင်သူအရေအတွက်နဲ့ အောင်မှတ်စာရင်းကို ခန့်မှန်းပါ။ output ၂ ကြောင်း ထွက်မည်။",
+     "promptEn": "",
+     "starterCode": "scores = [35, 80, 42, 90, 38]\npassed = [s for s in scores if s >= 40]\nprint(len(passed))\nprint(passed)\n",
+     "solutionCode": "scores = [35, 80, 42, 90, 38]\npassed = [s for s in scores if s >= 40]\nprint(len(passed))\nprint(passed)\n",
+     "expectedOutput": "3\n[80, 42, 90]",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "40 နဲ့အထက်တွေပဲ ကျန်သည်။",
+      "အစီအစဉ်က မူရင်းအတိုင်း ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-293",
+     "type": "fix",
+     "titleMm": "အများဆုံး key မှားခြင်း",
+     "titleEn": "",
+     "promptMm": "အမှတ်အများဆုံး ကျောင်းသား ရှာချင်တဲ့ code က အမည်အက္ခရာအလိုက် နောက်ဆုံးသူကို ပြနေသည်။ key ကို ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "scores = {\"Aung\": 80, \"Mya\": 95, \"Zaw\": 70}\nprint(max(scores))\n",
+     "solutionCode": "scores = {\"Aung\": 80, \"Mya\": 95, \"Zaw\": 70}\nprint(max(scores, key=scores.get))\n",
+     "expectedOutput": "Mya",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "key မပေးရင် အမည်တွေအပေါ် နှိုင်းယှဉ်သည်။",
+      "key=scores.get နဲ့ အမှတ်အပေါ် နှိုင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-294",
+     "type": "fix",
+     "titleMm": "အုပ်စုဖွဲ့ စုရာမှာ KeyError",
+     "titleEn": "",
+     "promptMm": "အမျိုးအစားအလိုက် ရောင်းအား စုတဲ့ code က error တက်နေသည်။ get() ပုံစံနဲ့ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "sales = [(\"food\", 3000), (\"drink\", 1500), (\"food\", 2000)]\ntotals = {}\nfor cat, amount in sales:\n    totals[cat] += amount\nprint(totals)\n",
+     "solutionCode": "sales = [(\"food\", 3000), (\"drink\", 1500), (\"food\", 2000)]\ntotals = {}\nfor cat, amount in sales:\n    totals[cat] = totals.get(cat, 0) + amount\nprint(totals)\n",
+     "expectedOutput": "{'food': 5000, 'drink': 1500}",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "key အသစ်မှာ += လုပ်လို့မရပါ။",
+      "get(cat, 0) ပုံစံ သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-295",
+     "type": "fill",
+     "titleMm": "ပြောင်းပြန် စီခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး အမှတ်တွေကို အကြီးကနေ အငယ် စီကာ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "scores = [70, 95, 60]\nprint(sorted(scores, ____=True))\n",
+     "solutionCode": "scores = [70, 95, 60]\nprint(sorted(scores, reverse=True))\n",
+     "expectedOutput": "[95, 70, 60]",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပြောင်းပြန်စီတဲ့ parameter ကို စဉ်းစားပါ။",
+      "reverse=True လို့ ရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-296",
+     "type": "fill",
+     "titleMm": "ပေါင်းလဒ် comprehension",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး ဈေးနှုန်းအားလုံး ပေါင်းလဒ်ကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "prices = [1000, 2500, 3000]\nprint(____(prices))\n",
+     "solutionCode": "prices = [1000, 2500, 3000]\nprint(sum(prices))\n",
+     "expectedOutput": "6500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အားလုံးပေါင်းတဲ့ function ကို စဉ်းစားပါ။",
+      "sum() ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-297",
+     "type": "function",
+     "titleMm": "အမှတ်အများဆုံးသူ ရှာခြင်း",
+     "titleEn": "",
+     "promptMm": "top_student(records) function ကို ရေးပါ။ (အမည်, အမှတ်) အတွဲစာရင်းထဲက အမှတ်အများဆုံးသူရဲ့ အမည်ကို return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def top_student(records):\n    return max(records, key=lambda r: r[1])[0]\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(top_student([('Aung', 80), ('Mya', 95), ('Zaw', 70)]))",
+       "expectedOutput": "Mya"
+      },
+      {
+       "name": "test-2",
+       "code": "print(top_student([('Thiri', 60)]))",
+       "expectedOutput": "Thiri"
+      }
+     ],
+     "hintsMm": [
+      "max() မှာ key=lambda r: r[1] ပေးပါ။",
+      "ရလာတဲ့အတွဲရဲ့ [0] က အမည်ဖြစ်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 3,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-298",
+     "type": "function",
+     "titleMm": "အမျိုးအစားအလိုက် ရောင်းအား",
+     "titleEn": "",
+     "promptMm": "sales_by_category(rows) function ကို ရေးပါ။ (အမျိုးအစား, ပမာဏ) အတွဲစာရင်းကို အမျိုးအစားအလိုက် စုစုပေါင်း dict အဖြစ် return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def sales_by_category(rows):\n    totals = {}\n    for cat, amount in rows:\n        totals[cat] = totals.get(cat, 0) + amount\n    return totals\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(sales_by_category([('food', 3000), ('drink', 1500), ('food', 2000)]))",
+       "expectedOutput": "{'food': 5000, 'drink': 1500}"
+      },
+      {
+       "name": "test-2",
+       "code": "print(sales_by_category([]))",
+       "expectedOutput": "{}"
+      }
+     ],
+     "hintsMm": [
+      "get() ပုံစံနဲ့ စုပါ။",
+      "အလွတ်စာရင်းဆိုရင် {} ရမည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 3,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-299",
+     "type": "project",
+     "titleMm": "ဆိုင် ရောင်းအားအစီရင်ခံစာ",
+     "titleEn": "",
+     "promptMm": "ရောင်းအား [('food', 3000), ('drink', 1500), ('food', 2000), ('drink', 500)] ကနေ အမျိုးအစားအလိုက် စုစုပေါင်း dict နဲ့ အရောင်းအကောင်းဆုံး အမျိုးအစားကို တစ်ကြောင်းစီ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "sales = [(\"food\", 3000), (\"drink\", 1500), (\"food\", 2000), (\"drink\", 500)]\ntotals = {}\nfor cat, amount in sales:\n    totals[cat] = totals.get(cat, 0) + amount\nprint(totals)\nprint(max(totals, key=totals.get))\n",
+     "expectedOutput": "{'food': 5000, 'drink': 2000}\nfood",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "get() ပုံစံနဲ့ စုပါ။",
+      "max() မှာ key=totals.get ပေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-300",
+     "type": "project",
+     "titleMm": "အတန်း အဆင့်ခွဲခြမ်းမှု",
+     "titleEn": "",
+     "promptMm": "အမှတ်စာရင်း [95, 82, 67, 45, 30, 78] ကနေ A (80 နဲ့အထက်), B (60-79), C (40-59), D (40 အောက်) အရေအတွက်တွေကို တစ်ကြောင်းစီ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "scores = [95, 82, 67, 45, 30, 78]\nprint(len([s for s in scores if s >= 80]))\nprint(len([s for s in scores if 60 <= s < 80]))\nprint(len([s for s in scores if 40 <= s < 60]))\nprint(len([s for s in scores if s < 40]))\n",
+     "expectedOutput": "2\n2\n1\n1",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "comprehension နဲ့ အဆင့်တစ်ခုချင်း ရေပါ။",
+      "အပိုင်းအခြား နှိုင်းယှဉ်မှု 60 <= s < 80 သုံးနိုင်သည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true
     }
    ]
   },
@@ -4582,6 +7182,243 @@
      "lessonUrl": "https://www.atuthin.com/python",
      "difficulty": 3,
      "contentType": "project"
+    },
+    {
+     "id": "py-301",
+     "type": "predict",
+     "titleMm": "ဂဏန်းတွက်စက် function ရလဒ်",
+     "titleEn": "",
+     "promptMm": "function နှစ်ခု ပေါင်းသုံးထားသည်။ output ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "def add(a, b):\n    return a + b\ndef multiply(a, b):\n    return a * b\nprint(add(multiply(3, 4), 5))\n",
+     "solutionCode": "def add(a, b):\n    return a + b\ndef multiply(a, b):\n    return a * b\nprint(add(multiply(3, 4), 5))\n",
+     "expectedOutput": "17",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အတွင်း function က အရင် အလုပ်လုပ်သည်။",
+      "3 * 4 = 12 ပြီးမှ 5 ပေါင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-302",
+     "type": "predict",
+     "titleMm": "Quiz အမှတ်တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "အဖြေစာရင်းနှစ်ခု တိုက်စစ်ပြီး အမှတ်တွက်ထားသည်။ output ကို ခန့်မှန်းပါ။",
+     "promptEn": "",
+     "starterCode": "answers = [\"a\", \"b\", \"c\", \"d\"]\ncorrect = [\"a\", \"c\", \"c\", \"d\"]\nscore = 0\nfor i in range(4):\n    if answers[i] == correct[i]:\n        score += 1\nprint(score)\n",
+     "solutionCode": "answers = [\"a\", \"b\", \"c\", \"d\"]\ncorrect = [\"a\", \"c\", \"c\", \"d\"]\nscore = 0\nfor i in range(4):\n    if answers[i] == correct[i]:\n        score += 1\nprint(score)\n",
+     "expectedOutput": "3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "နေရာတူ အဖြေတွေ တိုက်စစ်သည်။",
+      "တူတာတွေကို ရေတွက်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true
+    },
+    {
+     "id": "py-303",
+     "type": "fix",
+     "titleMm": "ပြေစာ စုစုပေါင်း bug",
+     "titleEn": "",
+     "promptMm": "ပြေစာစုစုပေါင်း တွက်တဲ့ code က အရေအတွက်ကို ထည့်မတွက်ထားဘူး။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "items = [(\"tea\", 800, 2), (\"cake\", 2000, 3)]\ntotal = 0\nfor name, price, qty in items:\n    total += price\nprint(total)\n",
+     "solutionCode": "items = [(\"tea\", 800, 2), (\"cake\", 2000, 3)]\ntotal = 0\nfor name, price, qty in items:\n    total += price * qty\nprint(total)\n",
+     "expectedOutput": "7600",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "qty ကို မသုံးထားတာ သတိပြုပါ။",
+      "price * qty ကို ပေါင်းထည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-304",
+     "type": "fix",
+     "titleMm": "stock တိုးသွားတဲ့ bug",
+     "titleEn": "",
+     "promptMm": "ရောင်းပြီးရင် stock လျော့ရမယ့် code က တိုးနေသည်။ ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "stock = {\"tea\": 50, \"cake\": 20}\nsold = 5\nstock[\"tea\"] += sold\nprint(stock[\"tea\"])\n",
+     "solutionCode": "stock = {\"tea\": 50, \"cake\": 20}\nsold = 5\nstock[\"tea\"] -= sold\nprint(stock[\"tea\"])\n",
+     "expectedOutput": "45",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ရောင်းရင် လက်ကျန် လျော့သွားရမည်။",
+      "+= အစား -= သုံးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true
+    },
+    {
+     "id": "py-305",
+     "type": "fill",
+     "titleMm": "ဘေလ်ခွဲရှင်းခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး စုစုပေါင်း 45000 ကို လူ 5 ယောက် ခွဲရှင်းကာ တစ်ယောက်စာကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "total = 45000\npeople = 5\nprint(total ____ people)\n",
+     "solutionCode": "total = 45000\npeople = 5\nprint(total // people)\n",
+     "expectedOutput": "9000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ကိန်းပြည့်စားလဒ် လိုချင်သည်။",
+      "// ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-306",
+     "type": "fill",
+     "titleMm": "နောက်ကျဒဏ်ငွေ တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "____ နေရာကို ဖြည့်ပြီး နောက်ကျ 6 ရက်အတွက် တစ်ရက် 200 ကျပ်နှုန်း ဒဏ်ငွေကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "late_days = 6\nfine_per_day = 200\nprint(late_days ____ fine_per_day)\n",
+     "solutionCode": "late_days = 6\nfine_per_day = 200\nprint(late_days * fine_per_day)\n",
+     "expectedOutput": "1200",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ရက်နဲ့ နှုန်းကို မြှောက်ရမည်။",
+      "* ကို သုံးရသည်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "pro": true
+    },
+    {
+     "id": "py-307",
+     "type": "function",
+     "titleMm": "Taxi ခ တွက်ခြင်း",
+     "titleEn": "",
+     "promptMm": "taxi_fare(km) function ကို ရေးပါ။ အခြေခံခ 2000 ကျပ်နဲ့ တစ်ကီလိုမီတာ 800 ကျပ်နှုန်း ပေါင်းပြီး return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def taxi_fare(km):\n    return 2000 + km * 800\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(taxi_fare(5))",
+       "expectedOutput": "6000"
+      },
+      {
+       "name": "test-2",
+       "code": "print(taxi_fare(0))",
+       "expectedOutput": "2000"
+      }
+     ],
+     "hintsMm": [
+      "အခြေခံခကို အရင် ထားပါ။",
+      "km * 800 ကို ပေါင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-308",
+     "type": "function",
+     "titleMm": "အမှတ်ကနေ အဆင့်သတ်မှတ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "grade_letter(score) function ကို ရေးပါ။ 90 နဲ့အထက် A၊ 75 နဲ့အထက် B၊ 60 နဲ့အထက် C၊ 40 နဲ့အထက် D၊ ကျန်တာ F return ပြန်ပေးရမည်။",
+     "promptEn": "",
+     "starterCode": "# function ကို ဒီမှာ ရေးပါ\n",
+     "solutionCode": "def grade_letter(score):\n    if score >= 90:\n        return \"A\"\n    elif score >= 75:\n        return \"B\"\n    elif score >= 60:\n        return \"C\"\n    elif score >= 40:\n        return \"D\"\n    else:\n        return \"F\"\n",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [
+      {
+       "name": "test-1",
+       "code": "print(grade_letter(95))",
+       "expectedOutput": "A"
+      },
+      {
+       "name": "test-2",
+       "code": "print(grade_letter(60))",
+       "expectedOutput": "C"
+      },
+      {
+       "name": "test-3",
+       "code": "print(grade_letter(30))",
+       "expectedOutput": "F"
+      }
+     ],
+     "hintsMm": [
+      "အကြီးဆုံးအခြေအနေကနေ စစ်ပါ။",
+      "elif အစီအစဉ် မှန်ပါစေ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "write-function",
+     "pro": true
+    },
+    {
+     "id": "py-309",
+     "type": "project",
+     "titleMm": "စာအုပ်ငှား စနစ်",
+     "titleEn": "",
+     "promptMm": "စာအုပ်လက်ကျန် {'Python': 3, 'Math': 2} ကနေ Python တစ်အုပ် ငှားပြီး Math တစ်အုပ် ပြန်အပ်ကာ နောက်ဆုံး လက်ကျန် dict နဲ့ စုစုပေါင်းစာအုပ်အရေအတွက်ကို print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "books = {\"Python\": 3, \"Math\": 2}\nbooks[\"Python\"] -= 1\nbooks[\"Math\"] += 1\nprint(books)\nprint(sum(books.values()))\n",
+     "expectedOutput": "{'Python': 2, 'Math': 3}\n5",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ငှားရင် လျော့၊ ပြန်အပ်ရင် တိုးသည်။",
+      "sum(books.values()) နဲ့ စုစုပေါင်း ရှာပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
+    },
+    {
+     "id": "py-310",
+     "type": "project",
+     "titleMm": "ငွေလွှဲခ တွက်စက် အစီရင်ခံစာ",
+     "titleEn": "",
+     "promptMm": "လွှဲငွေ 200000 ကျပ်အတွက် ဝန်ဆောင်ခ 1% နဲ့ အပိုခ 500 ကျပ် ပေါင်းပြီး စုစုပေါင်း ပေးရမယ့်ငွေကို f-string နဲ့ 'စုစုပေါင်း X ကျပ်' ပုံစံ print ထုတ်ပါ။",
+     "promptEn": "",
+     "starterCode": "# ဒီနေရာကနေ စရေးပါ\n",
+     "solutionCode": "amount = 200000\nfee = amount * 1 // 100 + 500\nprint(f\"စုစုပေါင်း {amount + fee} ကျပ်\")\n",
+     "expectedOutput": "စုစုပေါင်း 202500 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "1% ကို amount * 1 // 100 နဲ့ ရှာပါ။",
+      "လွှဲငွေနဲ့ ဝန်ဆောင်ခ ပေါင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/python",
+     "difficulty": 2,
+     "contentType": "project",
+     "pro": true
     }
    ]
   }
