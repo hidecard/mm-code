@@ -14,7 +14,7 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51578452171
+          run-id: 51604166685
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -29,29 +29,24 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: Mm Code v1.1.0
+          tag_name: v1.2.0
+          name: Mm Code v1.2.0
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
           body: |
-            Mm Code v1.1.0 — reference-editor upgrade (Acode / Spck / QuickEdit / VS Code).
+            Mm Code v1.2.0 — Pro lessons + more exercises.
 
             ## New
-            - Open-file tabs + file explorer drawer (dirty dot, close confirm)
-            - Find & replace + go to line
-            - Editor themes: Tokyo Night, Dark+, Monokai, GitHub Light; font size, word wrap, tab size settings
-            - Auto-save + session restore (tabs and cursor)
-            - Current-line, bracket-match and indent-guide highlighting
-            - Console panel resize/collapse/copy/clear + status bar (line:col)
-            - Shortcuts Ctrl+S/F/H/G, comment/duplicate/delete line
-            - 472 snippets with search ranking, more Emmet (div.container, ul>li*3)
+            - 114 in-app lessons (38 free / 76 Pro): step-by-step Burmese, runnable example with Run in editor, common mistake, checkpoint
+            - Exercises 460 -> 840 (460 free / 380 Pro), all solutions run-verified
+            - Lesson progress, Pro badges and licence gating
 
             ## Downloads
             - Android: mm-code-android-apk.zip (APK inside, debug-signed)
             - Windows: mm-code-windows.zip (WebView2 runtime required)
-            - macOS: mm-code-macos.zip (unsigned; right-click → Open on first launch)
+            - macOS: mm-code-macos.zip (unsigned; right-click -> Open on first launch)
 
-            Free editor and runner, 460 Burmese exercises. No account, no ads, offline. Lessons: atuthin.com
+            Free editor and runner. No account, no ads, offline. Lessons: atuthin.com
