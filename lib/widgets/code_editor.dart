@@ -936,7 +936,9 @@ class _CodeEditorState extends State<CodeEditor> {
     if (widget.readOnly) return KeyEventResult.ignored;
     if ((event is KeyDownEvent || event is KeyRepeatEvent) &&
         (event.logicalKey == LogicalKeyboardKey.enter ||
-            event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
+            event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+            event.character == '\n' ||
+            event.character == '\r')) {
       // A modified Enter (Ctrl/Cmd+Enter etc.) is not a newline.
       final HardwareKeyboard keyboard = HardwareKeyboard.instance;
       if (keyboard.isControlPressed ||
@@ -1052,6 +1054,16 @@ class _CodeEditorState extends State<CodeEditor> {
   void _onControllerChanged() {
     if (_applyingTransform) return;
     final TextEditingValue newValue = widget.controller.value;
+    // IME composing (Myanmar keyboards compose multi-codepoint
+    // syllables): never rewrite the value mid-composition — doing
+    // so drops the composing region and typing/Enter breaks
+    // (Smith phone v1.3.0). The committed value is handled on the
+    // next change, when composing has collapsed.
+    if (newValue.composing.isValid && !newValue.composing.isCollapsed) {
+      _lastValue = newValue;
+      widget.onChanged?.call(newValue.text);
+      return;
+    }
     final TextEditingValue oldValue = _lastValue;
     if (newValue.text == oldValue.text) {
       _lastValue = newValue;
