@@ -14,6 +14,21 @@ screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ
 
 ## Changelog
 
+- **v1.1.0** — reference-editor upgrade (Acode/Spck/QuickEdit/VS Code
+  standard): open project files as tabs with dirty dots + close,
+  file explorer drawer, find & replace with match count, go to line,
+  editor themes (Tokyo Night/Dark+/Monokai/GitHub Light), font size,
+  word wrap, line numbers and tab size settings (persisted),
+  current-line highlight, bracket-match highlight, indent guides,
+  auto-save (debounced) + session restore (open tabs/cursor),
+  resizable/collapsible console with copy/clear, status bar
+  (file/language/Ln:Col/UTF-8/dirty), desktop shortcuts
+  (Ctrl+S/F/H/G, Ctrl+/ comment, Ctrl+D duplicate line) and
+  comment/duplicate/delete-line actions, 472 snippets with
+  substring/fuzzy suggestion search. Code folding ranges are
+  computed/tested but folding UI is not enabled yet (TextField
+  cannot hide lines safely).
+
 - **v1.0.3** — native WebView dialog fix: preview prompt()/alert()/
   confirm() are bridged in-app (prompt → pinned input bar, confirm →
   OK/Cancel dialog, alert → console pane; collect-and-re-run like
