@@ -14,7 +14,7 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51471649394
+          run-id: 51481833145
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -29,30 +29,28 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.1
-          name: Mm Code v1.0.1
+          tag_name: v1.0.2
+          name: Mm Code v1.0.2
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
           body: |
-            Mm Code v1.0.1 — editor fix + VS Code-style autocomplete.
+            Mm Code v1.0.2 — VS Code-style language pages.
 
             ## Fixed
-            - Code editor typing on Android: tap anywhere to focus, keyboard no longer squeezes the editor
-            - prompt() / input() now show a pinned input bar under the Run button instead of hiding in the console
+            - Enter key now always starts a new line (plus an Enter button in the symbol row)
+            - New file button works: name + language dialog, blank file opens ready to write
 
             ## New
-            - VS Code-style autocomplete suggestion bar: Python, JavaScript, SQL snippets
-            - HTML Emmet: type h1, ul>li, ! and expand; HTML tag auto-close
-            - CSS property suggestions inside style blocks
-            - Output panel appears only after pressing Run
-            - Lessons grouped by chapter with exercises listed individually (460 total)
+            - VS Code-style file tabs: main.py | script.js | index.html | style.css | query.sql — each language its own page
+            - Syntax suggestions strictly per language: HTML only in HTML, CSS only in CSS, Python only in Python
+            - Output/preview appears only after pressing Run/Preview, hides again when you edit
 
             ## Downloads
             - Android: mm-code-android-apk.zip (APK inside, debug-signed)
             - Windows: mm-code-windows.zip (WebView2 runtime required)
             - macOS: mm-code-macos.zip (unsigned; right-click → Open on first launch)
 
-            Free editor and runner. No account, no ads, no network needed. Lessons: atuthin.com
+            Free editor and runner, 460 Burmese exercises. No account, no ads, offline. Lessons: atuthin.com
