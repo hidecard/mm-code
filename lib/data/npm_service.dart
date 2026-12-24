@@ -52,6 +52,7 @@ class NpmService {
     ];
     final written = <String, String>{};
     final installed = <String>[];
+    String? resolvedVersion;
     final queue = <(NpmSpec, int)>[(spec, 0)];
     final seen = <String>{};
 
@@ -71,6 +72,9 @@ class NpmService {
       }
       written[current.vendorPath] = code;
       installed.add(current.name);
+      if (current.name == spec.name) {
+        resolvedVersion = resolvedBundleVersion(code, current.name);
+      }
       log.add('✓ ${current.name} (${(code.length / 1024).toStringAsFixed(0)} KB) '
           '→ ${current.vendorPath}');
 
@@ -95,7 +99,11 @@ class NpmService {
       projectFiles['package.json'],
       spec,
       projectName,
+      resolvedVersion: resolvedVersion,
     );
+    log.add('package.json dependencies ထဲ ${spec.name}'
+        '${resolvedVersion == null ? '' : '@^$resolvedVersion'} '
+        'ထည့်ပြီးပါပြီ (package.json updated)');
     log.add('ပြီးပါပြီ — import ... from \'${spec.name}\' လို့ သုံးလို့ရပါပြီ။ '
         '(Installed. Works offline now.)');
     return NpmInstallOutcome(
