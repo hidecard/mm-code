@@ -162,9 +162,28 @@ String npmRootName(String specifier) {
   return parts.first;
 }
 
+/// Actual version inside a downloaded bundle, from the jsDelivr
+/// header (`Original file: /npm/axios@1.23.0/index.js`) or an
+/// esm.sh banner. Null when the bundle carries no version.
+String? resolvedBundleVersion(String bundleCode, String packageName) {
+  final header = bundleCode.length > 2000
+      ? bundleCode.substring(0, 2000)
+      : bundleCode;
+  final match = RegExp(
+    r'Original file: /npm/' +
+        RegExp.escape(packageName) +
+        r'@([0-9][0-9A-Za-z.+-]*)/',
+  ).firstMatch(header);
+  return match?.group(1);
+}
+
 /// package.json content with [spec] recorded in dependencies,
 /// preserving other fields of an existing package.json.
-String mergePackageJson(String? existing, NpmSpec spec, String projectName) {
+/// [resolvedVersion] (from the downloaded bundle) wins over the
+/// requested spec, so `npm install axios` records `^1.23.0`,
+/// not `*` (Smith v1.3.1).
+String mergePackageJson(String? existing, NpmSpec spec, String projectName,
+    {String? resolvedVersion}) {
   Map<String, dynamic> root = {};
   if (existing != null && existing.trim().isNotEmpty) {
     try {
@@ -185,7 +204,8 @@ String mergePackageJson(String? existing, NpmSpec spec, String projectName) {
       deps['${e.key}'] = e.value;
     }
   }
-  deps[spec.name] = spec.version == null ? '*' : '^${spec.version}';
+  final version = resolvedVersion ?? spec.version;
+  deps[spec.name] = version == null ? '*' : '^$version';
   final sortedKeys = deps.keys.toList()..sort();
   root['dependencies'] = {for (final k in sortedKeys) k: deps[k]};
   return '${const JsonEncoder.withIndent('  ').convert(root)}\n';
@@ -303,14 +323,20 @@ String rewriteNpmImports(String code) {
   var out = code.replaceAllMapped(_importFromPattern, (match) {
     final specifier = match.group(2)!;
     if (specifier.startsWith('.') || specifier.startsWith('/')) {
-      return match.group(0)!;
+      // Relative import (./App.jsx, ../components/X): the preview
+      // runs the entry file in one classic script, so the import
+      // declaration itself must go (it is a SyntaxError there).
+      // Components defined in the same file keep working; a truly
+      // external component surfaces as a visible ReferenceError.
+      return '// (relative import stripped for preview: $specifier)';
     }
     return _importClauseToJs(match.group(1)!, _moduleExpr(specifier));
   });
   out = out.replaceAllMapped(_importSideEffectPattern, (match) {
     final specifier = match.group(1)!;
     if (specifier.startsWith('.') || specifier.startsWith('/')) {
-      return match.group(0)!;
+      // e.g. import './index.css' — CSS is inlined by the caller.
+      return '// (relative import stripped for preview: $specifier)';
     }
     // Evaluating the expression loads (and validates) the package.
     return 'void (${_moduleExpr(specifier)});';
@@ -335,6 +361,25 @@ String wrapVendorBundle(String name, String code) {
   js = js.replaceAllMapped(
     RegExp(r'\bexport\s+default\s+'),
     (_) => '__exports.default = ',
+  );
+  // export { a, b as c } from 'pkg'  (re-export; before plain {})
+  js = js.replaceAllMapped(
+    RegExp(r'''\bexport\s*\{([^}]*)\}\s*from\s*["']([^"']+)["'];?'''),
+    (m) {
+      final expr = _moduleExpr(m.group(2)!);
+      final parts = m.group(1)!.split(',').map((e) => e.trim()).where(
+            (e) => e.isNotEmpty,
+          );
+      return parts.map((part) {
+        final as =
+            RegExp(r'^([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)$')
+                .firstMatch(part);
+        if (as != null) {
+          return '__exports.${as.group(2)} = ($expr).${as.group(1)};';
+        }
+        return '__exports.$part = ($expr).$part;';
+      }).join('\n');
+    },
   );
   // export { a, b as c, d as default };
   js = js.replaceAllMapped(
@@ -407,13 +452,116 @@ String buildNpmRegistryJs(Map<String, String> bundles) {
 /// bare imports to rewrite... imports of missing packages still
 /// rewrite to the clear "not installed" error.
 String applyNpmImports(String code, Map<String, String> bundles) {
-  final hasBareImport = _importFromPattern.hasMatch(code) ||
-      _importSideEffectPattern.hasMatch(code);
-  if (bundles.isEmpty && !hasBareImport) return code;
+  final stripped = stripModuleExports(code);
+  final hasBareImport = _importFromPattern.hasMatch(stripped) ||
+      _importSideEffectPattern.hasMatch(stripped);
+  if (bundles.isEmpty && !hasBareImport) return stripped;
   final registry = bundles.isEmpty
       ? 'const __mmNpm = {};\n'
       : buildNpmRegistryJs(bundles);
-  return '$registry${rewriteNpmImports(code)}';
+  return '$registry${rewriteNpmImports(stripped)}';
+}
+
+/// Strip ES-module `export` syntax from learner entry/component
+/// code so it can run in the preview's classic script (Smith
+/// phone v1.3.2: src/App.jsx with `export default App` ->
+/// SyntaxError: Unexpected token 'export').
+///
+///  * `export default function App() {}` -> declaration kept,
+///    `__mmDefaultExport` alias appended
+///  * `export default <expr>;` -> `const __mmDefaultExport = <expr>;`
+///  * `export const/function/class NAME` -> declaration kept
+///  * `export { a, b as default };` -> removed / alias
+///  * `export { a } from 'pkg'` -> const read from the registry
+///  * `export * from 'pkg'` -> side-effect load only
+String stripModuleExports(String code) {
+  var js = code;
+  String? defaultName;
+
+  // export { a, b as c } from 'pkg'
+  js = js.replaceAllMapped(
+    RegExp(r'''^[ \t]*export[ \t]*\{([^}]*)\}[ \t]*from[ \t]*["']([^"']+)["'];?[ \t]*$''',
+        multiLine: true),
+    (m) {
+      final specifier = m.group(2)!;
+      if (specifier.startsWith('.') || specifier.startsWith('/')) {
+        return '// (re-export stripped for preview: $specifier)';
+      }
+      return _importClauseToJs('{${m.group(1)}}', _moduleExpr(specifier));
+    },
+  );
+  // export * as ns from 'pkg' / export * from 'pkg'
+  js = js.replaceAllMapped(
+    RegExp(r'''^[ \t]*export[ \t]+\*(?:[ \t]+as[ \t]+([A-Za-z_$][\w$]*))?[ \t]+from[ \t]*["']([^"']+)["'];?[ \t]*$''',
+        multiLine: true),
+    (m) {
+      final specifier = m.group(2)!;
+      if (specifier.startsWith('.') || specifier.startsWith('/')) {
+        return '// (re-export stripped for preview: $specifier)';
+      }
+      final expr = _moduleExpr(specifier);
+      final ns = m.group(1);
+      return ns == null ? 'void ($expr);' : 'const $ns = $expr;';
+    },
+  );
+  // export default function/class/async function NAME
+  js = js.replaceAllMapped(
+    RegExp(r'^[ \t]*export[ \t]+default[ \t]+(async[ \t]+function|function|class)[ \t]+([A-Za-z_$][\w$]*)',
+        multiLine: true),
+    (m) {
+      defaultName = m.group(2);
+      return '${m.group(1)} ${m.group(2)}';
+    },
+  );
+  // export default function/class (anonymous) -> const App =
+  js = js.replaceAllMapped(
+    RegExp(r'^[ \t]*export[ \t]+default[ \t]+(async[ \t]+function|function|class)(?=[ \t]*[(<{])',
+        multiLine: true),
+    (m) => 'const App = ${m.group(1)}',
+  );
+  // export default <expr>
+  js = js.replaceAllMapped(
+    RegExp(r'^[ \t]*export[ \t]+default[ \t]+', multiLine: true),
+    (_) => 'const __mmDefaultExport = ',
+  );
+  // export { a, b as c, d as default };
+  js = js.replaceAllMapped(
+    RegExp(r'^[ \t]*export[ \t]*\{([^}]*)\}[ \t]*;?[ \t]*$', multiLine: true),
+    (m) {
+      final out = <String>[];
+      for (final part in m.group(1)!.split(',').map((e) => e.trim())) {
+        if (part.isEmpty) continue;
+        final as =
+            RegExp(r'^([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)$')
+                .firstMatch(part);
+        if (as != null && as.group(2) == 'default') {
+          out.add('const __mmDefaultExport = ${as.group(1)};');
+        }
+        // Named local exports need no code in a classic script.
+      }
+      return out.join('\n');
+    },
+  );
+  // export const/let/var/function/class/async function NAME
+  js = js.replaceAllMapped(
+    RegExp(r'^[ \t]*export[ \t]+(?=(?:const|let|var|function|class|async[ \t]+function)\b)',
+        multiLine: true),
+    (_) => '',
+  );
+  if (defaultName != null) {
+    js = '$js\nconst __mmDefaultExport = $defaultName;\n';
+  }
+  return js;
+}
+
+/// Registry prelude to place BEFORE learner code: vendor bundles,
+/// or an empty registry when learner code imports a package that
+/// is not installed (so the clear not-installed error can throw).
+String npmRegistryPrelude(String learnerCode, Map<String, String> bundles) {
+  if (bundles.isNotEmpty) return buildNpmRegistryJs(bundles);
+  final hasBareImport = _importFromPattern.hasMatch(learnerCode) ||
+      _importSideEffectPattern.hasMatch(learnerCode);
+  return hasBareImport ? 'const __mmNpm = {};\n' : '';
 }
 
 /// Burmese explanation for a real npm download error, or ''.

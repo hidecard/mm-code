@@ -360,7 +360,7 @@ class _Transformer {
 
   void _copyNumber() {
     final start = pos;
-    if (_ch == '0' && 'xXbBoO'.contains(_chAt(pos + 1))) {
+    if (_ch == '0' && pos + 1 < src.length && 'xXbBoO'.contains(_chAt(pos + 1))) {
       pos += 2;
       while (!_eof && (_isIdentChar(_ch))) {
         pos++;
