@@ -42,6 +42,20 @@ class SymbolRow extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           children: <Widget>[
+            _SymbolButton(
+              tooltip: 'Enter — new line (စာကြောင်းအသစ်)',
+              onTap: () =>
+                  _apply((TextEditingValue v) => handleNewline(v)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(Icons.keyboard_return, size: 20, color: foreground),
+                  const SizedBox(width: 2),
+                  Text('Enter',
+                      style: TextStyle(fontSize: 13, color: foreground)),
+                ],
+              ),
+            ),
             for (final String symbol in _symbols)
               _SymbolButton(
                 tooltip: symbol,

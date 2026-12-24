@@ -35,7 +35,8 @@ import '../models/models.dart';
 /// Text controller that colourises code via [tokenize] and keeps its
 /// own undo/redo snapshot stacks.
 class CodeEditingController extends TextEditingController {
-  CodeLanguage language;
+  /// Strict editor language of this file (HTML/CSS/JS separate).
+  EditorLanguage language;
 
   /// Whether to use the dark colour palette. [CodeEditor] sets this
   /// from the theme brightness on every build; screens using the
@@ -44,7 +45,7 @@ class CodeEditingController extends TextEditingController {
 
   CodeEditingController({
     String? text,
-    this.language = CodeLanguage.python,
+    this.language = EditorLanguage.python,
     this.dark = false,
   }) : super(text: text);
 
@@ -253,10 +254,33 @@ class _CodeEditorState extends State<CodeEditor> {
     _queueSuggestionRefresh();
   }
 
-  /// Hardware-keyboard Tab: accept the top suggestion when the bar is
-  /// showing, otherwise indent (VS Code behaviour).
+  /// Insert a newline at the cursor with auto-indent. Used by the
+  /// Enter key handler and exposed for the symbol-row Enter button,
+  /// so Enter works on every keyboard (Smith, 2026-12-24: "Enter
+  /// နက် အောက်ကို ဆင်းမရပါ" — Enter did not move to a new line;
+  /// previously Enter was not handled here at all and relied solely
+  /// on the soft keyboard's IME action, which some Android
+  /// keyboards deliver as a key event / IME_ACTION_NONE no-op
+  /// instead of committing a newline).
+  void insertNewline() {
+    if (widget.readOnly) return;
+    widget.controller.markProgrammaticEdit();
+    widget.controller.value = handleNewline(widget.controller.value);
+    _focusNode.requestFocus();
+    _queueSuggestionRefresh();
+  }
+
+  /// Enter always inserts a newline (hardware + soft keyboards that
+  /// send key events). Tab: accept the top suggestion when the bar
+  /// is showing, otherwise indent (VS Code behaviour).
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if (widget.readOnly) return KeyEventResult.ignored;
+    if ((event is KeyDownEvent || event is KeyRepeatEvent) &&
+        (event.logicalKey == LogicalKeyboardKey.enter ||
+            event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
+      insertNewline();
+      return KeyEventResult.handled;
+    }
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.tab) {
       if (_suggestions.isNotEmpty) {
@@ -399,7 +423,7 @@ class _CodeEditorState extends State<CodeEditor> {
     if (inserted == '\n') {
       return handleNewline(oldValue);
     }
-    if (widget.controller.language == CodeLanguage.html) {
+    if (widget.controller.language == EditorLanguage.html) {
       // '<' pairs with '>' so typing <h1> flows: <, h, 1, then '>'
       // steps over the paired '>' and auto-closes </h1>.
       if (inserted == '<') {
