@@ -15,6 +15,40 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
 
 ## Changelog
 
+- **Unreleased (terminal/npm/GitHub)** — VS Code-style **Terminal**
+  (editor app-bar button): `help/ls/cd/pwd/cat/echo/clear`,
+  `pip install/list`, `npm install/list/uninstall`,
+  `git status/commit/push/pull/clone`, `python/node/run`.
+  Honest label: not a real shell (no bash/Node on phone), a fixed
+  command set mapped to app features; unknown commands explain
+  in Burmese. **npm install** downloads a browser ESM bundle from
+  jsDelivr (`+esm`, esm.sh fallback; internet required) into the
+  project `vendor/<name>.js` + `package.json` dependencies
+  (recursive deps, size caps); `import x from 'pkg'` then works
+  offline in JS run and HTML/React/Vue preview via an inlined
+  registry rewrite. Node-API/native packages will fail honestly.
+  **GitHub connect** (Settings → GitHub): paste a Personal Access
+  Token (stored only in app-private storage, never in DB/backup/
+  logs), verify, list repos, clone (zipball + in-app unzip) into
+  a project; Terminal `git status/push/pull` via the Git Trees
+  API (text files, 1 MB/file push cap, deletions not pushed,
+  never force-push).
+
+- **v1.3.1** — Smith phone bugfixes: Vue preview EvalError fixed
+  (Vue document CSP now allows 'unsafe-eval' for Vue's runtime
+  template compiler only; React/HTML stay stricter, still
+  default-src 'none' offline). Python cold load no longer counts
+  against the run timeout (progress "Python ပြင်နေတယ်", 60s load
+  wait, execution timeout floor 10s; exercise check same; pip
+  install keeps its own long timeout with real errors). Editor
+  typing/Enter: IME composing is never rewritten mid-composition
+  (Myanmar keyboards), Enter key/character, IME newline and the
+  symbol-row Enter all insert a newline with auto-indent.
+  React/Vue templates now contain the full project file set
+  (package.json, index.html, src/main.*, src/App.*, src/index.css)
+  shown in explorer + tabs, entry component first; Preview works
+  from any file of a framework project.
+
 - **v1.3.0** — Smith phone-feedback batch: every editor tab is
   closable (starter tabs included; reopen from the + menu or file
   explorer; closing the last tab shows an empty state with reopen
@@ -33,8 +67,9 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
   them back to real files in the ZIP). Learn tab starts with
   category cards (Python/JavaScript/HTML-CSS/SQL, React/Vue/Vite
   when content arrives) for both Lessons and Exercises; tap a
-  category to see its chapters. First 30 lessons in curriculum
-  order are free, the rest Pro (code rule overrides asset flags).
+  category to see its chapters. First 30 lessons of EACH category
+  are free, the rest of the category Pro (code rule overrides
+  asset flags).
   UI refresh: category colours/icons, rounded cards, bottom-nav /
   navigation-rail polish, desktop max-width layouts, light+dark.
 
