@@ -14,6 +14,18 @@ screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ
 
 ## Changelog
 
+- **v1.2.0** — Pro lessons: Learn tab gains a Lessons sub-tab
+  (chapter-grouped lesson list with Free/Pro badges and done
+  checks; lesson reader with sections, example code + "Run in
+  editor", common-mistake note, checkpoint reveal-answer,
+  mark-done progress and AtuThin course link). First lesson of
+  each chapter is free, the rest unlock with the Pro licence key
+  (existing format-only validation). Exercises gate only when a
+  pack marks them `"pro": true` / `"free": false` — the original
+  exercises stay free. Content loader picks up any pack JSON under
+  assets/content/ and merges per language (counts dynamic, ready
+  for 114 lessons / 840 exercises); lessons.json absent = empty
+  state, never a crash.
 - **v1.1.0** — reference-editor upgrade (Acode/Spck/QuickEdit/VS Code
   standard): open project files as tabs with dirty dots + close,
   file explorer drawer, find & replace with match count, go to line,
@@ -70,7 +82,9 @@ screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ
   (network blocked by CSP + navigation allowlist); SQL on bundled SQLite
   sample databases (shop + students, Myanmar-context data, copy-on-reset
   sandbox).
-- **460 Burmese exercises** — Python 180, JavaScript 120, HTML/CSS 80,
+- **Burmese lessons + exercises** — chapter lessons (first per chapter
+  free, rest Pro) plus 460 exercises in the bundled packs (Python 180,
+  JavaScript 120, HTML/CSS 80,
   SQL 80 across 38 chapters: predict-output, fix-the-bug, fill-the-blank,
   write-a-function (hidden tests), project tasks, HTML fragment checks and
   SQL verify-query checks. Progressive Burmese hints, solution reveal,
