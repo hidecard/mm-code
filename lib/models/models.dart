@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-enum CodeLanguage { python, javascript, html, sql }
+enum CodeLanguage { python, javascript, html, sql, react, vue, vite }
 
 extension CodeLanguageX on CodeLanguage {
   String get id {
@@ -13,6 +13,12 @@ extension CodeLanguageX on CodeLanguage {
         return 'html';
       case CodeLanguage.sql:
         return 'sql';
+      case CodeLanguage.react:
+        return 'react';
+      case CodeLanguage.vue:
+        return 'vue';
+      case CodeLanguage.vite:
+        return 'vite';
     }
   }
 
@@ -26,6 +32,12 @@ extension CodeLanguageX on CodeLanguage {
         return 'HTML/CSS';
       case CodeLanguage.sql:
         return 'SQL';
+      case CodeLanguage.react:
+        return 'React';
+      case CodeLanguage.vue:
+        return 'Vue';
+      case CodeLanguage.vite:
+        return 'Vite';
     }
   }
 
@@ -39,6 +51,11 @@ extension CodeLanguageX on CodeLanguage {
         return 'html';
       case CodeLanguage.sql:
         return 'sql';
+      case CodeLanguage.react:
+      case CodeLanguage.vite:
+        return 'jsx';
+      case CodeLanguage.vue:
+        return 'vue';
     }
   }
 
@@ -53,6 +70,14 @@ extension CodeLanguageX on CodeLanguage {
         return 'index.html';
       case CodeLanguage.sql:
         return 'query.sql';
+      case CodeLanguage.react:
+        return 'App.jsx';
+      case CodeLanguage.vue:
+        return 'App.vue';
+      case CodeLanguage.vite:
+        // Vite template: preview runs src/App.jsx through the React
+        // pipeline (no dev server on phone — labelled honestly).
+        return 'src/App.jsx';
     }
   }
 }
@@ -63,7 +88,7 @@ extension CodeLanguageX on CodeLanguage {
 /// HTML, CSS and JavaScript as separate languages with strictly
 /// separate syntax highlighting and autocomplete (Smith, 2026-12-24:
 /// "Html ဆို Html နဲ့ဆိုင်တာပြပါ css ဆို css နဲ့ဆိုင်တာပြပါ").
-enum EditorLanguage { python, javascript, html, css, webJavascript, sql }
+enum EditorLanguage { python, javascript, html, css, webJavascript, sql, react, vue }
 
 extension EditorLanguageX on EditorLanguage {
   String get label {
@@ -79,6 +104,10 @@ extension EditorLanguageX on EditorLanguage {
         return 'CSS';
       case EditorLanguage.sql:
         return 'SQL';
+      case EditorLanguage.react:
+        return 'React';
+      case EditorLanguage.vue:
+        return 'Vue';
     }
   }
 
@@ -95,6 +124,10 @@ extension EditorLanguageX on EditorLanguage {
         return 'css';
       case EditorLanguage.sql:
         return 'sql';
+      case EditorLanguage.react:
+        return 'jsx';
+      case EditorLanguage.vue:
+        return 'vue';
     }
   }
 
@@ -113,6 +146,10 @@ extension EditorLanguageX on EditorLanguage {
         return 'style.css';
       case EditorLanguage.sql:
         return 'query.sql';
+      case EditorLanguage.react:
+        return 'App.jsx';
+      case EditorLanguage.vue:
+        return 'App.vue';
     }
   }
 
@@ -134,6 +171,10 @@ extension EditorLanguageX on EditorLanguage {
         return CodeLanguage.html;
       case EditorLanguage.sql:
         return CodeLanguage.sql;
+      case EditorLanguage.react:
+        return CodeLanguage.react;
+      case EditorLanguage.vue:
+        return CodeLanguage.vue;
     }
   }
 }
@@ -149,6 +190,11 @@ extension CodeLanguageEditorX on CodeLanguage {
         return EditorLanguage.html;
       case CodeLanguage.sql:
         return EditorLanguage.sql;
+      case CodeLanguage.react:
+      case CodeLanguage.vite:
+        return EditorLanguage.react;
+      case CodeLanguage.vue:
+        return EditorLanguage.vue;
     }
   }
 }
@@ -168,6 +214,11 @@ EditorLanguage editorLanguageForFile(String fileName) {
       return EditorLanguage.css;
     case 'sql':
       return EditorLanguage.sql;
+    case 'jsx':
+    case 'tsx':
+      return EditorLanguage.react;
+    case 'vue':
+      return EditorLanguage.vue;
     case 'py':
     default:
       return EditorLanguage.python;
@@ -184,7 +235,15 @@ CodeLanguage languageFromId(String id) {
     case 'css':
       return CodeLanguage.html;
     case 'sql':
+    case 'mysql':
       return CodeLanguage.sql;
+    case 'react':
+    case 'jsx':
+      return CodeLanguage.react;
+    case 'vue':
+      return CodeLanguage.vue;
+    case 'vite':
+      return CodeLanguage.vite;
     case 'python':
     case 'py':
     default:
@@ -403,6 +462,11 @@ class Chapter {
 class ContentPack {
   final String packId;
   final CodeLanguage language;
+
+  /// Raw `language` string from the pack JSON. Lets future packs
+  /// (react / vue / vite) keep their own category even though
+  /// [language] only knows python/javascript/html/sql.
+  final String languageRaw;
   final String titleMm;
   final String titleEn;
   final int version;
@@ -411,6 +475,7 @@ class ContentPack {
   const ContentPack({
     required this.packId,
     required this.language,
+    this.languageRaw = '',
     required this.titleMm,
     required this.titleEn,
     required this.version,
@@ -424,6 +489,7 @@ class ContentPack {
     return ContentPack(
       packId: packId,
       language: language,
+      languageRaw: (json['language'] ?? '').toString(),
       titleMm: (json['titleMm'] as String?) ?? '',
       titleEn: (json['titleEn'] as String?) ?? '',
       version: (json['version'] as num?)?.toInt() ?? 1,
@@ -595,8 +661,11 @@ class ExerciseProgress {
 }
 
 // ---------------------------------------------------------------------------
-// Lessons (content v2, v1.2.0): 3 lessons per chapter, first free,
-// rest Pro. Delivered as assets/content/lessons.json:
+// Lessons (content v2, v1.2.0; gating updated v1.3.0): 3 lessons
+// per chapter; the first 30 lessons in curriculum order are free,
+// the rest are Pro (Smith, 2026-12-24: "lesson ကို 30 ထိ Free ပေးပါ
+// ကျန်တာမှ pro လုပ်ပါ"). The asset free flags are overridden by
+// [applyFreeLessonRule] so new lessons slot in automatically. Delivered as assets/content/lessons.json:
 // {"lessons":[{"id":"py-ch01-l1","language":"python",
 //   "chapterId":"python-01-variables","order":1,"title":"...",
 //   "free":true,"sections":[{"heading":"...","body":"..."}],
@@ -623,6 +692,10 @@ class LessonSection {
 class Lesson {
   final String id;
   final CodeLanguage language;
+
+  /// Raw `language` string from lessons.json (react/vue/vite keep
+  /// their own category; see [lessonCategoryId]).
+  final String languageRaw;
   final String chapterId;
   final int order;
   final String title;
@@ -637,6 +710,7 @@ class Lesson {
   const Lesson({
     required this.id,
     required this.language,
+    this.languageRaw = '',
     required this.chapterId,
     required this.order,
     required this.title,
@@ -651,6 +725,24 @@ class Lesson {
 
   bool get pro => !free;
 
+  Lesson copyWith({bool? free}) {
+    return Lesson(
+      id: id,
+      language: language,
+      languageRaw: languageRaw,
+      chapterId: chapterId,
+      order: order,
+      title: title,
+      free: free ?? this.free,
+      sections: sections,
+      exampleCode: exampleCode,
+      exampleNote: exampleNote,
+      mistake: mistake,
+      checkpointQuestion: checkpointQuestion,
+      checkpointAnswer: checkpointAnswer,
+    );
+  }
+
   factory Lesson.fromJson(Map<String, dynamic> json) {
     final order = (json['order'] as num?)?.toInt() ?? 1;
     // Explicit free/pro flag wins; missing flag falls back to the
@@ -664,6 +756,7 @@ class Lesson {
     return Lesson(
       id: (json['id'] ?? '').toString(),
       language: languageFromId((json['language'] ?? 'python').toString()),
+      languageRaw: (json['language'] ?? '').toString(),
       chapterId: (json['chapterId'] ?? '').toString(),
       order: order,
       title: (json['title'] ?? json['titleMm'] ?? json['titleEn'] ?? '')
@@ -716,6 +809,179 @@ bool canOpenLesson(Lesson lesson, {required bool isPro}) =>
 bool canOpenExercise(Exercise exercise, {required bool isPro}) =>
     !exercise.pro || isPro;
 
+/// How many lessons are free (Smith, 2026-12-24): the first 30 in
+/// curriculum order (python -> javascript -> html -> sql -> new
+/// categories), everything after that is Pro.
+const int kFreeLessonCount = 30;
+
+/// Category ids in curriculum order. Unknown future categories sort
+/// after these, alphabetically.
+const List<String> kCategoryOrder = [
+  'python',
+  'javascript',
+  'html',
+  'sql',
+  'react',
+  'vue',
+  'vite',
+];
+
+int categoryRank(String categoryId) {
+  final i = kCategoryOrder.indexOf(categoryId);
+  return i < 0 ? kCategoryOrder.length : i;
+}
+
+/// Normalize a raw language/category string to a category id.
+/// Aliases fold into the four built-in categories; react/vue/vite
+/// (and anything else) keep their own id so their content gets its
+/// own category card when it arrives.
+String normalizeCategoryId(String raw, CodeLanguage fallback) {
+  switch (raw.trim().toLowerCase()) {
+    case '':
+      return fallback.id;
+    case 'python':
+    case 'py':
+      return 'python';
+    case 'javascript':
+    case 'js':
+      return 'javascript';
+    case 'html':
+    case 'html/css':
+    case 'css':
+      return 'html';
+    case 'sql':
+    case 'mysql':
+      return 'sql';
+    default:
+      return raw.trim().toLowerCase();
+  }
+}
+
+String lessonCategoryId(Lesson lesson) {
+  // A chapter-id prefix like "react-01-..." also identifies the
+  // category, in case a future lesson omits the language field.
+  final fromChapter = lesson.chapterId.split('-').first;
+  if (kCategoryOrder.contains(fromChapter) &&
+      fromChapter != lesson.language.id) {
+    return fromChapter;
+  }
+  return normalizeCategoryId(lesson.languageRaw, lesson.language);
+}
+
+String packCategoryId(ContentPack pack) =>
+    normalizeCategoryId(pack.languageRaw, pack.language);
+
+String categoryLabel(String categoryId) {
+  switch (categoryId) {
+    case 'python':
+      return 'Python';
+    case 'javascript':
+      return 'JavaScript';
+    case 'html':
+      return 'HTML/CSS';
+    case 'sql':
+      return 'SQL';
+    case 'react':
+      return 'React';
+    case 'vue':
+      return 'Vue';
+    case 'vite':
+      return 'Vite';
+    default:
+      if (categoryId.isEmpty) return categoryId;
+      return categoryId[0].toUpperCase() + categoryId.substring(1);
+  }
+}
+
+/// Lessons in curriculum order: pack/chapter order (python, then
+/// javascript, html, sql, then any new packs in loader order),
+/// lessons sorted by order inside each chapter; lessons whose
+/// chapter matches no pack chapter come last (grouped by chapter).
+List<Lesson> lessonsInCurriculumOrder(
+  List<Lesson> lessons,
+  List<ContentPack> packs,
+) {
+  return [
+    for (final group in groupLessonsByChapter(lessons, packs))
+      ...group.lessons,
+  ];
+}
+
+/// Apply the free-30 rule: first [kFreeLessonCount] lessons in
+/// curriculum order are free, the rest Pro — regardless of the
+/// free flags stored in lessons.json. Returns lessons in the
+/// original list order with corrected flags, so callers can keep
+/// using their existing list.
+List<Lesson> applyFreeLessonRule(
+  List<Lesson> lessons,
+  List<ContentPack> packs, {
+  int freeCount = kFreeLessonCount,
+}) {
+  final ordered = lessonsInCurriculumOrder(lessons, packs);
+  final freeIds = <String>{
+    for (int i = 0; i < ordered.length && i < freeCount; i++)
+      ordered[i].id,
+  };
+  return [
+    for (final lesson in lessons)
+      lesson.copyWith(free: freeIds.contains(lesson.id)),
+  ];
+}
+
+/// The lesson after [lesson] in curriculum order, or null at the end.
+Lesson? nextLessonInCurriculum(
+  Lesson lesson,
+  List<Lesson> lessons,
+  List<ContentPack> packs,
+) {
+  final ordered = lessonsInCurriculumOrder(lessons, packs);
+  final index = ordered.indexWhere((l) => l.id == lesson.id);
+  if (index < 0 || index + 1 >= ordered.length) return null;
+  return ordered[index + 1];
+}
+
+/// One Learn-tab category card's data: a language/framework with
+/// its chapter groups, lesson count and free count.
+class LessonCategory {
+  final String id;
+  final List<LessonChapterGroup> groups;
+
+  const LessonCategory({required this.id, required this.groups});
+
+  String get label => categoryLabel(id);
+  int get chapterCount => groups.length;
+  int get lessonCount =>
+      groups.fold(0, (sum, g) => sum + g.lessons.length);
+  int get freeCount => groups.fold(
+        0,
+        (sum, g) => sum + g.lessons.where((l) => l.free).length,
+      );
+  List<Lesson> get lessons => [for (final g in groups) ...g.lessons];
+}
+
+/// Group chapter groups into categories (Python / JavaScript /
+/// HTML-CSS / SQL / React / Vue / Vite / ...), in curriculum order.
+/// Chapters keep their pack order inside a category.
+List<LessonCategory> groupLessonsByCategory(
+  List<Lesson> lessons,
+  List<ContentPack> packs,
+) {
+  final byCategory = <String, List<LessonChapterGroup>>{};
+  for (final group in groupLessonsByChapter(lessons, packs)) {
+    if (group.lessons.isEmpty) continue;
+    final id = lessonCategoryId(group.lessons.first);
+    byCategory.putIfAbsent(id, () => []).add(group);
+  }
+  final ids = byCategory.keys.toList()
+    ..sort((a, b) {
+      final r = categoryRank(a).compareTo(categoryRank(b));
+      return r != 0 ? r : a.compareTo(b);
+    });
+  return [
+    for (final id in ids) LessonCategory(id: id, groups: byCategory[id]!),
+  ];
+}
+
 /// AtuThin course page per language (verified URLs, content v1).
 String atuthinUrlFor(CodeLanguage language) {
   switch (language) {
@@ -727,6 +993,14 @@ String atuthinUrlFor(CodeLanguage language) {
       return 'https://www.atuthin.com/html';
     case CodeLanguage.sql:
       return 'https://www.atuthin.com/mysql';
+    case CodeLanguage.react:
+    case CodeLanguage.vite:
+      // Verified 2026-12-24: atuthin.com/react exists (83 lessons,
+      // incl. Vite project lessons). atuthin.com/vue is 404, so Vue
+      // gets no link rather than a dead one.
+      return 'https://www.atuthin.com/react';
+    case CodeLanguage.vue:
+      return '';
   }
 }
 
@@ -804,9 +1078,12 @@ List<LessonChapterGroup> groupLessonsByChapter(
 /// id, exercises dedupe by id (first wins), so dropping in an
 /// updated or additional pack file just works. Order preserved.
 List<ContentPack> mergeContentPacks(List<ContentPack> packs) {
-  final byLanguage = <CodeLanguage, List<ContentPack>>{};
+  // Merge by category, not CodeLanguage: a future react/vue/vite
+  // pack must not merge into python just because languageFromId
+  // falls back to python for unknown ids.
+  final byLanguage = <String, List<ContentPack>>{};
   for (final pack in packs) {
-    byLanguage.putIfAbsent(pack.language, () => []).add(pack);
+    byLanguage.putIfAbsent(packCategoryId(pack), () => []).add(pack);
   }
   final merged = <ContentPack>[];
   for (final entry in byLanguage.entries) {
@@ -835,6 +1112,7 @@ List<ContentPack> mergeContentPacks(List<ContentPack> packs) {
     merged.add(ContentPack(
       packId: first.packId,
       language: first.language,
+      languageRaw: first.languageRaw,
       titleMm: first.titleMm,
       titleEn: first.titleEn,
       version: group.fold(0, (m, p) => p.version > m ? p.version : m),
@@ -849,9 +1127,11 @@ List<ContentPack> mergeContentPacks(List<ContentPack> packs) {
       ],
     ));
   }
-  // Keep the original pack order (python, javascript, html, sql).
+  // Keep the original pack order (python, javascript, html, sql,
+  // then new categories in loader order).
   merged.sort((a, b) => packs
-      .indexWhere((p) => p.language == a.language)
-      .compareTo(packs.indexWhere((p) => p.language == b.language)));
+      .indexWhere((p) => packCategoryId(p) == packCategoryId(a))
+      .compareTo(
+          packs.indexWhere((p) => packCategoryId(p) == packCategoryId(b))));
   return merged;
 }
