@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/content_loader.dart';
 import '../data/repository.dart';
 import '../domain/editor_settings.dart';
+import '../domain/licence.dart';
 import '../domain/srs.dart';
 import '../l10n/strings.dart';
 import '../models/models.dart';
@@ -30,6 +31,12 @@ class AppState extends ChangeNotifier {
   String? licenceKey;
   int streak = 0;
   List<ContentPack> packs = [];
+
+  /// Lessons (content v2); empty when lessons.json is not bundled.
+  List<Lesson> lessons = [];
+
+  /// Completed lesson ids, persisted as a JSON list in settings.
+  Set<String> lessonDone = {};
   Map<String, ExerciseProgress> progress = {};
   bool loaded = false;
 
@@ -67,10 +74,22 @@ class AppState extends ChangeNotifier {
       final st = await repo.getSetting('streak');
       if (st != null) streak = int.tryParse(st) ?? 0;
       progress = await repo.allProgress();
+      final ld = await repo.getSetting('lessonDone');
+      if (ld != null && ld.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(ld);
+          if (decoded is List) {
+            lessonDone = decoded.map((e) => e.toString()).toSet();
+          }
+        } catch (e) {
+          debugPrint('Mm Code: bad lessonDone setting: $e');
+        }
+      }
     } catch (e) {
       debugPrint('Mm Code: could not load settings/progress: $e');
     }
     packs = await loadContentPacks();
+    lessons = await loadLessons();
     loaded = true;
     notifyListeners();
   }
@@ -117,6 +136,25 @@ class AppState extends ChangeNotifier {
     timeoutSeconds = seconds;
     notifyListeners();
     await repo.setSetting('timeoutSeconds', seconds.toString());
+  }
+
+  /// Pro is active when a licence key with a valid format is saved
+  /// (format-only validation, domain/licence.dart — unchanged).
+  bool get isPro =>
+      licenceKey != null && isValidLicenceFormat(licenceKey!);
+
+  int get lessonsDoneCount =>
+      lessons.where((l) => lessonDone.contains(l.id)).length;
+
+  Future<void> setLessonDone(String lessonId, bool done) async {
+    if (done) {
+      lessonDone.add(lessonId);
+    } else {
+      lessonDone.remove(lessonId);
+    }
+    notifyListeners();
+    await repo.setSetting('lessonDone', jsonEncode(lessonDone.toList()));
+    if (done) await _touchStreak(DateTime.now());
   }
 
   Future<void> setLicence(String? key) async {
