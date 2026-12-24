@@ -49,25 +49,35 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     await _reload();
   }
 
-  Future<void> _newBlank(CodeLanguage language) async {
+  /// New blank file/project on one language page (Python /
+  /// JavaScript / HTML / CSS / SQL separately), saved and opened.
+  Future<void> _newBlank(EditorLanguage page) async {
     final state = AppScope.of(context);
     final s = state.s;
     final name = await nameDialog(
       context,
       s: s,
-      title: s.newProject,
-      initial: '${language.label} project',
+      title: s.tr('File အသစ်', 'New file'),
+      initial: '${page.label} project',
     );
     if (name == null || !mounted) return;
     final project = Project(
       name: name,
-      language: language,
-      files: starterFiles(language),
+      language: page.codeLanguage,
+      files: blankFilesFor(page),
       updatedAt: DateTime.now(),
     );
     final id = await state.repo.saveProject(project);
     if (!mounted) return;
-    await _open(project.copyWith(id: id));
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PlaygroundScreen(
+          project: project.copyWith(id: id),
+          initialPage: page,
+        ),
+      ),
+    );
+    await _reload();
   }
 
   Future<void> _fromTemplate(ProjectTemplate template) async {
@@ -353,25 +363,28 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
-          final language = await showModalBottomSheet<CodeLanguage>(
+          final page = await showModalBottomSheet<EditorLanguage>(
             context: context,
             builder: (ctx) => SafeArea(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ListTile(title: Text(s.blankProject)),
-                  for (final lang in CodeLanguage.values)
+                  ListTile(
+                    title: Text(s.tr('File အသစ် — language ရွေးပါ',
+                        'New file — choose language')),
+                  ),
+                  for (final lang in EditorLanguage.values)
                     ListTile(
-                      leading: const Icon(Icons.code_outlined),
-                      title: Text(lang.label),
+                      leading: const Icon(Icons.description_outlined),
+                      title: Text('${lang.label} · ${lang.fileName}'),
                       onTap: () => Navigator.of(ctx).pop(lang),
                     ),
                 ],
               ),
             ),
           );
-          if (language != null && mounted) {
-            await _newBlank(language);
+          if (page != null && mounted) {
+            await _newBlank(page);
           }
         },
         icon: const Icon(Icons.add),

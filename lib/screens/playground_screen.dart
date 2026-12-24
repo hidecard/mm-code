@@ -99,16 +99,49 @@ Map<String, String> starterFiles(CodeLanguage language) {
   }
 }
 
-/// Free editor + run for the four languages. Also used to open a saved
+/// Blank file set for a brand-new file/project on [page]
+/// (Smith, 2026-12-24: "file အသစ်ယူမရပါ" — the old new-file button
+/// silently reset the editor to the starter code with no name or
+/// language choice, so no new file ever appeared).
+Map<String, String> blankFilesFor(EditorLanguage page) {
+  switch (page) {
+    case EditorLanguage.python:
+      return {'main.py': ''};
+    case EditorLanguage.javascript:
+      return {'main.js': ''};
+    case EditorLanguage.sql:
+      return {'query.sql': ''};
+    case EditorLanguage.html:
+      return {'index.html': '', 'style.css': '', 'script.js': ''};
+    case EditorLanguage.css:
+      return {
+        'index.html': '<!DOCTYPE html>\n<html lang="my">\n<head>\n'
+            '  <meta charset="utf-8">\n'
+            '  <link rel="stylesheet" href="style.css">\n'
+            '  <title></title>\n</head>\n<body>\n\n</body>\n</html>\n',
+        'style.css': '',
+        'script.js': '',
+      };
+  }
+}
+
+/// Free editor + run, one VS Code-style page per language
+/// (main.py / script.js / index.html / style.css / query.sql tabs;
+/// switching tab switches page, each page shows only its own file,
+/// its own Run and its own output). Also used to open a saved
 /// project (pass [project]); saving then updates that project.
 class PlaygroundScreen extends StatefulWidget {
   final Project? project;
   final CodeLanguage initialLanguage;
 
+  /// Page to open first (e.g. CSS page for a new style.css file).
+  final EditorLanguage? initialPage;
+
   const PlaygroundScreen({
     super.key,
     this.project,
     this.initialLanguage = CodeLanguage.python,
+    this.initialPage,
   });
 
   @override
@@ -116,15 +149,16 @@ class PlaygroundScreen extends StatefulWidget {
 }
 
 class _PlaygroundScreenState extends State<PlaygroundScreen> {
-  late CodeLanguage _language;
+  /// Current language page (VS Code tab).
+  late EditorLanguage _page;
   int? _projectId;
   String? _projectName;
 
   late final CodeEditingController _pyController;
   late final CodeEditingController _jsController;
   late final CodeEditingController _sqlController;
-  late final Map<String, CodeEditingController> _htmlControllers;
-  String _htmlFile = 'index.html';
+  late final CodeEditingController _htmlController;
+  late final CodeEditingController _cssController;
   int _previewVersion = 0;
   bool _showPreview = false;
 
@@ -159,85 +193,82 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   void initState() {
     super.initState();
     final project = widget.project;
-    _language = project?.language ?? widget.initialLanguage;
+    _page = widget.initialPage ??
+        (project?.language ?? widget.initialLanguage).editorLanguage;
     _projectId = project?.id;
     _projectName = project?.name;
 
-    String fileOr(String name, String fallback) {
-      if (project != null &&
-          project.language == _language &&
-          project.files.containsKey(name)) {
-        return project.files[name]!;
+    String fileOr(List<String> names, String fallback) {
+      if (project != null) {
+        for (final name in names) {
+          if (project.files.containsKey(name)) return project.files[name]!;
+        }
       }
       return fallback;
     }
 
     _pyController = CodeEditingController(
-      text: fileOr('main.py', kPythonStarter),
-      language: CodeLanguage.python,
-      dark: false,
+      text: fileOr(['main.py'], kPythonStarter),
+      language: EditorLanguage.python,
     );
     _jsController = CodeEditingController(
-      text: fileOr('main.js', kJsStarter),
-      language: CodeLanguage.javascript,
-      dark: false,
+      // script.js is both the JavaScript page and the web preview's
+      // script; a standalone JS project stores it as main.js.
+      text: fileOr(['script.js', 'main.js'], kJsStarter),
+      language: EditorLanguage.javascript,
     );
     _sqlController = CodeEditingController(
-      text: fileOr('query.sql', kSqlStarter),
-      language: CodeLanguage.sql,
-      dark: false,
+      text: fileOr(['query.sql'], kSqlStarter),
+      language: EditorLanguage.sql,
     );
-    _htmlControllers = {
-      'index.html': CodeEditingController(
-        text: fileOr('index.html', kHtmlStarter['index.html']!),
-        language: CodeLanguage.html,
-        dark: false,
-      ),
-      'style.css': CodeEditingController(
-        text: fileOr('style.css', kHtmlStarter['style.css']!),
-        language: CodeLanguage.html,
-        dark: false,
-      ),
-      'script.js': CodeEditingController(
-        text: fileOr('script.js', kHtmlStarter['script.js']!),
-        language: CodeLanguage.javascript,
-        dark: false,
-      ),
-    };
-    // A project in one language still gets starters in the others, but its
-    // own files may use different names: fall back to its main code.
+    _htmlController = CodeEditingController(
+      text: fileOr(['index.html'], kHtmlStarter['index.html']!),
+      language: EditorLanguage.html,
+    );
+    _cssController = CodeEditingController(
+      text: fileOr(['style.css'], kHtmlStarter['style.css']!),
+      language: EditorLanguage.css,
+    );
+    // A project whose main file uses a custom name: fall back to its
+    // main code on its own page.
     if (project != null && project.files.isNotEmpty) {
-      final main = project.mainCode;
-      switch (project.language) {
-        case CodeLanguage.python:
-          if (!project.files.containsKey('main.py')) {
-            _pyController.text = main;
-          }
-          break;
-        case CodeLanguage.javascript:
-          if (!project.files.containsKey('main.js')) {
-            _jsController.text = main;
-          }
-          break;
-        case CodeLanguage.sql:
-          if (!project.files.containsKey('query.sql')) {
-            _sqlController.text = main;
-          }
-          break;
-        case CodeLanguage.html:
-          break;
+      final known = {'main.py', 'main.js', 'script.js', 'query.sql',
+        'index.html', 'style.css'};
+      if (!project.files.keys.any(known.contains)) {
+        _controllerFor(project.language.editorLanguage).text =
+            project.mainCode;
       }
     }
   }
+
+  CodeEditingController _controllerFor(EditorLanguage page) {
+    switch (page) {
+      case EditorLanguage.python:
+        return _pyController;
+      case EditorLanguage.javascript:
+        return _jsController;
+      case EditorLanguage.html:
+        return _htmlController;
+      case EditorLanguage.css:
+        return _cssController;
+      case EditorLanguage.sql:
+        return _sqlController;
+    }
+  }
+
+  List<CodeEditingController> get _allControllers => [
+        _pyController,
+        _jsController,
+        _sqlController,
+        _htmlController,
+        _cssController,
+      ];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final dark = Theme.of(context).brightness == Brightness.dark;
-    _pyController.dark = dark;
-    _jsController.dark = dark;
-    _sqlController.dark = dark;
-    for (final c in _htmlControllers.values) {
+    for (final c in _allControllers) {
       c.dark = dark;
     }
   }
@@ -249,10 +280,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     _pyRunner?.dispose();
     _server.stop();
     _sqlRunner.dispose();
-    _pyController.dispose();
-    _jsController.dispose();
-    _sqlController.dispose();
-    for (final c in _htmlControllers.values) {
+    for (final c in _allControllers) {
       c.dispose();
     }
     _inputController.dispose();
@@ -260,32 +288,50 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     super.dispose();
   }
 
-  CodeEditingController get _controller {
-    switch (_language) {
-      case CodeLanguage.python:
-        return _pyController;
-      case CodeLanguage.javascript:
-        return _jsController;
-      case CodeLanguage.sql:
-        return _sqlController;
-      case CodeLanguage.html:
-        return _htmlControllers[_htmlFile]!;
+  CodeEditingController get _controller => _controllerFor(_page);
+
+  bool get _isWebPage =>
+      _page == EditorLanguage.html || _page == EditorLanguage.css;
+
+  Map<String, String> get _webFiles => {
+        'index.html': _htmlController.text,
+        'style.css': _cssController.text,
+        'script.js': _jsController.text,
+      };
+
+  Map<String, String> get _currentFiles {
+    switch (_page) {
+      case EditorLanguage.python:
+        return {'main.py': _pyController.text};
+      case EditorLanguage.javascript:
+        return {'main.js': _jsController.text};
+      case EditorLanguage.sql:
+        return {'query.sql': _sqlController.text};
+      case EditorLanguage.html:
+      case EditorLanguage.css:
+        return _webFiles;
     }
   }
 
-  Map<String, String> get _currentFiles {
-    switch (_language) {
-      case CodeLanguage.python:
-        return {'main.py': _pyController.text};
-      case CodeLanguage.javascript:
-        return {'main.js': _jsController.text};
-      case CodeLanguage.sql:
-        return {'query.sql': _sqlController.text};
-      case CodeLanguage.html:
-        return {
-          for (final e in _htmlControllers.entries) e.key: e.value.text,
-        };
-    }
+  /// Hide output/preview: it appears only after Run/Preview is
+  /// pressed, and editing or switching page hides it again
+  /// (Smith, 2026-12-24).
+  void _hideOutput() {
+    _hasRun = false;
+    _showPreview = false;
+    _lines.clear();
+    _sqlResult = null;
+    _lastStderr = '';
+    _lastErrorType = null;
+    _lastErrorLine = null;
+  }
+
+  void _switchPage(EditorLanguage page) {
+    if (page == _page) return;
+    setState(() {
+      _page = page;
+      _hideOutput();
+    });
   }
 
   void _addLines(String text, {bool error = false, bool info = false}) {
@@ -306,11 +352,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
 
   Future<void> _run() async {
     final state = AppScope.of(context);
-    if (_language == CodeLanguage.sql) {
+    if (_page == EditorLanguage.sql) {
       await _runSql();
       return;
     }
-    if (_language == CodeLanguage.html) {
+    if (_isWebPage) {
       setState(() {
         _hasRun = true;
         _showPreview = true;
@@ -334,7 +380,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       _lastErrorLine = null;
     });
     final CodeRunner runner;
-    if (_language == CodeLanguage.python) {
+    if (_page == EditorLanguage.python) {
       _pyRunner ??= PythonRunner(_pyHost, _server);
       runner = _pyRunner!;
     } else {
@@ -467,14 +513,14 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         context,
         s: s,
         title: s.saveAsProject,
-        initial: '${_language.label} project',
+        initial: '${_page.label} project',
       );
       if (name == null || !mounted) return;
     }
     final project = Project(
       id: _projectId,
       name: name!,
-      language: _language,
+      language: _page.codeLanguage,
       files: _currentFiles,
       updatedAt: DateTime.now(),
     );
@@ -496,7 +542,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         RegExp(r'[^\w\- ]'),
         '',
       );
-      if (_language == CodeLanguage.html) {
+      if (_isWebPage) {
         final location = await getSaveLocation(
           acceptedTypeGroups: const [
             XTypeGroup(label: 'ZIP', extensions: ['zip']),
@@ -506,10 +552,10 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         if (location == null) return;
         await File(location.path).writeAsBytes(buildZip(_currentFiles));
       } else {
-        final ext = _language.fileExtension;
+        final ext = _page.fileExtension;
         final location = await getSaveLocation(
           acceptedTypeGroups: [
-            XTypeGroup(label: _language.label, extensions: [ext]),
+            XTypeGroup(label: _page.label, extensions: [ext]),
           ],
           suggestedName: '$baseName.$ext',
         );
@@ -530,7 +576,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   }
 
   Future<void> _share() async {
-    if (_language == CodeLanguage.html) {
+    if (_isWebPage) {
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/mm-code-project.zip');
       await file.writeAsBytes(buildZip(_currentFiles));
@@ -540,33 +586,93 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     }
   }
 
-  void _newBlank() {
+  /// New file: name + language page choice, creates a blank file,
+  /// saves it as a project and opens it on its page. (The old
+  /// button only reset the editor to starter code — no dialog, no
+  /// new file, nothing saved.)
+  Future<void> _newFile() async {
+    final state = AppScope.of(context);
+    final s = state.s;
+    final nameController = TextEditingController();
+    EditorLanguage chosen = _page;
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(s.tr('File အသစ်', 'New file')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: nameController,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: s.projectName,
+                  hintText: s.tr('ဥပမာ — ကျွန်တော့် page', 'e.g. My page'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final lang in EditorLanguage.values)
+                    ChoiceChip(
+                      label: Text('${lang.label} · ${lang.fileName}'),
+                      selected: chosen == lang,
+                      onSelected: (_) =>
+                          setDialogState(() => chosen = lang),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(s.tr('ဖန်တီးမယ်', 'Create')),
+            ),
+          ],
+        ),
+      ),
+    );
+    final name = nameController.text.trim();
+    nameController.dispose();
+    if (created != true || !mounted) return;
+    final files = blankFilesFor(chosen);
+    final project = Project(
+      name: name.isEmpty ? '${chosen.label} project' : name,
+      language: chosen.codeLanguage,
+      files: files,
+      updatedAt: DateTime.now(),
+    );
+    final id = await state.repo.saveProject(project);
+    if (!mounted) return;
     setState(() {
-      _projectId = null;
-      _projectName = null;
-      _lines.clear();
-      _sqlResult = null;
-      _lastStderr = '';
-      _showPreview = false;
-      _hasRun = false;
+      _projectId = id;
+      _projectName = project.name;
+      _page = chosen;
+      _hideOutput();
+      // Blank the new file's page (and web companions for web pages).
+      if (files.containsKey('main.py')) _pyController.text = '';
+      if (files.containsKey('main.js')) _jsController.text = '';
+      if (files.containsKey('query.sql')) _sqlController.text = '';
+      if (files.containsKey('index.html')) {
+        _htmlController.text = files['index.html']!;
+        _cssController.text = files['style.css'] ?? '';
+        _jsController.text = files['script.js'] ?? '';
+      }
+      for (final c in _allControllers) {
+        c.selection = const TextSelection.collapsed(offset: 0);
+      }
     });
-    final files = starterFiles(_language);
-    switch (_language) {
-      case CodeLanguage.python:
-        _pyController.text = files['main.py']!;
-        break;
-      case CodeLanguage.javascript:
-        _jsController.text = files['main.js']!;
-        break;
-      case CodeLanguage.sql:
-        _sqlController.text = files['query.sql']!;
-        break;
-      case CodeLanguage.html:
-        for (final e in files.entries) {
-          _htmlControllers[e.key]?.text = e.value;
-        }
-        break;
-    }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.saved)));
   }
 
   @override
@@ -586,7 +692,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           IconButton(
             icon: const Icon(Icons.note_add_outlined),
             tooltip: s.newProject,
-            onPressed: busy ? null : _newBlank,
+            onPressed: busy ? null : _newFile,
           ),
           IconButton(
             icon: const Icon(Icons.save_outlined),
@@ -610,37 +716,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           // Hidden runtime hosts (JS + Python run inside these).
           WebViewHost(controller: _jsHost, visible: false),
           WebViewHost(controller: _pyHost, visible: false),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SegmentedButton<CodeLanguage>(
-                segments: [
-                  for (final lang in CodeLanguage.values)
-                    ButtonSegment(
-                      value: lang,
-                      label: Text(lang.label),
-                    ),
-                ],
-                selected: {_language},
-                onSelectionChanged: busy
-                    ? null
-                    : (selection) {
-                        setState(() {
-                          _language = selection.first;
-                          _projectId = null;
-                          _projectName = null;
-                          _lines.clear();
-                          _lastStderr = '';
-                          _sqlResult = null;
-                          _showPreview = false;
-                          _hasRun = false;
-                        });
-                      },
-              ),
-            ),
-          ),
-          if (_language == CodeLanguage.python)
+          // VS Code-style file tabs: one page per language. Switching
+          // tab switches page — only that language's file, Run and
+          // output are shown (Smith, 2026-12-24).
+          _buildTabBar(context, busy),
+          if (_page == EditorLanguage.python)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Align(
@@ -654,36 +734,23 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                 ),
               ),
             ),
-          if (_language == CodeLanguage.html)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  for (final file in _htmlControllers.keys)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(file),
-                        selected: _htmlFile == file,
-                        onSelected: (_) =>
-                            setState(() => _htmlFile = file),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          if (_language == CodeLanguage.sql) _buildSqlPicker(context),
+          if (_page == EditorLanguage.sql) _buildSqlPicker(context),
           Expanded(
             flex: 3,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: CodeEditor(
-                key: ValueKey(
-                  '${_language.id}-${_language == CodeLanguage.html ? _htmlFile : ''}',
-                ),
+                key: ValueKey(_page),
                 controller: _controller,
                 fontSize: state.fontSize,
                 readOnly: false,
+                onChanged: (_) {
+                  // Editing hides output/preview again; it reappears
+                  // only when Run/Preview is pressed.
+                  if (_hasRun && !_running && !_sqlRunning && mounted) {
+                    setState(_hideOutput);
+                  }
+                },
               ),
             ),
           ),
@@ -695,13 +762,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                 FilledButton.icon(
                   onPressed: busy ? null : _run,
                   icon: Icon(
-                    _language == CodeLanguage.html
+                    _isWebPage
                         ? Icons.visibility_outlined
                         : Icons.play_arrow,
                   ),
-                  label: Text(
-                    _language == CodeLanguage.html ? s.preview : s.run,
-                  ),
+                  label: Text(_isWebPage ? s.preview : s.run),
                 ),
                 const SizedBox(width: 8),
                 if (_running)
@@ -710,7 +775,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                     icon: const Icon(Icons.stop),
                     label: Text(s.stop),
                   ),
-                if (_language == CodeLanguage.sql) ...[
+                if (_page == EditorLanguage.sql) ...[
                   const SizedBox(width: 8),
                   OutlinedButton.icon(
                     onPressed: _sqlRunning
@@ -752,6 +817,21 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
             ),
           ),
           if (_waitingInput) _buildInputBar(context),
+          if (!_hasRun && !_waitingInput)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Text(
+                _isWebPage
+                    ? s.tr('Preview နှိပ်မှ page ပေါ်မယ်',
+                        'Press Preview to see the page')
+                    : s.tr('Run နှိပ်မှ output ပေါ်မယ်',
+                        'Press Run to see output'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color:
+                          Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
           // Output appears only after Run; while the keyboard is up
           // it collapses so the editor keeps usable height.
           if (_hasRun && !keyboardOpen)
@@ -762,14 +842,14 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_language == CodeLanguage.html && _showPreview)
+                  if (_isWebPage && _showPreview)
                     SizedBox(
                       height: 320,
                       child: HtmlPreview(
                         key: ValueKey(_previewVersion),
-                        html: _htmlControllers['index.html']!.text,
-                        css: _htmlControllers['style.css']!.text,
-                        js: _htmlControllers['script.js']!.text,
+                        html: _htmlController.text,
+                        css: _cssController.text,
+                        js: _jsController.text,
                         onConsole: (level, message) {
                           if (!mounted) return;
                           _addLines(
@@ -779,7 +859,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                         },
                       ),
                     ),
-                  if (_language == CodeLanguage.sql)
+                  if (_page == EditorLanguage.sql)
                     _buildSqlResult(context)
                   else
                     ConsoleView(
@@ -789,7 +869,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                       fontSize: state.fontSize - 1,
                     ),
                   ErrorExplainCard(
-                    language: _language,
+                    language: _page.codeLanguage,
                     stderr: _lastStderr,
                     s: s,
                     errorType: _lastErrorType,
@@ -800,6 +880,87 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// VS Code-style file tab bar: main.py | script.js | index.html |
+  /// style.css | query.sql | + (new file).
+  Widget _buildTabBar(BuildContext context, bool busy) {
+    final s = AppScope.of(context).s;
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      color: dark ? const Color(0xFF16161E) : const Color(0xFFF3F4F6),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final lang in EditorLanguage.values)
+              InkWell(
+                onTap: busy ? null : () => _switchPage(lang),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: lang == _page
+                        ? (dark
+                            ? const Color(0xFF1A1B26)
+                            : Colors.white)
+                        : Colors.transparent,
+                    border: Border(
+                      top: BorderSide(
+                        color: lang == _page
+                            ? scheme.primary
+                            : Colors.transparent,
+                        width: 2,
+                      ),
+                      right: BorderSide(color: scheme.outlineVariant),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.description_outlined,
+                        size: 16,
+                        color: lang == _page
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        lang.fileName,
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 13,
+                          fontWeight: lang == _page
+                              ? FontWeight.w700
+                              : FontWeight.w400,
+                          color: lang == _page
+                              ? scheme.onSurface
+                              : scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        lang.label,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: s.tr('File အသစ်', 'New file'),
+              onPressed: busy ? null : _newFile,
+            ),
+          ],
+        ),
       ),
     );
   }

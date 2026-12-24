@@ -82,12 +82,12 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     _sampleDbId = ex.db ?? 'shop';
     _controller = CodeEditingController(
       text: ex.starterCode,
-      language: ex.language,
+      language: ex.language.editorLanguage,
       dark: false,
     );
     _solutionController = CodeEditingController(
       text: ex.solutionCode,
-      language: ex.language,
+      language: ex.language.editorLanguage,
       dark: false,
     );
   }
