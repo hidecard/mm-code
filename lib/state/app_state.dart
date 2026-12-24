@@ -28,7 +28,7 @@ class AppState extends ChangeNotifier {
   /// size, auto-save). Persisted as JSON in the settings table
   /// under 'editorSettings'.
   EditorSettings editorSettings = const EditorSettings();
-  int timeoutSeconds = 5;
+  int timeoutSeconds = 10;
   String? licenceKey;
 
   /// Stable per-install Device code (persisted random ID). Pro licence
@@ -105,9 +105,9 @@ class AppState extends ChangeNotifier {
       debugPrint('Mm Code: could not load settings/progress: $e');
     }
     packs = await loadContentPacks();
-    // Free-30 rule (v1.3.0): first 30 lessons in curriculum order
-    // are free, the rest Pro — overrides the asset free flags so
-    // new lesson content slots in without regenerating flags.
+    // Free rule (2026-12-25): first 30 lessons of EACH category
+    // are free, the rest of the category Pro — overrides the
+    // asset free flags so new content slots in automatically.
     lessons = applyFreeLessonRule(await loadLessons(), packs);
     loaded = true;
     notifyListeners();
