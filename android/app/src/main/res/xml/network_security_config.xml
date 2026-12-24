@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mm Code: cleartext HTTP is permitted ONLY to loopback, where the
+     in-app server serves the bundled Pyodide runtime to the WebView
+     (Android targetSdk 28+ blocks cleartext by default, which can
+     stop http://127.0.0.1 loading in WebView). All other cleartext
+     stays blocked; external traffic is HTTPS only. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>
