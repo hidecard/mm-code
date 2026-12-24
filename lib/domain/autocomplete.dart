@@ -211,6 +211,13 @@ final List<CompletionItem> _html = <CompletionItem>[
 ];
 
 final List<CompletionItem> _css = <CompletionItem>[
+  _snip('body', 'body {\n  \n}', 9, 'selector'),
+  _snip('h1', 'h1 {\n  \n}', 7, 'selector'),
+  _snip('p', 'p {\n  \n}', 6, 'selector'),
+  _snip('button', 'button {\n  \n}', 11, 'selector'),
+  _snip('.class', '.class {\n  \n}', 11, 'class selector'),
+  _snip('#id', '#id {\n  \n}', 8, 'id selector'),
+  _snip('@media', '@media (max-width: 600px) {\n  \n}', 29),
   _snip('color', 'color: ;', 7),
   _snip('background', 'background: ;', 12),
   _snip('background-color', 'background-color: ;', 18),
@@ -263,34 +270,29 @@ final List<CompletionItem> _sql = <CompletionItem>[
   _kw('ASC'),
 ];
 
-/// True when the cursor looks like it is inside a CSS rule block:
-/// the nearest `{`/`}` before the cursor is an opening brace and
-/// there is no `<` after it (so `<style>` content also counts).
-bool looksLikeCss(String text, int cursor) {
-  final String before = text.substring(0, cursor.clamp(0, text.length));
-  final int open = before.lastIndexOf('{');
-  if (open < 0) return false;
-  if (before.lastIndexOf('}') > open) return false;
-  return !before.substring(open).contains('<');
-}
-
 /// Suggestions for [language] given full [text] and [cursor] offset.
 /// Empty when there is no partial token (nothing typed yet) so the
 /// bar stays out of the way until the learner starts a word.
+/// Strictly per-language: an HTML file only ever gets HTML
+/// suggestions, a CSS file only CSS, Python only Python, etc.
+/// (Previously style.css was tagged HTML and a brace heuristic
+/// guessed CSS-vs-HTML, leaking suggestions across languages.)
 List<CompletionItem> suggestionsFor(
-    CodeLanguage language, String text, int cursor) {
+    EditorLanguage language, String text, int cursor) {
   final (_, String token) = currentToken(text, cursor);
   if (token.isEmpty) return const <CompletionItem>[];
   final List<CompletionItem> pool;
   switch (language) {
-    case CodeLanguage.python:
+    case EditorLanguage.python:
       pool = _python;
-    case CodeLanguage.javascript:
+    case EditorLanguage.javascript:
       pool = _javascript;
-    case CodeLanguage.sql:
+    case EditorLanguage.sql:
       pool = _sql;
-    case CodeLanguage.html:
-      pool = looksLikeCss(text, cursor) ? _css : _html;
+    case EditorLanguage.html:
+      pool = _html;
+    case EditorLanguage.css:
+      pool = _css;
   }
   final String lower = token.toLowerCase();
   final List<CompletionItem> starts = <CompletionItem>[];

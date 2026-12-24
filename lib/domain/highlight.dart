@@ -25,17 +25,19 @@ class CodeToken {
 /// syntax. HTML mode colourises tags/attributes and switches to CSS
 /// rules inside `<style>...</style>` and JavaScript rules inside
 /// `<script>...</script>`.
-List<CodeToken> tokenize(String code, CodeLanguage lang) {
+List<CodeToken> tokenize(String code, EditorLanguage lang) {
   if (code.isEmpty) return const <CodeToken>[];
   try {
     switch (lang) {
-      case CodeLanguage.python:
+      case EditorLanguage.python:
         return _Scanner(code, _pythonRules).run();
-      case CodeLanguage.javascript:
+      case EditorLanguage.javascript:
         return _Scanner(code, _jsRules).run();
-      case CodeLanguage.sql:
+      case EditorLanguage.sql:
         return _Scanner(code, _sqlRules).run();
-      case CodeLanguage.html:
+      case EditorLanguage.css:
+        return _Scanner(code, _cssRules).run();
+      case EditorLanguage.html:
         return _tokenizeHtml(code);
     }
   } catch (_) {
