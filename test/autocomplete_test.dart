@@ -13,7 +13,7 @@ TextEditingValue _v(String text, int cursor) {
   );
 }
 
-List<String> _labels(CodeLanguage lang, String text) {
+List<String> _labels(EditorLanguage lang, String text) {
   return suggestionsFor(lang, text, text.length)
       .map((CompletionItem e) => e.label)
       .toList();
@@ -38,45 +38,45 @@ void main() {
 
   group('suggestionsFor', () {
     test('python keywords and builtins', () {
-      expect(_labels(CodeLanguage.python, 'pri'), contains('print'));
-      expect(_labels(CodeLanguage.python, 'inp'), contains('input'));
-      expect(_labels(CodeLanguage.python, 'fo'), contains('for'));
+      expect(_labels(EditorLanguage.python, 'pri'), contains('print'));
+      expect(_labels(EditorLanguage.python, 'inp'), contains('input'));
+      expect(_labels(EditorLanguage.python, 'fo'), contains('for'));
     });
     test('javascript console.log and prompt', () {
-      expect(_labels(CodeLanguage.javascript, 'con'),
+      expect(_labels(EditorLanguage.javascript, 'con'),
           contains('console.log'));
-      expect(_labels(CodeLanguage.javascript, 'console.l'),
+      expect(_labels(EditorLanguage.javascript, 'console.l'),
           contains('console.log'));
-      expect(_labels(CodeLanguage.javascript, 'pro'), contains('prompt'));
+      expect(_labels(EditorLanguage.javascript, 'pro'), contains('prompt'));
     });
     test('html emmet h1', () {
-      expect(_labels(CodeLanguage.html, 'h'), contains('h1'));
-      expect(_labels(CodeLanguage.html, 'ul>'), contains('ul>li'));
-      expect(_labels(CodeLanguage.html, '!'), contains('!'));
+      expect(_labels(EditorLanguage.html, 'h'), contains('h1'));
+      expect(_labels(EditorLanguage.html, 'ul>'), contains('ul>li'));
+      expect(_labels(EditorLanguage.html, '!'), contains('!'));
     });
-    test('css properties inside a rule block', () {
-      expect(_labels(CodeLanguage.html, 'h1 { col'), contains('color'));
-      expect(_labels(CodeLanguage.html, 'h1 { col'),
-          isNot(contains('h1')));
+    test('css page: properties and selectors, css only', () {
+      expect(_labels(EditorLanguage.css, 'h1 { col'), contains('color'));
+      expect(_labels(EditorLanguage.css, 'bod'), contains('body'));
+      expect(_labels(EditorLanguage.css, 'h'), contains('h1'));
     });
     test('sql keywords case-insensitive', () {
-      expect(_labels(CodeLanguage.sql, 'sel'), contains('SELECT'));
-      expect(_labels(CodeLanguage.sql, 'SEL'), contains('SELECT'));
+      expect(_labels(EditorLanguage.sql, 'sel'), contains('SELECT'));
+      expect(_labels(EditorLanguage.sql, 'SEL'), contains('SELECT'));
     });
     test('nothing typed, no suggestions; exact plain keyword excluded',
         () {
-      expect(suggestionsFor(CodeLanguage.python, '', 0), isEmpty);
-      expect(_labels(CodeLanguage.python, 'return'),
+      expect(suggestionsFor(EditorLanguage.python, '', 0), isEmpty);
+      expect(_labels(EditorLanguage.python, 'return'),
           isNot(contains('return')));
       // Snippet still offered when fully typed.
-      expect(_labels(CodeLanguage.python, 'print'), contains('print'));
+      expect(_labels(EditorLanguage.python, 'print'), contains('print'));
     });
   });
 
   group('applyCompletion', () {
     test('h1 expands to paired tag, cursor inside', () {
       final CompletionItem item = suggestionsFor(
-              CodeLanguage.html, 'h', 1)
+              EditorLanguage.html, 'h', 1)
           .firstWhere((CompletionItem e) => e.label == 'h1');
       final TextEditingValue out = applyCompletion(_v('h', 1), item);
       expect(out.text, '<h1></h1>');
@@ -84,7 +84,7 @@ void main() {
     });
     test('print() cursor inside parens, keeps surrounding text', () {
       final CompletionItem item = suggestionsFor(
-              CodeLanguage.python, 'x = pri', 7)
+              EditorLanguage.python, 'x = pri', 7)
           .firstWhere((CompletionItem e) => e.label == 'print');
       final TextEditingValue out = applyCompletion(_v('x = pri', 7), item);
       expect(out.text, 'x = print()');
@@ -92,7 +92,7 @@ void main() {
     });
     test('console.log replaces dotted token', () {
       final CompletionItem item = suggestionsFor(
-              CodeLanguage.javascript, 'console.l', 9)
+              EditorLanguage.javascript, 'console.l', 9)
           .firstWhere((CompletionItem e) => e.label == 'console.log');
       final TextEditingValue out =
           applyCompletion(_v('console.l', 9), item);
@@ -101,7 +101,7 @@ void main() {
     });
     test('ul>li snippet cursor inside li', () {
       final CompletionItem item = suggestionsFor(
-              CodeLanguage.html, 'ul>', 3)
+              EditorLanguage.html, 'ul>', 3)
           .firstWhere((CompletionItem e) => e.label == 'ul>li');
       final TextEditingValue out = applyCompletion(_v('ul>', 3), item);
       expect(out.text, '<ul>\n  <li></li>\n</ul>');
@@ -110,7 +110,7 @@ void main() {
     });
     test('SELECT snippet', () {
       final CompletionItem item = suggestionsFor(
-              CodeLanguage.sql, 'sel', 3)
+              EditorLanguage.sql, 'sel', 3)
           .firstWhere((CompletionItem e) => e.label == 'SELECT');
       final TextEditingValue out = applyCompletion(_v('sel', 3), item);
       expect(out.text, 'SELECT * FROM ');
@@ -146,12 +146,62 @@ void main() {
     });
   });
 
-  group('looksLikeCss', () {
-    test('inside and outside rule blocks', () {
-      expect(looksLikeCss('h1 { col', 8), isTrue);
-      expect(looksLikeCss('h1 { color: red; } p', 20), isFalse);
-      expect(looksLikeCss('<h1>', 4), isFalse);
-      expect(looksLikeCss('<style>h1 { col', 15), isTrue);
+  group('strict per-language separation', () {
+    test('html gets no css/python/js/sql suggestions', () {
+      // Inside a <style> block in an HTML file: still HTML only.
+      expect(_labels(EditorLanguage.html, '<style>h1 { col'),
+          isNot(contains('color')));
+      expect(_labels(EditorLanguage.html, 'pri'),
+          isNot(contains('print')));
+      expect(_labels(EditorLanguage.html, 'con'),
+          isNot(contains('console.log')));
+      expect(_labels(EditorLanguage.html, 'sel'),
+          isNot(contains('SELECT')));
+    });
+    test('css gets no html tags / python / js', () {
+      final labels = _labels(EditorLanguage.css, 'h');
+      // h1 is a CSS selector snippet, never an HTML tag snippet.
+      final item = suggestionsFor(EditorLanguage.css, 'h', 1)
+          .firstWhere((CompletionItem e) => e.label == 'h1');
+      expect(item.insertText, contains('{'));
+      expect(item.insertText, isNot(contains('<h1>')));
+      expect(labels, isNot(contains('div')));
+      expect(_labels(EditorLanguage.css, 'pri'),
+          isNot(contains('print')));
+      expect(_labels(EditorLanguage.css, 'con'),
+          isNot(contains('console.log')));
+    });
+    test('python gets only python', () {
+      expect(_labels(EditorLanguage.python, 'h1'), isNot(contains('h1')));
+      expect(_labels(EditorLanguage.python, 'col'),
+          isNot(contains('color')));
+      expect(_labels(EditorLanguage.python, 'sel'),
+          isNot(contains('SELECT')));
+      expect(_labels(EditorLanguage.python, 'con'),
+          isNot(contains('console.log')));
+    });
+    test('javascript gets only javascript', () {
+      expect(_labels(EditorLanguage.javascript, 'pri'),
+          isNot(contains('print')));
+      expect(_labels(EditorLanguage.javascript, 'col'),
+          isNot(contains('color')));
+      expect(_labels(EditorLanguage.javascript, 'h1'),
+          isNot(contains('h1')));
+    });
+    test('sql gets only sql', () {
+      expect(_labels(EditorLanguage.sql, 'pri'),
+          isNot(contains('print')));
+      expect(_labels(EditorLanguage.sql, 'col'),
+          isNot(contains('color')));
+      expect(_labels(EditorLanguage.sql, 'h1'), isNot(contains('h1')));
+    });
+    test('editor language from file name', () {
+      expect(editorLanguageForFile('index.html'), EditorLanguage.html);
+      expect(editorLanguageForFile('style.css'), EditorLanguage.css);
+      expect(editorLanguageForFile('script.js'),
+          EditorLanguage.javascript);
+      expect(editorLanguageForFile('main.py'), EditorLanguage.python);
+      expect(editorLanguageForFile('query.sql'), EditorLanguage.sql);
     });
   });
 }

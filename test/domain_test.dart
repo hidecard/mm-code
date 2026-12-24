@@ -33,29 +33,33 @@ TextEditingValue _sel(String text, int start, int end) {
 
 void main() {
   group('highlight.tokenize', () {
-    const Map<CodeLanguage, String> samples = <CodeLanguage, String>{
-      CodeLanguage.python:
+    const Map<EditorLanguage, String> samples = <EditorLanguage, String>{
+      EditorLanguage.python:
           '# comment\ndef greet(name):\n    msg = f"Hello {name}"\n'
               '    print(msg, len(name), 42, 3.14)\n'
               "    s = '''multi\nline'''\n    return True\n",
-      CodeLanguage.javascript:
+      EditorLanguage.javascript:
           '// comment\nconst x = 10;\nfunction add(a, b) {\n'
               '  console.log(`sum \${a + b}`);\n  return Math.max(a, b);\n}\n'
               '/* block\ncomment */\nlet s = \'hi\';\n',
-      CodeLanguage.html:
+      EditorLanguage.html:
           '<!DOCTYPE html>\n<html>\n<head><style>\n'
               'body { color: red; margin: 0px; } /* css */\n'
               '</style></head>\n<body>\n<!-- note -->\n'
               '<h1 class="title">Hello</h1>\n'
               '<script>console.log("hi", 7);</script>\n'
               '</body>\n</html>\n',
-      CodeLanguage.sql:
+      EditorLanguage.sql:
           '-- comment\nSELECT name, COUNT(*) AS total\nFROM students\n'
               "WHERE age >= 18 AND city = 'Yangon'\n"
               'GROUP BY name ORDER BY total DESC LIMIT 10;\n',
+      EditorLanguage.css:
+          '/* css */\nbody { color: #00796b; margin: 0px; '
+              'display: flex; font-family: "sans-serif"; }\n'
+              'h1 { font-size: 24px; }\n',
     };
 
-    for (final MapEntry<CodeLanguage, String> e in samples.entries) {
+    for (final MapEntry<EditorLanguage, String> e in samples.entries) {
       test('round-trips ${e.key}', () {
         final List<CodeToken> tokens = tokenize(e.value, e.key);
         expect(tokens.map((CodeToken t) => t.text).join(), e.value);
@@ -70,7 +74,7 @@ void main() {
 
     test('python builtin and keyword kinds', () {
       final List<CodeToken> tokens =
-          tokenize('print(len(x))', CodeLanguage.python);
+          tokenize('print(len(x))', EditorLanguage.python);
       expect(
         tokens.where((CodeToken t) => t.text == 'print').single.kind,
         TokenKind.builtin,
@@ -95,7 +99,7 @@ void main() {
         'a = 1e+',
         '# only a comment',
       ];
-      for (final CodeLanguage lang in CodeLanguage.values) {
+      for (final EditorLanguage lang in EditorLanguage.values) {
         for (final String code in partials) {
           final List<CodeToken> tokens = tokenize(code, lang);
           expect(
@@ -109,7 +113,7 @@ void main() {
 
     test('sql keywords are case-insensitive', () {
       final List<CodeToken> tokens =
-          tokenize('select COUNT(*) from t', CodeLanguage.sql);
+          tokenize('select COUNT(*) from t', EditorLanguage.sql);
       expect(
         tokens.where((CodeToken t) => t.text == 'select').single.kind,
         TokenKind.keyword,
@@ -193,6 +197,28 @@ void main() {
       final TextEditingValue r = handleNewline(_v('function f() {}', 14));
       expect(r.text, 'function f() {\n    \n}');
       expect(r.selection.start, 19);
+    });
+
+    test('handleNewline in empty file and mid-line (Enter key)', () {
+      final TextEditingValue empty = handleNewline(_v('', 0));
+      expect(empty.text, '\n');
+      expect(empty.selection.start, 1);
+      final TextEditingValue mid = handleNewline(_v('abcd', 2));
+      expect(mid.text, 'ab\ncd');
+      expect(mid.selection.start, 3);
+    });
+
+    test('handleNewline replaces selection', () {
+      final TextEditingValue r = handleNewline(_sel('aXYZb', 1, 4));
+      expect(r.text, 'a\nb');
+      expect(r.selection.start, 2);
+    });
+
+    test('handleNewline between html tags keeps indent', () {
+      const String code = '<body>\n  <h1></h1>';
+      final TextEditingValue r =
+          handleNewline(_v(code, code.length - 5));
+      expect(r.text, '<body>\n  <h1>\n  </h1>');
     });
 
     test('lineCountOf', () {
