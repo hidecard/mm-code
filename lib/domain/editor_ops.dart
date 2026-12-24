@@ -286,6 +286,8 @@ String commentPrefixFor(EditorLanguage language) {
       return '#';
     case EditorLanguage.javascript:
     case EditorLanguage.webJavascript:
+    case EditorLanguage.react:
+    case EditorLanguage.vue:
       return '//';
     case EditorLanguage.sql:
       return '--';
@@ -307,6 +309,8 @@ String? _commentSuffixFor(EditorLanguage language) {
     case EditorLanguage.python:
     case EditorLanguage.javascript:
     case EditorLanguage.webJavascript:
+    case EditorLanguage.react:
+    case EditorLanguage.vue:
     case EditorLanguage.sql:
       return null;
   }
@@ -566,6 +570,8 @@ String _maskStringsAndComments(String text, EditorLanguage? language) {
       doubledQuoteEscapes = false;
     case EditorLanguage.javascript:
     case EditorLanguage.webJavascript:
+    case EditorLanguage.react:
+    case EditorLanguage.vue:
       slashLine = true;
       hashLine = false;
       hashHeuristic = false;

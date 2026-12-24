@@ -637,6 +637,49 @@ bool _isSubsequence(String needle, String haystack) {
 /// (Previously style.css was tagged HTML and a brace heuristic
 /// guessed CSS-vs-HTML, leaking suggestions across languages.)
 ///
+
+/// React pool: framework snippets first, then the JS pool (strictly
+/// React-only extras — hooks/JSX never leak into plain JS page).
+final List<CompletionItem> _react = <CompletionItem>[
+  _snip('useState', 'const [value, setValue] = useState()', 35, 'React state'),
+  _snip('useEffect', 'useEffect(() => {\n  \n}, [])', 16, 'React effect'),
+  _snip('useRef', 'const ref = useRef(null)', 12, 'React ref'),
+  _snip('useMemo', 'const value = useMemo(() => , [])', 27, 'React memo'),
+  _snip('component',
+      'function Name() {\n  return (\n    <div>\n      \n    </div>\n  );\n}',
+      9, 'React component'),
+  _snip('App',
+      'function App() {\n  return (\n    <div>\n      <h1>မင်္ဂလာပါ</h1>\n    </div>\n  );\n}',
+      42, 'React App component'),
+  _snip('onClick', 'onClick={() => }', 15, 'React click handler'),
+  _snip('onChange', 'onChange={(e) => }', 17, 'React change handler'),
+  _snip('className', 'className=""', 11, 'React class'),
+  _snip('map', '.map((item) => (\n  <li key={item.id}>{item.name}</li>\n))', 5,
+      'list render with key'),
+  _snip('props', 'function Name({ title }) {\n  return <h2>{title}</h2>;\n}', 9,
+      'props destructuring'),
+  ..._javascript,
+];
+
+/// Vue pool: framework snippets first, then the JS pool.
+final List<CompletionItem> _vue = <CompletionItem>[
+  _snip('createApp',
+      "createApp({\n  data() {\n    return { message: 'မင်္ဂလာပါ' };\n  },\n  template: `<h1>{{ message }}</h1>`\n}).mount('#root');",
+      44, 'Vue app'),
+  _snip('ref', 'const count = ref(0)', 6, 'Vue ref'),
+  _snip('reactive', 'const state = reactive({ count: 0 })', 6, 'Vue reactive'),
+  _snip('computed', 'const doubled = computed(() => count.value * 2)', 6,
+      'Vue computed'),
+  _snip('v-for', 'v-for="item in items" :key="item.id"', 7, 'Vue list'),
+  _snip('v-if', 'v-if=""', 6, 'Vue conditional'),
+  _snip('v-else', 'v-else', 6, 'Vue else'),
+  _snip('v-model', 'v-model=""', 9, 'Vue two-way binding'),
+  _snip('v-on:click', '@click=""', 8, 'Vue click handler'),
+  _snip('methods', 'methods: {\n  \n}', 13, 'Vue methods'),
+  _snip('data', 'data() {\n  return {\n    \n  };\n}', 24, 'Vue data'),
+  ..._javascript,
+];
+
 /// Snippet search, best tier first (pool order kept inside a tier,
 /// at most 12 shown):
 /// 0. label starts with the token (`con` -> `console.log`);
@@ -664,6 +707,10 @@ List<CompletionItem> suggestionsFor(
       pool = _html;
     case EditorLanguage.css:
       pool = _css;
+    case EditorLanguage.react:
+      pool = _react;
+    case EditorLanguage.vue:
+      pool = _vue;
   }
   final String lower = token.toLowerCase();
   final List<(int, int, CompletionItem)> ranked =

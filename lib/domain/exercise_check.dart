@@ -68,6 +68,11 @@ String buildTestProgram(
     case CodeLanguage.sql:
       separator = '-- --- Mm Code test: ${test.name} ---';
       break;
+    case CodeLanguage.react:
+    case CodeLanguage.vue:
+    case CodeLanguage.vite:
+      separator = '// --- Mm Code test: ${test.name} ---';
+      break;
     case CodeLanguage.html:
       return '$userCode\n<!-- Mm Code test: ${test.name} -->\n'
           '<script>\n${test.code}\n</script>\n';

@@ -34,6 +34,10 @@ List<CodeToken> tokenize(String code, EditorLanguage lang) {
       case EditorLanguage.javascript:
       case EditorLanguage.webJavascript:
         return _Scanner(code, _jsRules).run();
+      case EditorLanguage.react:
+        return _Scanner(code, _reactRules).run();
+      case EditorLanguage.vue:
+        return _Scanner(code, _vueRules).run();
       case EditorLanguage.sql:
         return _Scanner(code, _sqlRules).run();
       case EditorLanguage.css:
@@ -124,6 +128,51 @@ const _Rules _jsRules = _Rules(
     'parseInt', 'parseFloat', 'isNaN', 'isFinite', 'require', 'module',
     'exports', 'prompt', 'alert', 'setTimeout', 'setInterval',
     'clearTimeout', 'clearInterval', 'globalThis', 'window', 'document',
+  },
+  lineComments: <String>['//'],
+  blockCommentStart: '/*',
+  blockCommentEnd: '*/',
+  templateStrings: true,
+);
+
+const _Rules _reactRules = _Rules(
+  keywords: <String>{
+    'break', 'case', 'catch', 'class', 'const', 'continue', 'default',
+    'delete', 'do', 'else', 'export', 'extends', 'finally', 'for',
+    'function', 'if', 'import', 'in', 'instanceof', 'let', 'new',
+    'return', 'super', 'switch', 'this', 'throw', 'try', 'typeof', 'var',
+    'void', 'while', 'yield', 'async', 'await', 'of', 'true', 'false',
+    'null', 'undefined',
+  },
+  builtins: <String>{
+    'React', 'ReactDOM', 'useState', 'useEffect', 'useRef', 'useMemo',
+    'useCallback', 'useContext', 'createContext', 'Fragment', 'console',
+    'Math', 'JSON', 'Array', 'Object', 'String', 'Number', 'Boolean',
+    'Promise', 'Map', 'Set', 'Date', 'parseInt', 'parseFloat',
+    'setTimeout', 'setInterval', 'className', 'onClick', 'onChange',
+    'onSubmit', 'props', 'children', 'key',
+  },
+  lineComments: <String>['//'],
+  blockCommentStart: '/*',
+  blockCommentEnd: '*/',
+  templateStrings: true,
+);
+
+const _Rules _vueRules = _Rules(
+  keywords: <String>{
+    'break', 'case', 'catch', 'class', 'const', 'continue', 'default',
+    'delete', 'do', 'else', 'export', 'extends', 'finally', 'for',
+    'function', 'if', 'import', 'in', 'instanceof', 'let', 'new',
+    'return', 'super', 'switch', 'this', 'throw', 'try', 'typeof', 'var',
+    'void', 'while', 'yield', 'async', 'await', 'of', 'true', 'false',
+    'null', 'undefined',
+  },
+  builtins: <String>{
+    'Vue', 'createApp', 'ref', 'reactive', 'computed', 'watch',
+    'onMounted', 'data', 'methods', 'template', 'components', 'props',
+    'console', 'Math', 'JSON', 'Array', 'Object', 'String', 'Number',
+    'Boolean', 'Promise', 'Map', 'Set', 'Date', 'parseInt',
+    'parseFloat', 'setTimeout', 'setInterval',
   },
   lineComments: <String>['//'],
   blockCommentStart: '/*',

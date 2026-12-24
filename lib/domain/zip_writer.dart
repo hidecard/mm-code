@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'project_assets.dart';
+
 /// Minimal ZIP writer for project export.
 ///
 /// Stored entries only (no compression): project files are small
@@ -28,6 +30,32 @@ int crc32(List<int> bytes) {
 /// are not emitted separately (unzip tools create folders from file
 /// paths). Entry order follows the map's iteration order.
 Uint8List buildZip(Map<String, String> files) {
+  return buildZipBytes({
+    for (final e in files.entries) e.key: utf8.encode(e.value),
+  });
+}
+
+/// ZIP of a whole project: text files as UTF-8, image/font assets
+/// decoded from their stored data URIs back to real bytes, `.keep`
+/// folder placeholders skipped.
+Uint8List buildProjectZip(Map<String, String> files) {
+  final entries = <String, List<int>>{};
+  for (final entry in files.entries) {
+    if (isKeepFile(entry.key)) continue;
+    if (isAssetPath(entry.key)) {
+      final bytes = assetBytes(entry.value);
+      if (bytes != null) {
+        entries[entry.key] = bytes;
+        continue;
+      }
+    }
+    entries[entry.key] = utf8.encode(entry.value);
+  }
+  return buildZipBytes(entries);
+}
+
+/// Builds a ZIP archive containing [files] (path -> raw bytes).
+Uint8List buildZipBytes(Map<String, List<int>> files) {
   final BytesBuilder out = BytesBuilder();
   final List<_CentralEntry> central = <_CentralEntry>[];
 
@@ -35,9 +63,9 @@ Uint8List buildZip(Map<String, String> files) {
   const int dosTime = 0;
   const int dosDate = (0 << 9) | (1 << 5) | 1; // year 1980, Jan 1
 
-  for (final MapEntry<String, String> entry in files.entries) {
+  for (final MapEntry<String, List<int>> entry in files.entries) {
     final Uint8List nameBytes = utf8.encode(entry.key);
-    final Uint8List data = utf8.encode(entry.value);
+    final Uint8List data = Uint8List.fromList(entry.value);
     final int crc = crc32(data);
     final int offset = out.length;
 
