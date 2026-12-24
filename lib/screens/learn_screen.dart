@@ -12,8 +12,8 @@ import 'wrong_book_screen.dart';
 /// React/Vue/Vite when their content arrives); tapping a category
 /// shows its chapters/lessons, back returns to the cards (Smith,
 /// 2026-12-24: "lesson မာ သက်ဆိုင်ရာ category နှိပ်မှ ပေါ်ချင်တာပါ
-/// Card category နက်လုပ်ပါ"). First 30 lessons in curriculum order
-/// are free, the rest Pro. Counts are dynamic.
+/// Card category နက်လုပ်ပါ"). First 30 lessons of EACH category
+/// are free, the rest of the category Pro. Counts are dynamic.
 class LearnScreen extends StatefulWidget {
   const LearnScreen({super.key});
 
@@ -303,8 +303,8 @@ class _LearnScreenState extends State<LearnScreen> {
                       const SizedBox(height: 8),
                       Text(
                         s.tr(
-                          'သင်ခန်းစာ ၃၀ ခု အခမဲ့၊ ကျန်တာ Pro ပါ',
-                          'First 30 lessons are free, the rest are Pro',
+                          'category တစ်ခုစီ ၃၀ ခု အခမဲ့၊ ကျန်တာ Pro ပါ',
+                          'First 30 lessons of each category are free, the rest are Pro',
                         ),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),

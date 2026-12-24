@@ -18,6 +18,8 @@ import '../domain/zip_writer.dart';
 import '../models/models.dart';
 import '../data/framework_starters.dart';
 import '../domain/pip_packages.dart';
+import '../domain/npm_packages.dart';
+import '../data/github_service.dart';
 import '../runtime/framework_preview.dart';
 import '../runtime/html_preview.dart';
 import '../runtime/js_runner.dart';
@@ -33,6 +35,7 @@ import '../widgets/console_view.dart';
 import '../widgets/symbol_row.dart';
 import 'run_result_screen.dart';
 import 'packages_screen.dart';
+import 'terminal_screen.dart';
 
 const String kPythonStarter = '''# မင်္ဂလာပါ။ ဒီမှာ Python code ရေးပြီး Run နှိပ်ပါ။
 name = input("သင့်နာမည်: ")
@@ -108,9 +111,9 @@ Map<String, String> starterFiles(CodeLanguage language) {
     case CodeLanguage.html:
       return Map<String, String>.from(kHtmlStarter);
     case CodeLanguage.react:
-      return {'App.jsx': kReactStarter};
+      return Map<String, String>.from(kReactTemplateFiles);
     case CodeLanguage.vue:
-      return {'App.vue': kVueStarter};
+      return Map<String, String>.from(kVueTemplateFiles);
     case CodeLanguage.vite:
       return Map<String, String>.from(kViteTemplateFiles);
   }
@@ -215,7 +218,8 @@ class PlaygroundScreen extends StatefulWidget {
   State<PlaygroundScreen> createState() => _PlaygroundScreenState();
 }
 
-class _PlaygroundScreenState extends State<PlaygroundScreen> {
+class _PlaygroundScreenState extends State<PlaygroundScreen>
+    implements TerminalHost {
   /// Current language page (VS Code tab).
   late EditorLanguage _page;
   int? _projectId;
@@ -301,6 +305,12 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   /// after every tab is closed.
   Map<String, String> _projectFilesSnapshot = {};
 
+  /// Extra files in starter mode (vendor/ npm bundles, package.json)
+  /// written from the Terminal; persisted in settings so npm
+  /// installs survive restarts even before saving a project.
+  Map<String, String> _extraFiles = {};
+  GithubLink? _githubLinkCache;
+
   bool get _isProjectMode => widget.project != null;
   final GlobalKey<ScaffoldState> _scaffoldKey =
       GlobalKey<ScaffoldState>();
@@ -339,6 +349,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadTerminalState());
     final project = widget.project;
     _page = widget.initialPage ??
         (project?.language ?? widget.initialLanguage).editorLanguage;
@@ -397,7 +408,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       language: EditorLanguage.react,
     );
     _vueController = CodeEditingController(
-      text: fileOr(['App.vue'], kVueStarter),
+      text: fileOr(['App.vue', 'src/App.vue'], kVueStarter),
       language: EditorLanguage.vue,
     );
     // Lesson example code preloads its language page.
@@ -418,7 +429,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     // main code on its own page.
     if (project != null && project.files.isNotEmpty) {
       final known = {'main.py', 'main.js', 'script.js', 'query.sql',
-        'index.html', 'style.css', 'App.jsx', 'App.vue', 'src/App.jsx'};
+        'index.html', 'style.css', 'App.jsx', 'App.vue', 'src/App.jsx',
+        'src/App.vue'};
       if (!project.files.keys.any(known.contains)) {
         _controllerFor(project.language.editorLanguage).text =
             project.mainCode;
@@ -626,7 +638,16 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   /// React/Vue pages preview like web pages (bundled offline
   /// framework builds, see framework_preview.dart).
   bool get _isFrameworkPage =>
-      _page == EditorLanguage.react || _page == EditorLanguage.vue;
+      _page == EditorLanguage.react ||
+      _page == EditorLanguage.vue ||
+      // Framework project: Preview works from any of its files
+      // (package.json, index.html, src/main.jsx, ...), not only
+      // App.jsx/App.vue — otherwise Run on package.json would
+      // fall through to the Python runner.
+      (_activeFile != null &&
+          (_activeFile!.projectLanguage == CodeLanguage.react ||
+              _activeFile!.projectLanguage == CodeLanguage.vue ||
+              _activeFile!.projectLanguage == CodeLanguage.vite));
 
   bool get _isPreviewPage => _isWebPage || _isFrameworkPage;
 
@@ -657,8 +678,30 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     };
   }
 
+  Map<String, String> get _starterCurrentFiles {
+    switch (_page) {
+      case EditorLanguage.python:
+        return {'main.py': _pyController.text};
+      case EditorLanguage.javascript:
+        return {'main.js': _jsController.text};
+      case EditorLanguage.sql:
+        return {'query.sql': _sqlController.text};
+      case EditorLanguage.html:
+      case EditorLanguage.css:
+      case EditorLanguage.webJavascript:
+        return _webFiles;
+      case EditorLanguage.react:
+        return {'App.jsx': _reactController.text};
+      case EditorLanguage.vue:
+        return {'App.vue': _vueController.text};
+    }
+  }
+
   Map<String, String> get _currentFiles {
     final f = _activeFile;
+    if (f == null && !_isProjectMode && _extraFiles.isNotEmpty) {
+      return {..._starterCurrentFiles, ..._extraFiles};
+    }
     if (f != null) {
       final files = Map<String, String>.from(f.projectFiles);
       for (final open in _openFiles) {
@@ -913,6 +956,225 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     return runner;
   }
 
+  // ---- Terminal host (v1.4: terminal/npm/GitHub) -------------------
+
+  Future<void> _loadTerminalState() async {
+    if (!mounted) return;
+    try {
+      final state = AppScope.of(context);
+      if (!_isProjectMode) {
+        final raw = await state.repo.getSetting('terminalExtraFiles');
+        if (raw != null && raw.isNotEmpty) {
+          final decoded = jsonDecode(raw);
+          if (decoded is Map && mounted) {
+            setState(() {
+              _extraFiles =
+                  decoded.map((k, v) => MapEntry('$k', '$v'));
+            });
+          }
+        }
+      }
+      final pid = _projectId;
+      if (pid != null) {
+        final raw = await state.repo.getSetting('githubLink:$pid');
+        if (raw != null && raw.isNotEmpty) {
+          _githubLinkCache = GithubLink.fromJson(jsonDecode(raw));
+        }
+      }
+    } catch (_) {
+      // Terminal state is best-effort; commands still work.
+    }
+  }
+
+  Future<void> _openTerminal() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => TerminalScreen(host: this)),
+    );
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Map<String, String> get files => _currentFiles;
+
+  @override
+  String get projectName =>
+      _activeFile?.projectName ?? _projectName ?? 'playground';
+
+  @override
+  int? get projectId => _activeFile?.projectId ?? _projectId;
+
+  @override
+  GithubLink? get githubLink => _githubLinkCache;
+
+  @override
+  Future<void> setGithubLink(GithubLink? link) async {
+    _githubLinkCache = link;
+    final pid = projectId;
+    if (pid != null && mounted) {
+      await AppScope.of(context).repo.setSetting(
+            'githubLink:$pid',
+            link == null ? '' : jsonEncode(link.toJson()),
+          );
+    }
+  }
+
+  Future<void> _persistProjectFiles(Map<String, String> files) async {
+    final state = AppScope.of(context);
+    final file = _activeFile;
+    final pid = file?.projectId ?? _projectId;
+    if (pid == null) return;
+    await state.repo.saveProject(Project(
+      id: pid,
+      name: file?.projectName ?? _projectName ?? 'project',
+      language: file?.projectLanguage ??
+          _projectLanguage ??
+          _page.codeLanguage,
+      files: files,
+      updatedAt: DateTime.now(),
+    ));
+    if (!mounted) return;
+    setState(() {
+      _projectFilesSnapshot = Map<String, String>.from(files);
+      for (final open in _openFiles) {
+        if (open.projectId == pid) {
+          open.projectFiles = Map<String, String>.from(files);
+        }
+      }
+    });
+  }
+
+  @override
+  Future<void> writeFiles(Map<String, String> updates,
+      {List<String> deletes = const []}) async {
+    if (projectId != null) {
+      final files = Map<String, String>.from(_currentFiles)
+        ..addAll(updates);
+      for (final d in deletes) {
+        files.remove(d);
+      }
+      await _persistProjectFiles(files);
+    } else {
+      setState(() {
+        _extraFiles = {..._extraFiles, ...updates};
+        for (final d in deletes) {
+          _extraFiles.remove(d);
+        }
+      });
+      if (mounted) {
+        await AppScope.of(context)
+            .repo
+            .setSetting('terminalExtraFiles', jsonEncode(_extraFiles));
+      }
+    }
+  }
+
+  @override
+  Future<void> replaceFiles(Map<String, String> files) async {
+    if (projectId != null) {
+      await _persistProjectFiles(files);
+      // Refresh open tab contents from pulled files.
+      if (!mounted) return;
+      setState(() {
+        for (final open in _openFiles) {
+          final text = files[open.fileName];
+          if (text != null) {
+            open.controller.text = text;
+            open.savedText = text;
+          }
+        }
+      });
+    } else {
+      await writeFiles(files);
+    }
+  }
+
+  @override
+  Future<List<String>> pipInstall(String spec) async {
+    final runner = await _ensurePyRunner();
+    if (!mounted) return const [];
+    final state = AppScope.of(context);
+    final result = await runner.installPackage(spec);
+    if (result.ok) {
+      final saved = decodePackageList(
+          await state.repo.getSetting(kPipPackagesSettingKey));
+      final updated = upsertPackageSpec(saved, spec);
+      await state.repo
+          .setSetting(kPipPackagesSettingKey, encodePackageList(updated));
+      runner.packagesToRestore = updated;
+      return [
+        '✓ $spec install ပြီးပါပြီ — import ${packageNameOf(spec).replaceAll('-', '_')}',
+      ];
+    }
+    final explained = explainPipError(result.error);
+    return [
+      '✗ $spec install မရပါ',
+      if (explained.isNotEmpty) explained,
+      result.error,
+    ];
+  }
+
+  @override
+  Future<List<String>> pipList() async {
+    final runner = await _ensurePyRunner();
+    final installed = await runner.listPackages();
+    if (installed.isEmpty) {
+      return ['(pip package မရှိသေးပါ — pip install <pkg>)'];
+    }
+    return [for (final p in installed) '$p'];
+  }
+
+  @override
+  Future<List<String>> runFile(String path) async {
+    if (path.isEmpty) {
+      // Run current tab: close terminal is caller's job; here we
+      // execute and report where output went.
+      unawaited(_executeRun());
+      return ['▶ လက်ရှိ file run နေပါတယ် — editor result မှာ ကြည့်ပါ'];
+    }
+    final content = _currentFiles[path];
+    if (content == null) return ['file မတွေ့ပါ: $path'];
+    if (path.endsWith('.html') ||
+        path.endsWith('.jsx') ||
+        path.endsWith('.vue')) {
+      unawaited(_executeRun());
+      return ['▶ Preview ဖွင့်နေပါတယ် — editor ကို ပြန်သွားကြည့်ပါ'];
+    }
+    if (!mounted) return const [];
+    final state = AppScope.of(context);
+    final CodeRunner runner;
+    final String code;
+    if (path.endsWith('.py')) {
+      runner = await _ensurePyRunner();
+      code = content;
+    } else {
+      _jsRunner ??= JsRunner(_jsHost);
+      runner = _jsRunner!;
+      code = applyNpmImports(content, npmVendorBundles(_currentFiles));
+    }
+    final lines = <String>[];
+    await for (final event in runner.run(
+      code,
+      timeout: Duration(seconds: state.timeoutSeconds),
+      stdin: const [],
+    )) {
+      switch (event.kind) {
+        case RunEventKind.stdout:
+        case RunEventKind.stderr:
+        case RunEventKind.info:
+          lines.addAll(event.text.split('\n'));
+        case RunEventKind.inputRequest:
+          lines.add('(input လိုပါတယ်: ${event.prompt ?? ''} — '
+              'editor Run ကနေ input ပေးပါ)');
+          return lines;
+        case RunEventKind.clear:
+          lines.clear();
+        case RunEventKind.done:
+          lines.add('[exit ${event.exitCode ?? 0}]');
+      }
+    }
+    return lines;
+  }
+
   Future<void> _openPackages() async {
     final runner = await _ensurePyRunner();
     if (!mounted) return;
@@ -939,9 +1201,15 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       _frameworkDocument = null;
     });
     try {
-      final code = _controller.text;
-      // Companion CSS from the project (Vite src/index.css etc.).
       final files = _currentFiles;
+      // Entry component from the project file set (active tab may
+      // be package.json/index.html); starter page uses its editor.
+      final isVue = _page == EditorLanguage.vue ||
+          _activeFile?.projectLanguage == CodeLanguage.vue;
+      final code = isVue
+          ? (files['src/App.vue'] ?? files['App.vue'] ?? _controller.text)
+          : (files['src/App.jsx'] ?? files['App.jsx'] ?? _controller.text);
+      // Companion CSS from the project (Vite src/index.css etc.).
       final css = inlineAssetReferences(
         [
           files['src/index.css'] ?? '',
@@ -951,7 +1219,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         files,
       );
       final String document;
-      if (_page == EditorLanguage.react) {
+      if (!isVue) {
         _reactJsFuture ??= rootBundle
             .loadString('assets/framework/react.production.min.js');
         _reactDomJsFuture ??= rootBundle
@@ -962,6 +1230,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           reactDomJs: await _reactDomJsFuture!,
           css: css,
           dialogInputs: _previewInputs,
+          npmBundles: npmVendorBundles(files),
         );
       } else {
         _vueJsFuture ??=
@@ -971,6 +1240,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           vueJs: await _vueJsFuture!,
           css: css,
           dialogInputs: _previewInputs,
+          npmBundles: npmVendorBundles(files),
         );
       }
       if (!mounted) return;
@@ -1060,7 +1330,9 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       return;
     }
     if (_running) return;
-    final code = _controller.text;
+    final code = _page == EditorLanguage.javascript
+        ? applyNpmImports(_controller.text, npmVendorBundles(_currentFiles))
+        : _controller.text;
     FocusScope.of(context).unfocus();
     setState(() {
       _hasRun = true;
@@ -1638,6 +1910,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           _activeFile?.projectName ?? _projectName ?? s.playground,
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.terminal),
+            tooltip: 'Terminal',
+            onPressed: _openTerminal,
+          ),
           IconButton(
             icon: const Icon(Icons.folder_open_outlined),
             tooltip: s.tr('File explorer', 'File explorer'),
@@ -3234,6 +3511,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                     js: inlineAssetReferences(
                         _webFiles['script.js'] ?? '', _webFiles),
                     dialogInputs: _previewInputs,
+                    npmBundles: npmVendorBundles(_currentFiles),
                     onConsole: (level, message) {
                       if (!mounted) return;
                       _addLines(

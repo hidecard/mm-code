@@ -8,6 +8,7 @@ import '../domain/editor_settings.dart';
 import '../domain/licence.dart';
 import '../widgets/common.dart';
 import 'diagnostics_screen.dart';
+import 'github_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -450,6 +451,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: const Icon(Icons.file_upload_outlined),
             title: Text(s.restore),
             onTap: _restore,
+          ),
+          SectionHeader(text: 'GitHub'),
+          ListTile(
+            leading: const Icon(Icons.code_outlined),
+            title: const Text('GitHub'),
+            subtitle: Text(s.tr(
+                'Token ချိတ်ပြီး repo clone / git push-pull (Terminal)',
+                'Connect a token, clone repos, git push/pull in Terminal')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const GithubScreen()),
+              );
+            },
           ),
           SectionHeader(text: s.diagnostics),
           ListTile(

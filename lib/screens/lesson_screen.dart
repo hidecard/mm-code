@@ -19,9 +19,9 @@ Future<void> showProLockedDialog(BuildContext context) async {
       icon: const Icon(Icons.lock_outline),
       title: Text(s.tr('Pro သင်ခန်းစာ', 'Pro lesson')),
       content: Text(s.tr(
-        'ဒီသင်ခန်းစာက Pro အတွက်ပါ။ သင်ခန်းစာ ၃၀ ခု အခမဲ့ '
+        'ဒီသင်ခန်းစာက Pro အတွက်ပါ။ category တစ်ခုစီ သင်ခန်းစာ ၃၀ ခု အခမဲ့ '
             'ဖတ်လို့ရပြီး ကျန်တာတွေက Pro licence key ထည့်မှ ပွင့်မယ်။',
-        'This is a Pro lesson. The first 30 lessons are free; '
+        'This is a Pro lesson. The first 30 lessons of each category are free; '
             'the rest unlock with a Pro licence key.',
       )),
       actions: [
