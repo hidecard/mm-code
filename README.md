@@ -12,6 +12,19 @@ code ကို internet မလိုဘဲ အစစ်အမှန် run လ�
 တစ်ခါဝယ် 19,000 MMK (V1 build မှာ feature တွေ မပိတ်ထားသေးပါ — licence
 screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ်)။
 
+## Changelog
+
+- **v1.0.1** — VS Code-style autocomplete suggestion bar (Python/JS/SQL
+  keywords + snippets, HTML Emmet: `h1` → `<h1></h1>`, `ul>li`, `!`
+  skeleton, CSS properties inside rule blocks; HTML tag auto-close on
+  `>`); editor tap-to-focus fix (tap anywhere incl. gutter/empty space
+  focuses, keyboard no longer squeezes the editor); output/console
+  hidden until Run is pressed and collapses while typing; prompt()/
+  input() now show a pinned, autofocused input bar labelled with the
+  prompt (no timeout while waiting); Learn tab lists each chapter as
+  its own card with exercises numbered individually.
+- **v1.0.0** — first release (below).
+
 ## Features (V1)
 
 - **Playground** — editor with syntax highlighting (Python/JS/HTML/CSS/SQL),
