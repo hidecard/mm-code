@@ -14,7 +14,7 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51552398475
+          run-id: 51578452171
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -29,21 +29,25 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.3
-          name: Mm Code v1.0.3
+          tag_name: v1.1.0
+          name: Mm Code v1.1.0
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
           body: |
-            Mm Code v1.0.3 — preview dialog fix.
+            Mm Code v1.1.0 — reference-editor upgrade (Acode / Spck / QuickEdit / VS Code).
 
-            ## Fixed
-            - HTML Preview no longer shows the native Android "JavaScript" prompt dialog
-            - prompt() in preview asks through the app input bar; alert() shows in console; confirm() uses an in-app dialog
-            - main.js (JavaScript page) and script.js (web) are now separate files — the JS starter no longer leaks into web preview
-            - New HTML project files are consistent and blank
+            ## New
+            - Open-file tabs + file explorer drawer (dirty dot, close confirm)
+            - Find & replace + go to line
+            - Editor themes: Tokyo Night, Dark+, Monokai, GitHub Light; font size, word wrap, tab size settings
+            - Auto-save + session restore (tabs and cursor)
+            - Current-line, bracket-match and indent-guide highlighting
+            - Console panel resize/collapse/copy/clear + status bar (line:col)
+            - Shortcuts Ctrl+S/F/H/G, comment/duplicate/delete line
+            - 472 snippets with search ranking, more Emmet (div.container, ul>li*3)
 
             ## Downloads
             - Android: mm-code-android-apk.zip (APK inside, debug-signed)
