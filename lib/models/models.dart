@@ -57,6 +57,114 @@ extension CodeLanguageX on CodeLanguage {
   }
 }
 
+/// The five editor pages. Unlike [CodeLanguage] (project/exercise
+/// kind, where HTML+CSS+JS are one web project), the editor treats
+/// HTML, CSS and JavaScript as separate languages with strictly
+/// separate syntax highlighting and autocomplete (Smith, 2026-12-24:
+/// "Html ဆို Html နဲ့ဆိုင်တာပြပါ css ဆို css နဲ့ဆိုင်တာပြပါ").
+enum EditorLanguage { python, javascript, html, css, sql }
+
+extension EditorLanguageX on EditorLanguage {
+  String get label {
+    switch (this) {
+      case EditorLanguage.python:
+        return 'Python';
+      case EditorLanguage.javascript:
+        return 'JavaScript';
+      case EditorLanguage.html:
+        return 'HTML';
+      case EditorLanguage.css:
+        return 'CSS';
+      case EditorLanguage.sql:
+        return 'SQL';
+    }
+  }
+
+  String get fileExtension {
+    switch (this) {
+      case EditorLanguage.python:
+        return 'py';
+      case EditorLanguage.javascript:
+        return 'js';
+      case EditorLanguage.html:
+        return 'html';
+      case EditorLanguage.css:
+        return 'css';
+      case EditorLanguage.sql:
+        return 'sql';
+    }
+  }
+
+  /// VS Code-style tab file name for this page.
+  String get fileName {
+    switch (this) {
+      case EditorLanguage.python:
+        return 'main.py';
+      case EditorLanguage.javascript:
+        return 'script.js';
+      case EditorLanguage.html:
+        return 'index.html';
+      case EditorLanguage.css:
+        return 'style.css';
+      case EditorLanguage.sql:
+        return 'query.sql';
+    }
+  }
+
+  /// Project kind this page saves as. CSS/HTML pages are part of the
+  /// web (HTML) project; the JavaScript page runs standalone and is
+  /// also the script.js used by the web preview.
+  CodeLanguage get codeLanguage {
+    switch (this) {
+      case EditorLanguage.python:
+        return CodeLanguage.python;
+      case EditorLanguage.javascript:
+        return CodeLanguage.javascript;
+      case EditorLanguage.html:
+      case EditorLanguage.css:
+        return CodeLanguage.html;
+      case EditorLanguage.sql:
+        return CodeLanguage.sql;
+    }
+  }
+}
+
+extension CodeLanguageEditorX on CodeLanguage {
+  EditorLanguage get editorLanguage {
+    switch (this) {
+      case CodeLanguage.python:
+        return EditorLanguage.python;
+      case CodeLanguage.javascript:
+        return EditorLanguage.javascript;
+      case CodeLanguage.html:
+        return EditorLanguage.html;
+      case CodeLanguage.sql:
+        return EditorLanguage.sql;
+    }
+  }
+}
+
+/// Editor language for a file name, by extension. Unknown -> Python.
+EditorLanguage editorLanguageForFile(String fileName) {
+  final String ext = fileName.contains('.')
+      ? fileName.split('.').last.toLowerCase()
+      : '';
+  switch (ext) {
+    case 'js':
+      return EditorLanguage.javascript;
+    case 'html':
+    case 'htm':
+      return EditorLanguage.html;
+    case 'css':
+      return EditorLanguage.css;
+    case 'sql':
+      return EditorLanguage.sql;
+    case 'py':
+    default:
+      return EditorLanguage.python;
+  }
+}
+
 CodeLanguage languageFromId(String id) {
   switch (id.trim().toLowerCase()) {
     case 'javascript':
