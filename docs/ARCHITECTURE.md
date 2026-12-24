@@ -18,7 +18,8 @@ lib/
     srs.dart                     spaced repetition 1/3/7/14d scheme
     exercise_check.dart          output compare, test harness, HTML check, SQL serialize
     zip_writer.dart              stored-ZIP writer + CRC32 (no dependency)
-    licence.dart                 MMCODE-XXXX-XXXX-XXXX format check (placeholder)
+    licence.dart                 Ed25519 device-bound Pro keys (1 device 1 key)
+    ed25519.dart / sha512.dart   pure-Dart crypto for licence verify
   db/app_database.dart           sqflite schema v1 (projects/progress/settings)
   data/                          repository (CRUD, backup/restore), content loader, templates
   state/app_state.dart           settings, packs, progress, streak, SRS recording
@@ -130,10 +131,13 @@ scroll width, uncoalesced undo snapshots.
 
 SQLite (`mm_code.db` in app documents): `projects`, `progress`
 (attempts/wrong/SRS stage/next review), `settings` (language, font size,
-timeout, licence key, streak). Backup = DB file copy; restore validates the
-SQLite header, keeps a `.bak`, rolls back on failure. Exercise packs are
-bundled JSON assets; progress keyed by exercise id. Licence screen is a
-format-check placeholder (Pro lifetime 19,000 MMK); V1 locks no features.
+timeout, licence key, device code, streak). Backup = DB file copy; restore
+validates the SQLite header, keeps a `.bak`, rolls back on failure. Exercise
+packs are bundled JSON assets; progress keyed by exercise id. Pro licence
+(19,000 MMK lifetime) is an Ed25519 device-bound key verified offline
+against an embedded public key; keys are issued from tools/admin_app/
+(PIN-locked, seed held by Smith outside the repo). Old format-only keys
+no longer verify.
 
 ## Verification status
 
