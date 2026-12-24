@@ -280,6 +280,12 @@ class Exercise {
   /// Content-authoring category (e.g. 'predict-output', 'fix-bug').
   final String? contentType;
 
+  /// Pro-gated exercise (content v2: explicit `"pro": true` or
+  /// `"free": false` in the pack JSON). Exercises without the flag
+  /// stay free — positional gating is NOT applied, so the original
+  /// 460 exercises never lock retroactively.
+  final bool pro;
+
   const Exercise({
     required this.id,
     required this.type,
@@ -303,6 +309,7 @@ class Exercise {
     this.htmlRequired = const [],
     this.htmlForbidden = const [],
     this.contentType,
+    this.pro = false,
   });
 
   factory Exercise.fromJson(
@@ -340,6 +347,7 @@ class Exercise {
       htmlRequired: _stringList(json['htmlRequired']),
       htmlForbidden: _stringList(json['htmlForbidden']),
       contentType: json['contentType'] as String?,
+      pro: json['pro'] == true || json['free'] == false,
     );
   }
 
@@ -584,4 +592,266 @@ class ExerciseProgress {
       lastAttempt: parseDate(map['last_attempt']),
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Lessons (content v2, v1.2.0): 3 lessons per chapter, first free,
+// rest Pro. Delivered as assets/content/lessons.json:
+// {"lessons":[{"id":"py-ch01-l1","language":"python",
+//   "chapterId":"python-01-variables","order":1,"title":"...",
+//   "free":true,"sections":[{"heading":"...","body":"..."}],
+//   "example":{"code":"...","note":"..."},"mistake":"...",
+//   "checkpoint":{"question":"...","answer":"..."}}]}
+// The parser is tolerant: bare list or {"lessons":[...]}, title or
+// titleMm, section heading/title + body/text, example/checkpoint
+// missing or partial — a malformed lesson is skipped, never a crash.
+// ---------------------------------------------------------------------------
+
+class LessonSection {
+  final String heading;
+  final String body;
+  const LessonSection({required this.heading, required this.body});
+
+  factory LessonSection.fromJson(Map<String, dynamic> json) {
+    return LessonSection(
+      heading: (json['heading'] ?? json['title'] ?? '').toString(),
+      body: (json['body'] ?? json['text'] ?? '').toString(),
+    );
+  }
+}
+
+class Lesson {
+  final String id;
+  final CodeLanguage language;
+  final String chapterId;
+  final int order;
+  final String title;
+  final bool free;
+  final List<LessonSection> sections;
+  final String exampleCode;
+  final String exampleNote;
+  final String mistake;
+  final String checkpointQuestion;
+  final String checkpointAnswer;
+
+  const Lesson({
+    required this.id,
+    required this.language,
+    required this.chapterId,
+    required this.order,
+    required this.title,
+    required this.free,
+    this.sections = const [],
+    this.exampleCode = '',
+    this.exampleNote = '',
+    this.mistake = '',
+    this.checkpointQuestion = '',
+    this.checkpointAnswer = '',
+  });
+
+  bool get pro => !free;
+
+  factory Lesson.fromJson(Map<String, dynamic> json) {
+    final order = (json['order'] as num?)?.toInt() ?? 1;
+    // Explicit free/pro flag wins; missing flag falls back to the
+    // content rule (first lesson of a chapter free, rest Pro).
+    final bool free = json['free'] is bool
+        ? json['free'] as bool
+        : (json['pro'] is bool ? !(json['pro'] as bool) : order <= 1);
+    final rawSections = json['sections'];
+    final example = json['example'];
+    final checkpoint = json['checkpoint'];
+    return Lesson(
+      id: (json['id'] ?? '').toString(),
+      language: languageFromId((json['language'] ?? 'python').toString()),
+      chapterId: (json['chapterId'] ?? '').toString(),
+      order: order,
+      title: (json['title'] ?? json['titleMm'] ?? json['titleEn'] ?? '')
+          .toString(),
+      free: free,
+      sections: rawSections is List
+          ? rawSections
+              .whereType<Map<String, dynamic>>()
+              .map(LessonSection.fromJson)
+              .toList()
+          : const [],
+      exampleCode: example is Map
+          ? (example['code'] ?? '').toString()
+          : (example ?? '').toString(),
+      exampleNote:
+          example is Map ? (example['note'] ?? '').toString() : '',
+      mistake: (json['mistake'] ?? '').toString(),
+      checkpointQuestion: checkpoint is Map
+          ? (checkpoint['question'] ?? '').toString()
+          : '',
+      checkpointAnswer:
+          checkpoint is Map ? (checkpoint['answer'] ?? '').toString() : '',
+    );
+  }
+}
+
+/// Parse decoded lessons.json (map with 'lessons' or a bare list).
+/// Lessons without an id are dropped; duplicates keep the first.
+List<Lesson> parseLessons(Object? decoded) {
+  final raw = decoded is Map
+      ? decoded['lessons']
+      : (decoded is List ? decoded : null);
+  if (raw is! List) return const [];
+  final seen = <String>{};
+  final lessons = <Lesson>[];
+  for (final item in raw.whereType<Map<String, dynamic>>()) {
+    final lesson = Lesson.fromJson(item);
+    if (lesson.id.isEmpty || !seen.add(lesson.id)) continue;
+    lessons.add(lesson);
+  }
+  return lessons;
+}
+
+/// Pro gating: free content always opens; Pro content needs an
+/// active licence. Licence validation stays format-only
+/// (domain/licence.dart) — no new licence system.
+bool canOpenLesson(Lesson lesson, {required bool isPro}) =>
+    lesson.free || isPro;
+
+bool canOpenExercise(Exercise exercise, {required bool isPro}) =>
+    !exercise.pro || isPro;
+
+/// AtuThin course page per language (verified URLs, content v1).
+String atuthinUrlFor(CodeLanguage language) {
+  switch (language) {
+    case CodeLanguage.python:
+      return 'https://www.atuthin.com/python';
+    case CodeLanguage.javascript:
+      return 'https://www.atuthin.com/js';
+    case CodeLanguage.html:
+      return 'https://www.atuthin.com/html';
+    case CodeLanguage.sql:
+      return 'https://www.atuthin.com/mysql';
+  }
+}
+
+class LessonChapterGroup {
+  final CodeLanguage language;
+  final String chapterId;
+  final String chapterTitleMm;
+  final String chapterTitleEn;
+  final int chapterIndex; // 0-based within its pack, -1 if unknown
+  final List<Lesson> lessons;
+
+  const LessonChapterGroup({
+    required this.language,
+    required this.chapterId,
+    required this.chapterTitleMm,
+    required this.chapterTitleEn,
+    required this.chapterIndex,
+    required this.lessons,
+  });
+
+  String chapterTitle(bool mm) =>
+      (!mm && chapterTitleEn.isNotEmpty) ? chapterTitleEn : chapterTitleMm;
+}
+
+/// Group lessons by chapter in pack/chapter order (so the Learn tab
+/// mirrors the exercise list); lessons whose chapterId matches no
+/// pack chapter are appended grouped by chapterId, never dropped.
+List<LessonChapterGroup> groupLessonsByChapter(
+  List<Lesson> lessons,
+  List<ContentPack> packs,
+) {
+  final groups = <LessonChapterGroup>[];
+  final used = <String>{};
+  for (final pack in packs) {
+    for (int c = 0; c < pack.chapters.length; c++) {
+      final chapter = pack.chapters[c];
+      final inChapter = lessons
+          .where((l) => l.chapterId == chapter.id)
+          .toList()
+        ..sort((a, b) => a.order.compareTo(b.order));
+      if (inChapter.isEmpty) continue;
+      used.addAll(inChapter.map((l) => l.id));
+      groups.add(LessonChapterGroup(
+        language: pack.language,
+        chapterId: chapter.id,
+        chapterTitleMm: chapter.titleMm,
+        chapterTitleEn: chapter.titleEn,
+        chapterIndex: c,
+        lessons: inChapter,
+      ));
+    }
+  }
+  final rest = lessons.where((l) => !used.contains(l.id)).toList();
+  final restByChapter = <String, List<Lesson>>{};
+  for (final lesson in rest) {
+    restByChapter.putIfAbsent(lesson.chapterId, () => []).add(lesson);
+  }
+  for (final entry in restByChapter.entries) {
+    final sorted = entry.value
+      ..sort((a, b) => a.order.compareTo(b.order));
+    groups.add(LessonChapterGroup(
+      language: sorted.first.language,
+      chapterId: entry.key,
+      chapterTitleMm: entry.key,
+      chapterTitleEn: entry.key,
+      chapterIndex: -1,
+      lessons: sorted,
+    ));
+  }
+  return groups;
+}
+
+/// Merge content packs that share a language (content v2 may ship
+/// extra pack files next to the original four): chapters merge by
+/// id, exercises dedupe by id (first wins), so dropping in an
+/// updated or additional pack file just works. Order preserved.
+List<ContentPack> mergeContentPacks(List<ContentPack> packs) {
+  final byLanguage = <CodeLanguage, List<ContentPack>>{};
+  for (final pack in packs) {
+    byLanguage.putIfAbsent(pack.language, () => []).add(pack);
+  }
+  final merged = <ContentPack>[];
+  for (final entry in byLanguage.entries) {
+    final group = entry.value;
+    if (group.length == 1) {
+      merged.add(group.first);
+      continue;
+    }
+    final chapterOrder = <String>[];
+    final exercisesByChapter = <String, Map<String, Exercise>>{};
+    final chapterMeta = <String, Chapter>{};
+    for (final pack in group) {
+      for (final chapter in pack.chapters) {
+        if (!exercisesByChapter.containsKey(chapter.id)) {
+          chapterOrder.add(chapter.id);
+          exercisesByChapter[chapter.id] = {};
+          chapterMeta[chapter.id] = chapter;
+        }
+        for (final exercise in chapter.exercises) {
+          exercisesByChapter[chapter.id]!
+              .putIfAbsent(exercise.id, () => exercise);
+        }
+      }
+    }
+    final first = group.first;
+    merged.add(ContentPack(
+      packId: first.packId,
+      language: first.language,
+      titleMm: first.titleMm,
+      titleEn: first.titleEn,
+      version: group.fold(0, (m, p) => p.version > m ? p.version : m),
+      chapters: [
+        for (final id in chapterOrder)
+          Chapter(
+            id: id,
+            titleMm: chapterMeta[id]!.titleMm,
+            titleEn: chapterMeta[id]!.titleEn,
+            exercises: exercisesByChapter[id]!.values.toList(),
+          ),
+      ],
+    ));
+  }
+  // Keep the original pack order (python, javascript, html, sql).
+  merged.sort((a, b) => packs
+      .indexWhere((p) => p.language == a.language)
+      .compareTo(packs.indexWhere((p) => p.language == b.language)));
+  return merged;
 }
