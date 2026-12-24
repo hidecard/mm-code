@@ -132,6 +132,27 @@ class _DiagnosticsScreenState extends State<DiagnosticsScreen> {
     );
   }
 
+  /// Load-stage trace (v1.3.2): server → page → worker → Pyodide
+  /// import → load → ready, plus loopback request log. If Python
+  /// never becomes ready, this shows exactly where it stopped.
+  Future<void> _testStages() async {
+    const name = '0. Python load stages';
+    _setResult(name, 'running…', _Status.running);
+    final diag = await _py.diagnostics();
+    final stages = (diag['stages'] as List?)?.join('\n') ?? '(none)';
+    final requests =
+        (diag['serverRequests'] as List?)?.join('\n') ?? '(none)';
+    _setResult(
+      name,
+      'ready: ${diag['ready']} • last stage: ${diag['lastStage']}'
+      '${diag['lastLoadError'] != null ? '\nload error: ${diag['lastLoadError']}' : ''}'
+      '${diag['error'] != null ? '\nerror: ${diag['error']}' : ''}'
+      '\n--- stages ---\n$stages'
+      '\n--- loopback requests (port ${diag['serverPort']}) ---\n$requests',
+      diag['ready'] == true ? _Status.pass : _Status.fail,
+    );
+  }
+
   Future<void> _testWarm() async {
     const name = '2. Warm load (terminate + reload)';
     _setResult(name, 'running…', _Status.running);
@@ -463,6 +484,7 @@ class _DiagnosticsScreenState extends State<DiagnosticsScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
+      await _testStages();
       await _testCold();
       await _testHello();
       await _testInput();
@@ -551,6 +573,7 @@ class _DiagnosticsScreenState extends State<DiagnosticsScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              testButton('0 Stages', _testStages),
               testButton('1 Cold', _testCold),
               testButton('2 Warm', _testWarm),
               testButton('3 Hello', _testHello),

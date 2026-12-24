@@ -1053,6 +1053,30 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
         files.remove(d);
       }
       await _persistProjectFiles(files);
+      // Refresh open tabs whose file was rewritten externally
+      // (npm install -> package.json, Smith v1.3.1): without this
+      // the tab kept showing the old text and the next
+      // save/autosave silently reverted the update, because
+      // _currentFiles overlays open-tab text on project files.
+      if (!mounted) return;
+      setState(() {
+        for (final open in _openFiles) {
+          final text = updates[open.fileName];
+          if (text != null && open.controller.text != text) {
+            final sel = open.controller.selection;
+            open.controller.markProgrammaticEdit();
+            open.controller.value = TextEditingValue(
+              text: text,
+              selection: TextSelection.collapsed(
+                offset: sel.isValid
+                    ? sel.start.clamp(0, text.length).toInt()
+                    : 0,
+              ),
+            );
+            open.savedText = text;
+          }
+        }
+      });
     } else {
       setState(() {
         _extraFiles = {..._extraFiles, ...updates};
