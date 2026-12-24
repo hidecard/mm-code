@@ -50,7 +50,7 @@ class CompletionItem {
         c == '-' ||
         c == '@' ||
         c == '#' ||
-        c == '$' ||
+        c == r'$' ||
         c == '*';
     if (!ok) break;
     start--;
