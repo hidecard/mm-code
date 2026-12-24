@@ -122,11 +122,16 @@ Map<String, String> blankFilesFor(EditorLanguage page) {
         'style.css': '',
         'script.js': '',
       };
+    case EditorLanguage.webJavascript:
+      // Blank web trio: script.js empty/comment only, never the
+      // main.js prompt() starter.
+      return {'index.html': '', 'style.css': '', 'script.js': ''};
   }
 }
 
 /// Free editor + run, one VS Code-style page per language
-/// (main.py / script.js / index.html / style.css / query.sql tabs;
+/// (main.py / main.js / index.html / style.css / script.js /
+/// query.sql tabs;
 /// switching tab switches page, each page shows only its own file,
 /// its own Run and its own output). Also used to open a saved
 /// project (pass [project]); saving then updates that project.
@@ -159,8 +164,15 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   late final CodeEditingController _sqlController;
   late final CodeEditingController _htmlController;
   late final CodeEditingController _cssController;
+  late final CodeEditingController _webJsController;
   int _previewVersion = 0;
   bool _showPreview = false;
+
+  /// Queued prompt()/confirm() answers for the preview dialog
+  /// bridge (html_preview.dart) — never a native WebView dialog.
+  List<String> _previewInputs = [];
+  bool _waitingPreviewInput = false;
+  bool _previewDialogOpen = false;
 
   final List<ConsoleLine> _lines = [];
   String _lastStderr = '';
@@ -212,10 +224,25 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       language: EditorLanguage.python,
     );
     _jsController = CodeEditingController(
-      // script.js is both the JavaScript page and the web preview's
-      // script; a standalone JS project stores it as main.js.
-      text: fileOr(['script.js', 'main.js'], kJsStarter),
+      // main.js (standalone JavaScript page) is SEPARATE from the
+      // web preview's script.js. Its starter calls prompt() as a
+      // teaching example; sharing one controller leaked that
+      // starter into blank HTML projects, and the preview WebView
+      // showed a native prompt dialog (Smith, 2026-12-24).
+      text: fileOr(
+        ['main.js'],
+        // Legacy standalone JS projects stored code as script.js.
+        (project != null &&
+                project.language == CodeLanguage.javascript &&
+                project.files.containsKey('script.js'))
+            ? project.files['script.js']!
+            : kJsStarter,
+      ),
       language: EditorLanguage.javascript,
+    );
+    _webJsController = CodeEditingController(
+      text: fileOr(['script.js'], kHtmlStarter['script.js']!),
+      language: EditorLanguage.webJavascript,
     );
     _sqlController = CodeEditingController(
       text: fileOr(['query.sql'], kSqlStarter),
@@ -251,6 +278,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         return _htmlController;
       case EditorLanguage.css:
         return _cssController;
+      case EditorLanguage.webJavascript:
+        return _webJsController;
       case EditorLanguage.sql:
         return _sqlController;
     }
@@ -262,6 +291,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         _sqlController,
         _htmlController,
         _cssController,
+        _webJsController,
       ];
 
   @override
@@ -291,12 +321,14 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   CodeEditingController get _controller => _controllerFor(_page);
 
   bool get _isWebPage =>
-      _page == EditorLanguage.html || _page == EditorLanguage.css;
+      _page == EditorLanguage.html ||
+      _page == EditorLanguage.css ||
+      _page == EditorLanguage.webJavascript;
 
   Map<String, String> get _webFiles => {
         'index.html': _htmlController.text,
         'style.css': _cssController.text,
-        'script.js': _jsController.text,
+        'script.js': _webJsController.text,
       };
 
   Map<String, String> get _currentFiles {
@@ -309,6 +341,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         return {'query.sql': _sqlController.text};
       case EditorLanguage.html:
       case EditorLanguage.css:
+      case EditorLanguage.webJavascript:
         return _webFiles;
     }
   }
@@ -319,6 +352,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   void _hideOutput() {
     _hasRun = false;
     _showPreview = false;
+    _previewInputs = [];
+    _waitingPreviewInput = false;
     _lines.clear();
     _sqlResult = null;
     _lastStderr = '';
@@ -361,6 +396,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         _hasRun = true;
         _showPreview = true;
         _previewVersion++;
+        _previewInputs = [];
+        _waitingPreviewInput = false;
         _lines.clear();
         _lastStderr = '';
       });
@@ -470,8 +507,71 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     final text = _inputController.text;
     _inputController.clear();
     _addLines('> $text', info: true);
+    if (_waitingPreviewInput) {
+      // Preview prompt(): queue the answer and re-run the preview
+      // document; the dialog bridge returns it to prompt(). Close
+      // the keyboard so the preview pane (collapsed while typing)
+      // is visible again.
+      FocusScope.of(context).unfocus();
+      setState(() {
+        _waitingPreviewInput = false;
+        _previewInputs = [..._previewInputs, text];
+        _lines.clear();
+        _previewVersion++;
+      });
+      return;
+    }
     setState(() => _waitingInput = false);
     _activeRunner?.sendInput(text);
+  }
+
+  /// Preview prompt()/confirm() (dialog bridge, html_preview.dart):
+  /// collect the answer in-app — pinned input bar for prompt(),
+  /// OK/Cancel dialog for confirm() — then re-run the preview with
+  /// the answer queued. Never a native WebView dialog.
+  Future<void> _onPreviewNeedInput(
+    String prompt,
+    bool isConfirm,
+    String defaultValue,
+  ) async {
+    if (!mounted || _waitingPreviewInput || _previewDialogOpen) return;
+    if (!isConfirm) {
+      setState(() {
+        _waitingPreviewInput = true;
+        _inputPrompt = prompt;
+      });
+      _inputController.text = defaultValue;
+      if (prompt.isNotEmpty) _addLines(prompt, info: true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _inputFocus.requestFocus();
+      });
+      return;
+    }
+    _previewDialogOpen = true;
+    final s = AppScope.of(context).s;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(prompt),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    _previewDialogOpen = false;
+    if (!mounted) return;
+    setState(() {
+      _previewInputs = [..._previewInputs, '${ok == true}'];
+      _lines.clear();
+      _previewVersion++;
+    });
   }
 
   Future<void> _runSql() async {
@@ -617,7 +717,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final lang in EditorLanguage.values)
+                  for (final lang in EditorLanguage.values.where(
+                      (l) => l != EditorLanguage.webJavascript))
                     ChoiceChip(
                       label: Text('${lang.label} · ${lang.fileName}'),
                       selected: chosen == lang,
@@ -665,7 +766,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       if (files.containsKey('index.html')) {
         _htmlController.text = files['index.html']!;
         _cssController.text = files['style.css'] ?? '';
-        _jsController.text = files['script.js'] ?? '';
+        _webJsController.text = files['script.js'] ?? '';
       }
       for (final c in _allControllers) {
         c.selection = const TextSelection.collapsed(offset: 0);
@@ -816,8 +917,9 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
               ],
             ),
           ),
-          if (_waitingInput) _buildInputBar(context),
-          if (!_hasRun && !_waitingInput)
+          if (_waitingInput || _waitingPreviewInput)
+            _buildInputBar(context),
+          if (!_hasRun && !_waitingInput && !_waitingPreviewInput)
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: Text(
@@ -849,7 +951,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                         key: ValueKey(_previewVersion),
                         html: _htmlController.text,
                         css: _cssController.text,
-                        js: _jsController.text,
+                        js: _webJsController.text,
+                        dialogInputs: _previewInputs,
                         onConsole: (level, message) {
                           if (!mounted) return;
                           _addLines(
@@ -857,6 +960,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                             error: level.toLowerCase().contains('error'),
                           );
                         },
+                        onAlert: (message) {
+                          if (!mounted) return;
+                          _addLines('alert: $message', info: true);
+                        },
+                        onNeedInput: _onPreviewNeedInput,
                       ),
                     ),
                   if (_page == EditorLanguage.sql)
@@ -884,8 +992,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     );
   }
 
-  /// VS Code-style file tab bar: main.py | script.js | index.html |
-  /// style.css | query.sql | + (new file).
+  /// VS Code-style file tab bar: main.py | main.js | index.html |
+  /// style.css | script.js | query.sql | + (new file).
   Widget _buildTabBar(BuildContext context, bool busy) {
     final s = AppScope.of(context).s;
     final scheme = Theme.of(context).colorScheme;

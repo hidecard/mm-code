@@ -67,6 +67,12 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
   int _previewVersion = 0;
   bool _showPreview = false;
 
+  /// Queued prompt()/confirm() answers for the preview dialog
+  /// bridge — inline <script> in learner HTML must never show a
+  /// native WebView dialog (html_preview.dart).
+  List<String> _previewInputs = [];
+  bool _previewDialogOpen = false;
+
   Exercise get ex => widget.exercise;
   bool get _isPredict => ex.type == ExerciseType.predict;
   bool get _isManual =>
@@ -138,6 +144,65 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     });
   }
 
+  /// Preview prompt()/confirm(): in-app dialog, answer queued,
+  /// preview re-runs. Never a native WebView dialog.
+  Future<void> _onPreviewNeedInput(
+    String prompt,
+    bool isConfirm,
+    String defaultValue,
+  ) async {
+    if (!mounted || _previewDialogOpen) return;
+    _previewDialogOpen = true;
+    final s = AppScope.of(context).s;
+    final answerController = TextEditingController(text: defaultValue);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(prompt),
+            if (!isConfirm) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: answerController,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: s.inputHint,
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                ),
+                onSubmitted: (_) => Navigator.of(ctx).pop(true),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    _previewDialogOpen = false;
+    final answer = isConfirm
+        ? '${ok == true}'
+        : (ok == true ? answerController.text : '');
+    answerController.dispose();
+    if (!mounted) return;
+    setState(() {
+      _previewInputs = [..._previewInputs, answer];
+      _lines.clear();
+      _previewVersion++;
+    });
+  }
+
   void _resetOutput() {
     _lines.clear();
     _lastStderr = '';
@@ -168,6 +233,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
       setState(() {
         _showPreview = true;
         _previewVersion++;
+        _previewInputs = [];
         _resetOutput();
       });
       return;
@@ -317,6 +383,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
         // Show the preview alongside the verdict.
         _showPreview = true;
         _previewVersion++;
+        _previewInputs = [];
       } else if (ex.language == CodeLanguage.sql) {
         final SqlResult result;
         if (ex.verifySql != null && ex.verifySql!.trim().isNotEmpty) {
@@ -719,6 +786,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                 html: _controller.text,
                 css: '',
                 js: '',
+                dialogInputs: _previewInputs,
                 onConsole: (level, message) {
                   if (!mounted) return;
                   _addLines(
@@ -726,6 +794,11 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                     error: level.toLowerCase().contains('error'),
                   );
                 },
+                onAlert: (message) {
+                  if (!mounted) return;
+                  _addLines('alert: $message', info: true);
+                },
+                onNeedInput: _onPreviewNeedInput,
               ),
             ),
           ],

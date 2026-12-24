@@ -373,7 +373,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     title: Text(s.tr('File အသစ် — language ရွေးပါ',
                         'New file — choose language')),
                   ),
-                  for (final lang in EditorLanguage.values)
+                  for (final lang in EditorLanguage.values
+                      .where((l) => l != EditorLanguage.webJavascript))
                     ListTile(
                       leading: const Icon(Icons.description_outlined),
                       title: Text('${lang.label} · ${lang.fileName}'),
