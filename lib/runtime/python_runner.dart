@@ -127,7 +127,12 @@ class PythonRunner implements CodeRunner {
       ]);
     }
     _code = code;
-    _timeout = timeout;
+    // Execution timeout floor 10s (Smith phone v1.3.0: simple
+    // print timed out at 5s). Pyodide cold load is NOT counted:
+    // _start waits for 'ready' before _attempt arms this timer.
+    _timeout = timeout < const Duration(seconds: 10)
+        ? const Duration(seconds: 10)
+        : timeout;
     _inputs = List<String>.of(stdin);
     _files = files;
     _waitingInput = false;
@@ -194,6 +199,20 @@ class PythonRunner implements CodeRunner {
     try {
       await _ensurePage();
       if (!isRunning || _stopRequested) return; // stopped while loading
+      if (_lastLoadMs == null) {
+        // Cold load (first run / after terminate): show progress
+        // and wait up to 60s. This wait is outside the execution
+        // timeout — previously the 5s timer armed immediately and
+        // a cold Pyodide load on the phone ate the whole budget,
+        // so even print() reported MmCodeTimeout.
+        _emit(const RunEvent(RunEventKind.info,
+            'Python ပြင်နေတယ်… (Preparing Python, first run '
+            'takes a few seconds)\n'));
+        _readyCompleter ??= Completer<void>();
+        await _readyCompleter!.future
+            .timeout(const Duration(seconds: 60));
+        if (!isRunning || _stopRequested) return;
+      }
       if (_needsReloadInfo) {
         _needsReloadInfo = false;
         _emit(const RunEvent(RunEventKind.info,
@@ -290,6 +309,16 @@ class PythonRunner implements CodeRunner {
       return;
     }
 
+    if (type == 'loadError') {
+      final completer = _readyCompleter;
+      _readyCompleter = null;
+      if (completer != null && !completer.isCompleted) {
+        completer.completeError(StateError(
+            'Python စတင်လို့ မရပါ (Python failed to load: '
+            '${decoded['error'] ?? 'unknown'})'));
+      }
+      return;
+    }
     if (type == 'pip-result') {
       final result = PipInstallResult(
         spec: '${decoded['spec'] ?? ''}',
@@ -453,6 +482,17 @@ class PythonRunner implements CodeRunner {
     if (!isRunning || _stopRequested) return;
     _stopRequested = true;
     _timer?.cancel();
+    if (_lastLoadMs == null) {
+      // Still cold-loading: nothing executing yet. Finish now;
+      // _start sees _stopRequested after its ready-wait and the
+      // queued run is dropped by mmTerminate below.
+      unawaited(host.runJs('if (window.mmTerminate) window.mmTerminate();'));
+      _needsReloadInfo = true;
+      _restoreStarted = false;
+      _readyCompleter = null;
+      _finishStopOrTimeout();
+      return;
+    }
     if (_waitingInput && !_waitingInteractive) {
       // Re-run fallback: the program already ended at EOF and the
       // worker is idle. Sending an interrupt now would poison the
@@ -492,7 +532,14 @@ class PythonRunner implements CodeRunner {
     await _ensurePage();
     if (_lastLoadMs == null) {
       _readyCompleter ??= Completer<void>();
-      await _readyCompleter!.future.timeout(const Duration(seconds: 60));
+      try {
+        await _readyCompleter!.future
+            .timeout(const Duration(seconds: 60));
+      } on TimeoutException {
+        _readyCompleter = null;
+        throw StateError('Python ပြင်တာ ကြာနေပါတယ် — ခဏစောင့်ပြီး '
+            'ပြန်စမ်းပါ (Python is still loading; wait and retry)');
+      }
     }
   }
 

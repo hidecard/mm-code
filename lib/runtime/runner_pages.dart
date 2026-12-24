@@ -252,6 +252,10 @@ function mmEnsureWorker() {
     mmForward(m); // stdout / stderr / info pass through
   };
   mmWorker.onerror = function (e) {
+    if (!mmReady) {
+      mmForward({ type: 'loadError', error: e.message || 'unknown' });
+      return;
+    }
     mmForward({ type: 'stderr', text: 'Python worker error: ' + (e.message || 'unknown') + '\n' });
     mmForward({ type: 'done', exitCode: 1 });
   };

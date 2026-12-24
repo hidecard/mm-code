@@ -40,6 +40,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 
 import '../domain/jsx_transform.dart';
+import '../domain/npm_packages.dart';
 import 'html_preview.dart';
 import 'webview_host.dart';
 
@@ -137,7 +138,15 @@ String _document({
   required List<String> libraryScripts,
   required String learnerJs,
   required List<String> dialogInputs,
+  bool allowEval = false,
 }) {
+  // Vue's runtime template compiler compiles `template:` strings
+  // with new Function(), which CSP blocks without 'unsafe-eval'
+  // (Smith phone v1.3.0: App.vue preview EvalError). Allow it ONLY
+  // in the Vue document; React/HTML previews keep the stricter
+  // policy. Everything else stays default-src 'none' (offline).
+  final scriptSrc =
+      allowEval ? "'unsafe-inline' 'unsafe-eval'" : "'unsafe-inline'";
   final libraries = libraryScripts
       .map((js) => '<script>\n${_escapeClosingTag(js, 'script')}\n</script>')
       .join('\n');
@@ -147,7 +156,7 @@ String _document({
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $scriptSrc; style-src 'unsafe-inline'; img-src data:; font-src data:">
 <style>
 ${_escapeClosingTag(css, 'style')}
 </style>
@@ -208,8 +217,12 @@ String buildReactDocument({
   required String reactDomJs,
   String css = '',
   List<String> dialogInputs = const [],
+
+  /// Installed npm vendor bundles (name -> code) from the project
+  /// `vendor/` folder; learner imports are rewritten to them.
+  Map<String, String> npmBundles = const {},
 }) {
-  final stripped = _stripFrameworkImports(code);
+  final stripped = applyNpmImports(_stripFrameworkImports(code), npmBundles);
   String learnerJs;
   try {
     learnerJs = transformJsx(stripped);
@@ -239,6 +252,8 @@ String buildReactDocument({
     libraryScripts: [reactJs, reactDomJs],
     learnerJs: script.toString(),
     dialogInputs: dialogInputs,
+    // Some npm bundles compile code at runtime (new Function).
+    allowEval: npmBundles.isNotEmpty,
   );
 }
 
@@ -256,9 +271,11 @@ String buildVueDocument({
   required String vueJs,
   String css = '',
   List<String> dialogInputs = const [],
+  Map<String, String> npmBundles = const {},
 }) {
   final sfc = transformVueSfc(code);
-  final learnerJs = _stripFrameworkImports(sfc.js);
+  final learnerJs =
+      applyNpmImports(_stripFrameworkImports(sfc.js), npmBundles);
   final mergedCss = [css, sfc.css].where((part) => part.isNotEmpty).join('\n');
   final autoMount =
       _definesApp(learnerJs) &&
@@ -277,6 +294,7 @@ String buildVueDocument({
     libraryScripts: [vueJs],
     learnerJs: script.toString(),
     dialogInputs: dialogInputs,
+    allowEval: true,
   );
 }
 

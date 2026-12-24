@@ -33,6 +33,7 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
+import '../domain/npm_packages.dart';
 import 'webview_host.dart';
 
 /// Console/error capture injected before learner code runs.
@@ -151,16 +152,20 @@ String buildHtmlDocument({
   /// Queued prompt()/confirm() answers collected in-app (see
   /// [buildDialogBridgeJs]). Empty on first preview run.
   List<String> dialogInputs = const [],
+
+  /// Installed npm vendor bundles; script.js imports of them are
+  /// rewritten to the inlined registry.
+  Map<String, String> npmBundles = const {},
 }) {
   final safeCss = _escapeClosingTag(css, 'style');
-  final safeJs = _escapeClosingTag(js, 'script');
+  final safeJs = _escapeClosingTag(applyNpmImports(js, npmBundles), 'script');
   return '''
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:; font-src data:">
 <style>
 $safeCss
 </style>
@@ -203,6 +208,7 @@ class HtmlPreview extends StatefulWidget {
 
   /// alert() in learner code: show in the console/output area.
   final void Function(String text)? onAlert;
+  final Map<String, String> npmBundles;
 
   const HtmlPreview({
     super.key,
@@ -213,6 +219,7 @@ class HtmlPreview extends StatefulWidget {
     this.dialogInputs = const [],
     this.onNeedInput,
     this.onAlert,
+    this.npmBundles = const {},
   });
 
   @override
@@ -243,6 +250,7 @@ class _HtmlPreviewState extends State<HtmlPreview> {
       css: widget.css,
       js: widget.js,
       dialogInputs: widget.dialogInputs,
+      npmBundles: widget.npmBundles,
     );
     // Content-hash comparison: identical code must not reload the page.
     if (document.hashCode == _loadedDocument.hashCode &&
