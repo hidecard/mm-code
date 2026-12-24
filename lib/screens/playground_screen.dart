@@ -179,11 +179,15 @@ class PlaygroundScreen extends StatefulWidget {
   /// Page to open first (e.g. CSS page for a new style.css file).
   final EditorLanguage? initialPage;
 
+  /// Code to preload on the initial page (lesson "Run in editor").
+  final String? initialCode;
+
   const PlaygroundScreen({
     super.key,
     this.project,
     this.initialLanguage = CodeLanguage.python,
     this.initialPage,
+    this.initialCode,
   });
 
   @override
@@ -334,6 +338,18 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       text: fileOr(['style.css'], kHtmlStarter['style.css']!),
       language: EditorLanguage.css,
     );
+    // Lesson example code preloads its language page.
+    if (widget.initialCode != null && widget.initialCode!.isNotEmpty) {
+      final target = switch (_page) {
+        EditorLanguage.python => _pyController,
+        EditorLanguage.javascript => _jsController,
+        EditorLanguage.webJavascript => _webJsController,
+        EditorLanguage.html => _htmlController,
+        EditorLanguage.css => _cssController,
+        EditorLanguage.sql => _sqlController,
+      };
+      target.text = widget.initialCode!;
+    }
     // A project whose main file uses a custom name: fall back to its
     // main code on its own page.
     if (project != null && project.files.isNotEmpty) {

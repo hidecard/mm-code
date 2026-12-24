@@ -4,20 +4,265 @@ import '../app.dart';
 import '../models/models.dart';
 import '../widgets/common.dart';
 import 'exercise_screen.dart';
+import 'lesson_screen.dart';
 import 'wrong_book_screen.dart';
 
-/// Learn tab: streak card, then every language pack with each
-/// chapter as its own card listing its exercises individually
-/// (numbered 1..15, title, type, done state) — Smith, 2026-12-24:
-/// "Lesson တေကို တစ်ခုချင်းစုပါ" (group lessons one by one), not
-/// collapsed chapter rows only. Built with [ListView.builder] over
-/// section descriptors so 460 exercise tiles are not all built at
-/// once.
-class LearnScreen extends StatelessWidget {
+/// Learn tab with two sub-tabs (v1.2.0): Lessons (chapter-grouped,
+/// first lesson per chapter free, rest Pro) and Exercises (streak
+/// card, then every language pack with each chapter as its own card
+/// listing its exercises individually — Smith, 2026-12-24:
+/// "Lesson တေကို တစ်ခုချင်းစုပါ"). Built with [ListView.builder]
+/// over section descriptors so exercise tiles (840 with content
+/// v2) are not all built at once; counts are dynamic.
+class LearnScreen extends StatefulWidget {
   const LearnScreen({super.key});
 
   @override
+  State<LearnScreen> createState() => _LearnScreenState();
+}
+
+class _LearnScreenState extends State<LearnScreen> {
+  int _tab = 0; // 0 = lessons, 1 = exercises
+
+  @override
   Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final s = state.s;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.learn)),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: SegmentedButton<int>(
+              segments: [
+                ButtonSegment(
+                  value: 0,
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: Text(s.tr('သင်ခန်းစာ', 'Lessons')),
+                ),
+                ButtonSegment(
+                  value: 1,
+                  icon: const Icon(Icons.fitness_center_outlined),
+                  label: Text(s.tr('လေ့ကျင့်ခန်း', 'Exercises')),
+                ),
+              ],
+              selected: {_tab},
+              onSelectionChanged: (v) => setState(() => _tab = v.first),
+            ),
+          ),
+          Expanded(
+            child: _tab == 0
+                ? _lessonsBody(context)
+                : _exercisesBody(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _lessonsBody(BuildContext context) {
+    final state = AppScope.of(context);
+    final s = state.s;
+    if (state.lessons.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(32),
+        child: EmptyState(
+          icon: Icons.menu_book_outlined,
+          text: s.tr(
+            'သင်ခန်းစာများ မကြာခင် လာမယ်',
+            'Lessons are coming soon',
+          ),
+        ),
+      );
+    }
+    final groups = groupLessonsByChapter(state.lessons, state.packs);
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 24),
+      itemCount: groups.length + 1,
+      itemBuilder: (BuildContext context, int index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.menu_book_outlined,
+                            color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(width: 8),
+                        Text(
+                          s.tr('သင်ခန်းစာ တိုးတက်မှု',
+                              'Lesson progress'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                            '${state.lessonsDoneCount}/${state.lessons.length}'),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ProgressBar(
+                      done: state.lessonsDoneCount,
+                      total: state.lessons.length,
+                    ),
+                    if (!state.isPro) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        s.tr(
+                          'Chapter တိုင်းရဲ့ ပထမ သင်ခန်းစာ အခမဲ့၊ '
+                              'ကျန်တာ Pro ပါ',
+                          'First lesson of each chapter is free, '
+                              'the rest are Pro',
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+        return _lessonChapterCard(context, groups[index - 1]);
+      },
+    );
+  }
+
+  Widget _lessonChapterCard(
+      BuildContext context, LessonChapterGroup group) {
+    final state = AppScope.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final int done = group.lessons
+        .where((l) => state.lessonDone.contains(l.id))
+        .length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 14,
+                        backgroundColor: scheme.primaryContainer,
+                        child: Text(
+                          group.chapterIndex >= 0
+                              ? '${group.chapterIndex + 1}'
+                              : '?',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: scheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${group.language.label} — '
+                          '${group.chapterTitle(state.myanmar)}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '$done / ${group.lessons.length}',
+                        style: TextStyle(color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ProgressBar(done: done, total: group.lessons.length),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            for (int i = 0; i < group.lessons.length; i++) ...[
+              _lessonTile(
+                context,
+                group.lessons[i],
+                i + 1 < group.lessons.length
+                    ? group.lessons[i + 1]
+                    : null,
+              ),
+              if (i < group.lessons.length - 1)
+                const Divider(height: 1, indent: 72),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _lessonTile(
+      BuildContext context, Lesson lesson, Lesson? nextLesson) {
+    final state = AppScope.of(context);
+    final done = state.lessonDone.contains(lesson.id);
+    final locked = !canOpenLesson(lesson, isPro: state.isPro);
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      leading: CircleAvatar(
+        radius: 16,
+        backgroundColor:
+            done ? scheme.primary : scheme.surfaceContainerHighest,
+        child: done
+            ? Icon(Icons.check, size: 18, color: scheme.onPrimary)
+            : Text(
+                '${lesson.order}',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+      ),
+      title: Text(
+        lesson.title,
+        style: TextStyle(
+          decoration: done ? TextDecoration.lineThrough : null,
+        ),
+      ),
+      subtitle: Row(
+        children: [
+          ProBadge(free: lesson.free),
+          const SizedBox(width: 8),
+          Text(lesson.language.label),
+        ],
+      ),
+      trailing: Icon(locked ? Icons.lock_outline : Icons.chevron_right),
+      onTap: () {
+        if (locked) {
+          showProLockedDialog(context);
+          return;
+        }
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) =>
+                LessonScreen(lesson: lesson, nextLesson: nextLesson),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _exercisesBody(BuildContext context) {
     final state = AppScope.of(context);
     final s = state.s;
 
@@ -31,9 +276,7 @@ class LearnScreen extends StatelessWidget {
       }
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(s.learn)),
-      body: ListView.builder(
+    return ListView.builder(
         padding: const EdgeInsets.only(bottom: 24),
         itemCount: sections.length + (state.packs.isEmpty ? 1 : 0),
         itemBuilder: (BuildContext context, int index) {
@@ -60,7 +303,6 @@ class LearnScreen extends StatelessWidget {
                   context, state.packs[p].chapters[c], c);
           }
         },
-      ),
     );
   }
 
@@ -256,6 +498,10 @@ class LearnScreen extends StatelessWidget {
       ),
       subtitle: Row(
         children: [
+          if (exercise.pro) ...[
+            const ProBadge(free: false),
+            const SizedBox(width: 8),
+          ],
           Text(exercise.type.id),
           const SizedBox(width: 12),
           DifficultyDots(difficulty: exercise.difficulty),
@@ -265,8 +511,16 @@ class LearnScreen extends StatelessWidget {
           ],
         ],
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Icon(
+        canOpenExercise(exercise, isPro: state.isPro)
+            ? Icons.chevron_right
+            : Icons.lock_outline,
+      ),
       onTap: () {
+        if (!canOpenExercise(exercise, isPro: state.isPro)) {
+          showProLockedDialog(context);
+          return;
+        }
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => ExerciseScreen(exercise: exercise),
