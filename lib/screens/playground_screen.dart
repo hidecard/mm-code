@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
@@ -10,8 +11,14 @@ import 'package:share_plus/share_plus.dart';
 
 import '../app.dart';
 import '../domain/editor_ops.dart';
+import '../domain/file_tree.dart';
+import '../domain/project_assets.dart';
+import '../domain/tab_logic.dart';
 import '../domain/zip_writer.dart';
 import '../models/models.dart';
+import '../data/framework_starters.dart';
+import '../domain/pip_packages.dart';
+import '../runtime/framework_preview.dart';
 import '../runtime/html_preview.dart';
 import '../runtime/js_runner.dart';
 import '../runtime/loopback_server.dart';
@@ -24,6 +31,8 @@ import '../widgets/code_editor.dart';
 import '../widgets/common.dart';
 import '../widgets/console_view.dart';
 import '../widgets/symbol_row.dart';
+import 'run_result_screen.dart';
+import 'packages_screen.dart';
 
 const String kPythonStarter = '''# မင်္ဂလာပါ။ ဒီမှာ Python code ရေးပြီး Run နှိပ်ပါ။
 name = input("သင့်နာမည်: ")
@@ -98,6 +107,12 @@ Map<String, String> starterFiles(CodeLanguage language) {
       return {'query.sql': kSqlStarter};
     case CodeLanguage.html:
       return Map<String, String>.from(kHtmlStarter);
+    case CodeLanguage.react:
+      return {'App.jsx': kReactStarter};
+    case CodeLanguage.vue:
+      return {'App.vue': kVueStarter};
+    case CodeLanguage.vite:
+      return Map<String, String>.from(kViteTemplateFiles);
   }
 }
 
@@ -128,6 +143,10 @@ Map<String, String> blankFilesFor(EditorLanguage page) {
       // Blank web trio: script.js empty/comment only, never the
       // main.js prompt() starter.
       return {'index.html': '', 'style.css': '', 'script.js': ''};
+    case EditorLanguage.react:
+      return {'App.jsx': ''};
+    case EditorLanguage.vue:
+      return {'App.vue': ''};
   }
 }
 
@@ -151,8 +170,10 @@ class _OpenFile {
   final int projectId;
   String projectName;
   final CodeLanguage projectLanguage;
-  final String fileName;
-  final EditorLanguage language;
+
+  /// Mutable: renaming a file/folder in the explorer moves its tab.
+  String fileName;
+  EditorLanguage language;
   final CodeEditingController controller;
 
   /// Text as last loaded/saved; dirty = controller differs.
@@ -207,6 +228,15 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   late final CodeEditingController _htmlController;
   late final CodeEditingController _cssController;
   late final CodeEditingController _webJsController;
+  late final CodeEditingController _reactController;
+  late final CodeEditingController _vueController;
+
+  /// Built React/Vue preview document (bundled framework assets
+  /// inlined); null until Preview is pressed on those pages.
+  String? _frameworkDocument;
+  Future<String>? _reactJsFuture;
+  Future<String>? _reactDomJsFuture;
+  Future<String>? _vueJsFuture;
   int _previewVersion = 0;
   bool _showPreview = false;
 
@@ -250,6 +280,28 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   // the active document.
   final List<_OpenFile> _openFiles = [];
   int _activeFileIndex = -1;
+
+  /// Starter pages currently open as tabs (v1.3.0: starter tabs are
+  /// closable like any other tab; reopen via the + menu/explorer).
+  /// Empty in project mode: opening a template/project shows ONLY
+  /// that project's files, no unrelated starters (Smith,
+  /// 2026-12-24).
+  final Set<EditorLanguage> _openStarterPages = {};
+
+  /// Expanded explorer folders, keyed '<projectId>:<folderPath>'.
+  final Set<String> _expandedFolders = {};
+
+  /// True when a starter page is the active document; false when an
+  /// opened project file is active, or when no tab is open at all
+  /// (empty state).
+  bool _activeIsStarter = true;
+
+  /// Snapshot of the opened project's files (project mode), kept so
+  /// closed tabs can be reopened from the + menu/explorer even
+  /// after every tab is closed.
+  Map<String, String> _projectFilesSnapshot = {};
+
+  bool get _isProjectMode => widget.project != null;
   final GlobalKey<ScaffoldState> _scaffoldKey =
       GlobalKey<ScaffoldState>();
 
@@ -278,9 +330,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   /// Index into the current match list, -1 = none selected yet.
   int _matchIndex = -1;
 
-  // ---- Output panel -------------------------------------------------
-  bool _outputCollapsed = false;
-  double _outputHeight = 260;
+  // ---- Run result page (v1.3.0) ------------------------------------
+  // Run/Preview opens a full-screen result page; execution state
+  // stays here (warm runners) and the page rebuilds from this tick.
+  final ValueNotifier<int> _resultTick = ValueNotifier<int>(0);
+  bool _resultPageOpen = false;
 
   @override
   void initState() {
@@ -338,6 +392,14 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       text: fileOr(['style.css'], kHtmlStarter['style.css']!),
       language: EditorLanguage.css,
     );
+    _reactController = CodeEditingController(
+      text: fileOr(['App.jsx', 'src/App.jsx'], kReactStarter),
+      language: EditorLanguage.react,
+    );
+    _vueController = CodeEditingController(
+      text: fileOr(['App.vue'], kVueStarter),
+      language: EditorLanguage.vue,
+    );
     // Lesson example code preloads its language page.
     if (widget.initialCode != null && widget.initialCode!.isNotEmpty) {
       final target = switch (_page) {
@@ -347,6 +409,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         EditorLanguage.html => _htmlController,
         EditorLanguage.css => _cssController,
         EditorLanguage.sql => _sqlController,
+        EditorLanguage.react => _reactController,
+        EditorLanguage.vue => _vueController,
       };
       target.text = widget.initialCode!;
     }
@@ -354,7 +418,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     // main code on its own page.
     if (project != null && project.files.isNotEmpty) {
       final known = {'main.py', 'main.js', 'script.js', 'query.sql',
-        'index.html', 'style.css'};
+        'index.html', 'style.css', 'App.jsx', 'App.vue', 'src/App.jsx'};
       if (!project.files.keys.any(known.contains)) {
         _controllerFor(project.language.editorLanguage).text =
             project.mainCode;
@@ -362,6 +426,34 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     }
     for (final lang in EditorLanguage.values) {
       _savedStarterText[lang] = _controllerFor(lang).text;
+    }
+    if (project != null) {
+      // Project mode: tabs are exactly the project's files (web
+      // trio only for web projects, main.py only for a Python
+      // template, ...). No starter tabs.
+      _projectFilesSnapshot =
+          Map<String, String>.from(project.files);
+      _activeIsStarter = false;
+      for (final fileName in projectTabFileNames(project.files)) {
+        _openFiles.add(_makeOpenFile(project, fileName));
+      }
+      if (_openFiles.isNotEmpty) {
+        var index = _openFiles.indexWhere(
+          (f) => f.fileName == widget.initialPage?.fileName,
+        );
+        if (index < 0) {
+          index = _openFiles.indexWhere(
+            (f) => f.fileName == project.language.mainFileName,
+          );
+        }
+        _activeFileIndex = index < 0 ? 0 : index;
+        _page = _openFiles[_activeFileIndex].language;
+      } else {
+        _activeFileIndex = -1;
+      }
+    } else {
+      _openStarterPages.addAll(EditorLanguage.values);
+      _activeIsStarter = true;
     }
     for (final c in _allControllers) {
       c.addListener(_onAnyControllerChanged);
@@ -395,6 +487,10 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         return _webJsController;
       case EditorLanguage.sql:
         return _sqlController;
+      case EditorLanguage.react:
+        return _reactController;
+      case EditorLanguage.vue:
+        return _vueController;
     }
   }
 
@@ -405,6 +501,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         _htmlController,
         _cssController,
         _webJsController,
+        _reactController,
+        _vueController,
       ];
 
   @override
@@ -447,6 +545,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     _findController.dispose();
     _replaceController.dispose();
     _findFocus.dispose();
+    _resultTick.dispose();
     super.dispose();
   }
 
@@ -458,9 +557,63 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   CodeEditingController get _controller =>
       _activeFile?.controller ?? _controllerFor(_page);
 
+  bool get _hasActiveTab =>
+      _activeFile != null ||
+      (_activeIsStarter && _openStarterPages.contains(_page));
+
+  /// Tab ids in tab-bar order (starters first, then project files).
+  List<String> get _tabIds => [
+        for (final lang in visibleStarterPages(
+          projectMode: _isProjectMode,
+          openStarterPages: _openStarterPages,
+        ))
+          starterTabId(lang),
+        for (final f in _openFiles) fileTabId(f.projectId, f.fileName),
+      ];
+
+  String? get _activeTabId {
+    final f = _activeFile;
+    if (f != null) return fileTabId(f.projectId, f.fileName);
+    if (_activeIsStarter && _openStarterPages.contains(_page)) {
+      return starterTabId(_page);
+    }
+    return null;
+  }
+
+  /// Make [tabId] the active tab (null = empty state). Call inside
+  /// setState.
+  void _applyActiveTabId(String? tabId) {
+    if (tabId == null) {
+      _activeFileIndex = -1;
+      _activeIsStarter = false;
+      return;
+    }
+    if (isStarterTabId(tabId)) {
+      final name = tabId.substring('starter:'.length);
+      for (final lang in EditorLanguage.values) {
+        if (lang.name == name) {
+          _page = lang;
+          break;
+        }
+      }
+      _activeFileIndex = -1;
+      _activeIsStarter = true;
+      return;
+    }
+    final index = _openFiles.indexWhere(
+      (f) => fileTabId(f.projectId, f.fileName) == tabId,
+    );
+    if (index >= 0) {
+      _activeFileIndex = index;
+      _activeIsStarter = false;
+      _page = _openFiles[index].language;
+    }
+  }
+
   bool get _activeDirty {
     final f = _activeFile;
     if (f != null) return f.dirty;
+    if (!_activeIsStarter) return false;
     return _controllerFor(_page).text !=
         (_savedStarterText[_page] ?? '');
   }
@@ -469,6 +622,13 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       _page == EditorLanguage.html ||
       _page == EditorLanguage.css ||
       _page == EditorLanguage.webJavascript;
+
+  /// React/Vue pages preview like web pages (bundled offline
+  /// framework builds, see framework_preview.dart).
+  bool get _isFrameworkPage =>
+      _page == EditorLanguage.react || _page == EditorLanguage.vue;
+
+  bool get _isPreviewPage => _isWebPage || _isFrameworkPage;
 
   Map<String, String> get _webFiles {
     final f = _activeFile;
@@ -481,7 +641,10 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           files[open.fileName] = open.controller.text;
         }
       }
+      // Keep every project file (image/font assets included) so
+      // preview references can be inlined as data URIs.
       return {
+        ...files,
         'index.html': files['index.html'] ?? '',
         'style.css': files['style.css'] ?? '',
         'script.js': files['script.js'] ?? '',
@@ -516,6 +679,10 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       case EditorLanguage.css:
       case EditorLanguage.webJavascript:
         return _webFiles;
+      case EditorLanguage.react:
+        return {'App.jsx': _reactController.text};
+      case EditorLanguage.vue:
+        return {'App.vue': _vueController.text};
     }
   }
 
@@ -535,10 +702,15 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   }
 
   void _switchPage(EditorLanguage page) {
-    if (page == _page && _activeFile == null) return;
+    if (page == _page && _activeFile == null && _activeIsStarter) {
+      return;
+    }
     setState(() {
+      // Switching to (or reopening) a starter page opens its tab.
+      _openStarterPages.add(page);
       _page = page;
       _activeFileIndex = -1;
+      _activeIsStarter = true;
       _matchIndex = -1;
       _hideOutput();
     });
@@ -549,6 +721,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     if (index < 0 || index >= _openFiles.length) return;
     setState(() {
       _activeFileIndex = index;
+      _activeIsStarter = false;
       _page = _openFiles[index].language;
       _matchIndex = -1;
       _hideOutput();
@@ -556,20 +729,12 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     _scheduleSessionPersist();
   }
 
-  /// Open [fileName] of [project] as a tab (or switch to it if it
-  /// is already open). script.js of a web project opens on the
+  /// Build an open-file tab for [fileName] of [project] without
+  /// activating it. script.js of a web project opens on the
   /// web-JavaScript page so it never mixes with the standalone
   /// main.js starter.
-  void _openProjectFile(Project project, String fileName,
+  _OpenFile _makeOpenFile(Project project, String fileName,
       {int? cursor}) {
-    if (project.id == null) return;
-    final existing = _openFiles.indexWhere(
-      (f) => f.projectId == project.id && f.fileName == fileName,
-    );
-    if (existing >= 0) {
-      _activateFile(existing);
-      return;
-    }
     final EditorLanguage language;
     if (fileName == 'script.js' &&
         project.language == CodeLanguage.html) {
@@ -580,74 +745,134 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     final text = project.files[fileName] ?? '';
     final controller =
         CodeEditingController(text: text, language: language);
-    controller.dark =
-        Theme.of(context).brightness == Brightness.dark;
     if (cursor != null) {
       controller.selection = TextSelection.collapsed(
         offset: cursor.clamp(0, text.length).toInt(),
       );
     }
     controller.addListener(_onAnyControllerChanged);
+    return _OpenFile(
+      projectId: project.id!,
+      projectName: project.name,
+      projectLanguage: project.language,
+      fileName: fileName,
+      language: language,
+      controller: controller,
+      savedText: text,
+      projectFiles: Map<String, String>.from(project.files),
+    );
+  }
+
+  /// Open [fileName] of [project] as a tab (or switch to it if it
+  /// is already open).
+  void _openProjectFile(Project project, String fileName,
+      {int? cursor}) {
+    if (project.id == null) return;
+    // Assets/placeholders are listed in the explorer, never tabs.
+    if (!isEditablePath(fileName)) return;
+    final existing = _openFiles.indexWhere(
+      (f) => f.projectId == project.id && f.fileName == fileName,
+    );
+    if (existing >= 0) {
+      _activateFile(existing);
+      return;
+    }
+    final file = _makeOpenFile(project, fileName, cursor: cursor);
+    file.controller.dark =
+        Theme.of(context).brightness == Brightness.dark;
+    if (project.id == _projectId) {
+      _projectFilesSnapshot =
+          Map<String, String>.from(project.files);
+    }
     setState(() {
-      _openFiles.add(_OpenFile(
-        projectId: project.id!,
-        projectName: project.name,
-        projectLanguage: project.language,
-        fileName: fileName,
-        language: language,
-        controller: controller,
-        savedText: text,
-        projectFiles: Map<String, String>.from(project.files),
-      ));
+      _openFiles.add(file);
       _activeFileIndex = _openFiles.length - 1;
-      _page = language;
+      _activeIsStarter = false;
+      _page = file.language;
       _matchIndex = -1;
       _hideOutput();
     });
     _scheduleSessionPersist();
   }
 
+  /// Unsaved-changes confirm shared by file-tab and starter-tab
+  /// close. True = discard and close.
+  Future<bool> _confirmDiscard(String name) async {
+    final s = AppScope.of(context).s;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(name),
+        content: Text(s.tr(
+          'မသိမ်းရသေးသော ပြင်ဆင်မှုများ ရှိသည်။ ပိတ်လိုက်ရင် ပျောက်မယ်။',
+          'This file has unsaved changes. Closing will discard them.',
+        )),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(s.tr('ပိတ်မယ်', 'Close anyway')),
+          ),
+        ],
+      ),
+    );
+    return discard == true;
+  }
+
   Future<void> _closeFile(int index) async {
     if (index < 0 || index >= _openFiles.length) return;
     final file = _openFiles[index];
     if (file.dirty) {
-      final s = AppScope.of(context).s;
-      final discard = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(file.fileName),
-          content: Text(s.tr(
-            'မသိမ်းရသေးသော ပြင်ဆင်မှုများ ရှိသည်။ ပိတ်လိုက်ရင် ပျောက်မယ်။',
-            'This file has unsaved changes. Closing will discard them.',
-          )),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(s.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(s.tr('ပိတ်မယ်', 'Close anyway')),
-            ),
-          ],
-        ),
-      );
-      if (discard != true || !mounted) return;
+      if (!await _confirmDiscard(file.fileName) || !mounted) return;
     }
+    final nextId = activeTabAfterClose(
+      _tabIds,
+      _activeTabId,
+      fileTabId(file.projectId, file.fileName),
+    );
+    final wasActive = _activeTabId ==
+        fileTabId(file.projectId, file.fileName);
     setState(() {
+      if (file.projectId == _projectId) {
+        // Keep the saved text so the tab can be reopened as-is.
+        _projectFilesSnapshot[file.fileName] = file.savedText;
+      }
       file.controller.removeListener(_onAnyControllerChanged);
       file.controller.dispose();
       _openFiles.removeAt(index);
-      if (_activeFileIndex == index) {
-        _activeFileIndex =
-            _openFiles.isEmpty ? -1 : index.clamp(0, _openFiles.length - 1).toInt();
-        if (_activeFileIndex >= 0) {
-          _page = _openFiles[_activeFileIndex].language;
-        }
-        _hideOutput();
-      } else if (_activeFileIndex > index) {
-        _activeFileIndex--;
+      _applyActiveTabId(nextId);
+      if (wasActive) _hideOutput();
+      _matchIndex = -1;
+    });
+    _scheduleSessionPersist();
+  }
+
+  /// Close a starter tab (main.py / main.js / ...). The page can be
+  /// reopened from the + menu or the explorer; closing the last
+  /// tab shows the empty state.
+  Future<void> _closeStarter(EditorLanguage page) async {
+    final dirty = _controllerFor(page).text !=
+        (_savedStarterText[page] ?? '');
+    if (dirty) {
+      if (!await _confirmDiscard(page.fileName) || !mounted) return;
+    }
+    final nextId = activeTabAfterClose(
+      _tabIds,
+      _activeTabId,
+      starterTabId(page),
+    );
+    final wasActive = _activeTabId == starterTabId(page);
+    setState(() {
+      _openStarterPages.remove(page);
+      if (dirty) {
+        // Discard confirmed: reopening shows the saved text.
+        _controllerFor(page).text = _savedStarterText[page] ?? '';
       }
+      _applyActiveTabId(nextId);
+      if (wasActive) _hideOutput();
       _matchIndex = -1;
     });
     _scheduleSessionPersist();
@@ -669,7 +894,150 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     });
   }
 
-  Future<void> _run() async {
+  /// Python runner with persisted pip packages wired for restore.
+  Future<PythonRunner> _ensurePyRunner() async {
+    final existing = _pyRunner;
+    if (existing != null) return existing;
+    final runner = PythonRunner(_pyHost, _server);
+    _pyRunner = runner;
+    runner.onPackageEvent = (message) {
+      if (mounted) _addLines(message, info: true);
+    };
+    try {
+      final state = AppScope.of(context);
+      runner.packagesToRestore = decodePackageList(
+          await state.repo.getSetting(kPipPackagesSettingKey));
+    } catch (_) {
+      // No saved packages / settings unavailable: restore nothing.
+    }
+    return runner;
+  }
+
+  Future<void> _openPackages() async {
+    final runner = await _ensurePyRunner();
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PackagesScreen(runner: runner),
+      ),
+    );
+  }
+
+  /// React/Vue preview: load bundled framework builds from assets
+  /// (offline, no CDN), build the document, show it. Vite projects
+  /// preview src/App.jsx here too — no dev server on phone.
+  Future<void> _runFrameworkPreview({bool keepInputs = false}) async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _hasRun = true;
+      _showPreview = true;
+      _previewVersion++;
+      if (!keepInputs) _previewInputs = [];
+      _waitingPreviewInput = false;
+      _lines.clear();
+      _lastStderr = '';
+      _frameworkDocument = null;
+    });
+    try {
+      final code = _controller.text;
+      // Companion CSS from the project (Vite src/index.css etc.).
+      final files = _currentFiles;
+      final css = inlineAssetReferences(
+        [
+          files['src/index.css'] ?? '',
+          files['src/App.css'] ?? '',
+          files['style.css'] ?? '',
+        ].where((c) => c.isNotEmpty).join('\n'),
+        files,
+      );
+      final String document;
+      if (_page == EditorLanguage.react) {
+        _reactJsFuture ??= rootBundle
+            .loadString('assets/framework/react.production.min.js');
+        _reactDomJsFuture ??= rootBundle
+            .loadString('assets/framework/react-dom.production.min.js');
+        document = buildReactDocument(
+          code: inlineAssetReferences(code, files),
+          reactJs: await _reactJsFuture!,
+          reactDomJs: await _reactDomJsFuture!,
+          css: css,
+          dialogInputs: _previewInputs,
+        );
+      } else {
+        _vueJsFuture ??=
+            rootBundle.loadString('assets/framework/vue.global.prod.js');
+        document = buildVueDocument(
+          code: inlineAssetReferences(code, files),
+          vueJs: await _vueJsFuture!,
+          css: css,
+          dialogInputs: _previewInputs,
+        );
+      }
+      if (!mounted) return;
+      setState(() => _frameworkDocument = document);
+    } catch (e) {
+      if (!mounted) return;
+      _addLines('Preview error: $e', error: true);
+    }
+  }
+
+  /// Pressing Run/Preview executes and opens the full-screen
+  /// result page (Smith, 2026-12-24). Re-run from the result page
+  /// executes again without pushing a second page.
+  void _run() {
+    if (!_hasActiveTab) return;
+    unawaited(_executeRun());
+    _openResultPage();
+  }
+
+  Future<void> _openResultPage() async {
+    if (_resultPageOpen || !mounted) return;
+    _resultPageOpen = true;
+    final s = AppScope.of(context).s;
+    final file = _activeFile;
+    final title = _isPreviewPage
+        ? '${s.preview} · ${file?.fileName ?? _page.fileName}'
+        : '${s.output} · ${file?.fileName ?? _page.fileName}';
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => RunResultScreen(
+          title: title,
+          listenable: _resultTick,
+          bodyBuilder: _buildResultBody,
+          isRunning: () => _running || _sqlRunning,
+          onRerun: _run,
+          onStop: () => unawaited(_stop()),
+          onCopy: () => unawaited(_copyOutput()),
+          onClear: _clearOutput,
+        ),
+      ),
+    );
+    _resultPageOpen = false;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _copyOutput() async {
+    final s = AppScope.of(context).s;
+    await Clipboard.setData(ClipboardData(text: _outputText));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(s.tr('ကူးပြီးပါပြီ', 'Output copied'))),
+      );
+    }
+  }
+
+  void _clearOutput() {
+    setState(() {
+      _lines.clear();
+      _sqlResult = null;
+      _lastStderr = '';
+      _lastErrorType = null;
+      _lastErrorLine = null;
+    });
+  }
+
+  Future<void> _executeRun() async {
+    if (!_hasActiveTab) return;
     final state = AppScope.of(context);
     if (_page == EditorLanguage.sql) {
       await _runSql();
@@ -678,8 +1046,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     if (_isWebPage) {
       setState(() {
         _hasRun = true;
-        _outputCollapsed = false;
-        _showPreview = true;
+          _showPreview = true;
         _previewVersion++;
         _previewInputs = [];
         _waitingPreviewInput = false;
@@ -688,12 +1055,15 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       });
       return;
     }
+    if (_isFrameworkPage) {
+      await _runFrameworkPreview();
+      return;
+    }
     if (_running) return;
     final code = _controller.text;
     FocusScope.of(context).unfocus();
     setState(() {
       _hasRun = true;
-      _outputCollapsed = false;
       _running = true;
       _waitingInput = false;
       _inputPrompt = '';
@@ -704,8 +1074,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     });
     final CodeRunner runner;
     if (_page == EditorLanguage.python) {
-      _pyRunner ??= PythonRunner(_pyHost, _server);
-      runner = _pyRunner!;
+      runner = await _ensurePyRunner();
+      if (!mounted) return;
     } else {
       _jsRunner ??= JsRunner(_jsHost);
       runner = _jsRunner!;
@@ -805,6 +1175,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         _lines.clear();
         _previewVersion++;
       });
+      if (_isFrameworkPage) _runFrameworkPreview(keepInputs: true);
       return;
     }
     setState(() => _waitingInput = false);
@@ -858,6 +1229,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       _lines.clear();
       _previewVersion++;
     });
+    if (_isFrameworkPage) _runFrameworkPreview(keepInputs: true);
   }
 
   Future<void> _runSql() async {
@@ -865,7 +1237,6 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     FocusScope.of(context).unfocus();
     setState(() {
       _hasRun = true;
-      _outputCollapsed = false;
       _sqlRunning = true;
       _lastStderr = '';
       _lastErrorType = null;
@@ -896,6 +1267,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   /// first save). [silent] is auto-save: no dialog, no snackbar,
   /// and nothing happens when there is no project to save into yet.
   Future<void> _saveProject({bool silent = false}) async {
+    if (!_hasActiveTab) return;
     final state = AppScope.of(context);
     final s = state.s;
     final file = _activeFile;
@@ -915,6 +1287,9 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
             open.savedText = open.controller.text;
             open.projectFiles = Map<String, String>.from(files);
           }
+        }
+        if (file.projectId == _projectId) {
+          _projectFilesSnapshot = Map<String, String>.from(files);
         }
       });
       if (!silent) {
@@ -1012,6 +1387,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
             },
         ],
         'activeFile': active?.key,
+        'openStarters': [
+          for (final lang in EditorLanguage.values)
+            if (_openStarterPages.contains(lang)) lang.name,
+        ],
+        'activeIsStarter': _activeIsStarter,
         'page': _page.name,
         'pageCursor': _controllerFor(_page).selection.isValid
             ? _controllerFor(_page).selection.start
@@ -1035,6 +1415,18 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       if (!mounted) return;
       final byId = {for (final p in projects) p.id: p};
 
+      // Closed starter tabs stay closed across restarts (v1.3.0);
+      // older sessions without the key keep all starters open.
+      final openStarters = decoded['openStarters'];
+      if (openStarters is List) {
+        setState(() {
+          _openStarterPages
+            ..clear()
+            ..addAll(EditorLanguage.values.where(
+              (lang) => openStarters.contains(lang.name),
+            ));
+        });
+      }
       final files = decoded['files'];
       if (files is List) {
         for (final entry in files) {
@@ -1055,6 +1447,13 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           _openFiles.indexWhere((f) => f.key == activeKey);
       if (activeIndex >= 0) {
         _activateFile(activeIndex);
+      } else if (decoded['activeIsStarter'] == false &&
+          openStarters is List) {
+        // No tab was active (empty state) when the session saved.
+        setState(() {
+          _activeFileIndex = -1;
+          _activeIsStarter = false;
+        });
       } else {
         final pageName = decoded['page'] as String?;
         for (final lang in EditorLanguage.values) {
@@ -1085,7 +1484,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         RegExp(r'[^\w\- ]'),
         '',
       );
-      if (_isWebPage) {
+      if (_isPreviewPage || _currentFiles.length > 1) {
         final location = await getSaveLocation(
           acceptedTypeGroups: const [
             XTypeGroup(label: 'ZIP', extensions: ['zip']),
@@ -1093,7 +1492,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           suggestedName: '$baseName.zip',
         );
         if (location == null) return;
-        await File(location.path).writeAsBytes(buildZip(_currentFiles));
+        await File(location.path)
+            .writeAsBytes(buildProjectZip(_currentFiles));
       } else {
         final ext = _page.fileExtension;
         final location = await getSaveLocation(
@@ -1119,10 +1519,10 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   }
 
   Future<void> _share() async {
-    if (_isWebPage) {
+    if (_isPreviewPage || _currentFiles.length > 1) {
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/mm-code-project.zip');
-      await file.writeAsBytes(buildZip(_currentFiles));
+      await file.writeAsBytes(buildProjectZip(_currentFiles));
       await Share.shareXFiles([XFile(file.path)]);
     } else {
       await Share.share(_controller.text);
@@ -1197,34 +1597,20 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     );
     final id = await state.repo.saveProject(project);
     if (!mounted) return;
-    setState(() {
-      _projectId = id;
-      _projectName = project.name;
-      _projectLanguage = chosen.codeLanguage;
-      _page = chosen;
-      _activeFileIndex = -1;
-      _hideOutput();
-      // Blank the new file's page (and web companions for web pages).
-      if (files.containsKey('main.py')) _pyController.text = '';
-      if (files.containsKey('main.js')) _jsController.text = '';
-      if (files.containsKey('query.sql')) _sqlController.text = '';
-      if (files.containsKey('index.html')) {
-        _htmlController.text = files['index.html']!;
-        _cssController.text = files['style.css'] ?? '';
-        _webJsController.text = files['script.js'] ?? '';
-      }
-      for (final c in _allControllers) {
-        c.selection = const TextSelection.collapsed(offset: 0);
-      }
-      // The blank file was just saved: its page starts clean.
-      _savedStarterText[chosen] = _controllerFor(chosen).text;
-      if (files.containsKey('index.html')) {
-        _savedStarterText[EditorLanguage.html] = _htmlController.text;
-        _savedStarterText[EditorLanguage.css] = _cssController.text;
-        _savedStarterText[EditorLanguage.webJavascript] =
-            _webJsController.text;
-      }
-    });
+    // Open the new file as its own tab (web trio siblings reopen
+    // from the + menu/explorer). Starter pages are untouched, so
+    // no unrelated code is overwritten or shown as the new file.
+    final fileName = switch (chosen) {
+      EditorLanguage.python => 'main.py',
+      EditorLanguage.javascript => 'main.js',
+      EditorLanguage.sql => 'query.sql',
+      EditorLanguage.html => 'index.html',
+      EditorLanguage.css => 'style.css',
+      EditorLanguage.webJavascript => 'script.js',
+      EditorLanguage.react => 'App.jsx',
+      EditorLanguage.vue => 'App.vue',
+    };
+    _openProjectFile(project.copyWith(id: id), fileName);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(s.saved)));
   }
@@ -1234,7 +1620,12 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     final state = AppScope.of(context);
     final s = state.s;
     final busy = _running || _sqlRunning;
-    final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // Keep the result page (if open) in sync with run state.
+    if (_resultPageOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _resultPageOpen) _resultTick.value++;
+      });
+    }
     return Scaffold(
       key: _scaffoldKey,
       // Inner scaffold handles the keyboard inset; HomeShell's outer
@@ -1260,7 +1651,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           IconButton(
             icon: const Icon(Icons.save_outlined),
             tooltip: s.save,
-            onPressed: () => _saveProject(),
+            onPressed: _hasActiveTab ? () => _saveProject() : null,
           ),
           _buildMenu(context),
         ],
@@ -1281,14 +1672,48 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
           // tab switches page — only that language's file, Run and
           // output are shown (Smith, 2026-12-24).
           _buildTabBar(context, busy),
+          // No tab open (all closed): empty state with reopen
+          // choices instead of a hidden document's editor.
+          if (!_hasActiveTab)
+            Expanded(child: _buildEmptyTabs(context, busy))
+          else ...[
           if (_findVisible) _buildFindBar(context),
           if (_page == EditorLanguage.python)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.pythonNote,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: busy ? null : _openPackages,
+                    icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                    label: Text(s.tr('Packages (pip)', 'Packages (pip)')),
+                  ),
+                ],
+              ),
+            ),
+          if (_isFrameworkPage)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  s.pythonNote,
+                  _page == EditorLanguage.react
+                      ? s.tr(
+                          'React 18 (bundled, offline) — JSX ရေးပြီး Preview နှိပ်ပါ။ Vite project ဆိုရင် src/App.jsx ကို ဒီ pipeline နဲ့ပဲ ပြပါတယ် (dev server ဖုန်းမှာ မရပါ)။',
+                          'React 18 (bundled, offline) — write JSX, tap Preview. Vite projects preview src/App.jsx here (no dev server on phone).')
+                      : s.tr(
+                          'Vue 3 (bundled, offline) — createApp သို့မဟုတ် SFC ရေးပြီး Preview နှိပ်ပါ။',
+                          'Vue 3 (bundled, offline) — write createApp or an SFC, tap Preview.'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color:
                             Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1329,11 +1754,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                 FilledButton.icon(
                   onPressed: busy ? null : _run,
                   icon: Icon(
-                    _isWebPage
+                    _isPreviewPage
                         ? Icons.visibility_outlined
                         : Icons.play_arrow,
                   ),
-                  label: Text(_isWebPage ? s.preview : s.run),
+                  label: Text(_isPreviewPage ? s.preview : s.run),
                 ),
                 const SizedBox(width: 8),
                 if (_running)
@@ -1383,27 +1808,60 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
               ],
             ),
           ),
-          if (_waitingInput || _waitingPreviewInput)
-            _buildInputBar(context),
-          if (!_hasRun && !_waitingInput && !_waitingPreviewInput)
+          // Mini result status only — the full output/preview lives
+          // on the result page (Run opens it; tap here to reopen).
+          if (_hasRun)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Row(
+                children: [
+                  Icon(
+                    _running || _sqlRunning
+                        ? Icons.hourglass_top_outlined
+                        : _waitingInput || _waitingPreviewInput
+                            ? Icons.keyboard_outlined
+                            : Icons.check_circle_outline,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _running || _sqlRunning
+                          ? s.tr('Run နေပါတယ်…', 'Running…')
+                          : _waitingInput || _waitingPreviewInput
+                              ? s.tr('Input စောင့်နေပါတယ်',
+                                  'Waiting for input')
+                              : s.tr('Result အဆင်သင့်ပါ',
+                                  'Result ready'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _openResultPage,
+                    icon: const Icon(Icons.open_in_new, size: 18),
+                    label: Text(s.tr('Result ကြည့်မယ်', 'View result')),
+                  ),
+                ],
+              ),
+            )
+          else
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: Text(
-                _isWebPage
-                    ? s.tr('Preview နှိပ်မှ page ပေါ်မယ်',
-                        'Press Preview to see the page')
-                    : s.tr('Run နှိပ်မှ output ပေါ်မယ်',
-                        'Press Run to see output'),
+                _isPreviewPage
+                    ? s.tr('Preview နှိပ်ရင် result page ပွင့်မယ်',
+                        'Press Preview to open the result page')
+                    : s.tr('Run နှိပ်ရင် result page ပွင့်မယ်',
+                        'Press Run to open the result page'),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color:
                           Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
               ),
             ),
-          // Output appears only after Run; while the keyboard is up
-          // it collapses so the editor keeps usable height.
-          if (_hasRun && !keyboardOpen) _buildOutputPanel(context),
           _buildStatusBar(context),
+          ],
         ],
         ),
       ),
@@ -1417,6 +1875,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   // delete are applied here so the phone menu can use them too.
 
   void _onEditorCommand(EditorCommand command) {
+    if (!_hasActiveTab) return;
     switch (command) {
       case EditorCommand.save:
         _saveProject();
@@ -1453,6 +1912,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   }
 
   KeyEventResult _onScreenKey(FocusNode node, KeyEvent event) {
+    if (!_hasActiveTab) return KeyEventResult.ignored;
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final keys = HardwareKeyboard.instance.logicalKeysPressed;
     final mod = keys.contains(LogicalKeyboardKey.controlLeft) ||
@@ -1503,6 +1963,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     }
 
     return PopupMenuButton<String>(
+      enabled: _hasActiveTab,
       tooltip: s.tr('မီနူး', 'Menu'),
       onSelected: (value) {
         switch (value) {
@@ -1575,11 +2036,701 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     _scaffoldKey.currentState?.openEndDrawer();
   }
 
-  /// File explorer drawer: saved projects grouped, tap a file to
-  /// open it as a tab.
+  // ---- File / folder / asset operations (v1.3.0) -------------------
+  // Smith: create new files, reopen folders, add images/fonts.
+  // Folders are path prefixes in the project files map; assets are
+  // data URIs in the same map (domain/project_assets.dart).
+
+  /// [project] with its current in-memory files (open-tab edits and
+  /// the project-mode snapshot included).
+  Project _projectWithCurrentFiles(Project project) {
+    Map<String, String> files;
+    if (_isProjectMode && project.id == _projectId) {
+      files = Map<String, String>.from(_projectFilesSnapshot);
+    } else {
+      files = Map<String, String>.from(project.files);
+    }
+    for (final open in _openFiles) {
+      if (open.projectId == project.id) {
+        files.addAll(open.projectFiles);
+        files[open.fileName] = open.controller.text;
+      }
+    }
+    return project.copyWith(files: files);
+  }
+
+  /// Persist [newFiles] for [project] and sync open tabs/snapshot.
+  /// [renames] maps old tab paths to new ones (file/folder rename).
+  Future<void> _applyProjectFiles(
+    Project project,
+    Map<String, String> newFiles, {
+    Map<String, String> renames = const {},
+  }) async {
+    final state = AppScope.of(context);
+    await state.repo.saveProject(Project(
+      id: project.id,
+      name: project.name,
+      language: project.language,
+      files: newFiles,
+      updatedAt: DateTime.now(),
+    ));
+    if (!mounted) return;
+    setState(() {
+      if (project.id == _projectId) {
+        _projectFilesSnapshot = Map<String, String>.from(newFiles);
+      }
+      // Rename open tabs first so they survive the removal pass.
+      for (final open in _openFiles) {
+        if (open.projectId != project.id) continue;
+        final renamed = renames[open.fileName];
+        if (renamed != null) {
+          open.fileName = renamed;
+          open.language =
+              renamed == 'script.js' &&
+                      project.language == CodeLanguage.html
+                  ? EditorLanguage.webJavascript
+                  : editorLanguageForFile(renamed);
+          open.controller.language = open.language;
+          if (identical(open, _activeFile)) _page = open.language;
+        }
+        open.projectFiles = Map<String, String>.from(newFiles);
+      }
+      // Close tabs whose file was deleted.
+      final removedIds = <String>{
+        for (final open in _openFiles)
+          if (open.projectId == project.id &&
+              !newFiles.containsKey(open.fileName))
+            fileTabId(open.projectId, open.fileName),
+      };
+      if (removedIds.isNotEmpty) {
+        final tabIds = _tabIds;
+        String? nextId = _activeTabId;
+        if (nextId != null && removedIds.contains(nextId)) {
+          final index = tabIds.indexOf(nextId);
+          nextId = null;
+          for (int i = index + 1; i < tabIds.length; i++) {
+            if (!removedIds.contains(tabIds[i])) {
+              nextId = tabIds[i];
+              break;
+            }
+          }
+          if (nextId == null) {
+            for (int i = index - 1; i >= 0; i--) {
+              if (!removedIds.contains(tabIds[i])) {
+                nextId = tabIds[i];
+                break;
+              }
+            }
+          }
+          _hideOutput();
+        }
+        for (final open in _openFiles.where(
+          (f) => removedIds.contains(fileTabId(f.projectId, f.fileName)),
+        )) {
+          open.controller.removeListener(_onAnyControllerChanged);
+          open.controller.dispose();
+        }
+        _openFiles.removeWhere(
+          (f) => removedIds.contains(fileTabId(f.projectId, f.fileName)),
+        );
+        _applyActiveTabId(nextId);
+      }
+      _explorerFuture = state.repo.listProjects();
+    });
+    _scheduleSessionPersist();
+  }
+
+  Future<String?> _pathDialog({
+    required String title,
+    required String initial,
+    required String hint,
+  }) async {
+    final s = AppScope.of(context).s;
+    final controller = TextEditingController(text: initial);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          autocorrect: false,
+          decoration: InputDecoration(
+            hintText: hint,
+            border: const OutlineInputBorder(),
+          ),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(ctx).pop(controller.text.trim()),
+            child: Text(s.ok),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return (result == null || result.isEmpty) ? null : result;
+  }
+
+  void _pathError(String? error) {
+    if (error == null) return;
+    final s = AppScope.of(context).s;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(error == 'exists'
+          ? s.tr('အဲဒီနာမည် ရှိပြီးသားပါ', 'That name already exists')
+          : s.tr('နာမည် မမှန်ပါ (ဥပမာ src/util.js)',
+              'Invalid name (e.g. src/util.js)')),
+    ));
+  }
+
+  Future<void> _createFileInProject(
+    Project project, {
+    String folder = '',
+  }) async {
+    final s = AppScope.of(context).s;
+    final current = _projectWithCurrentFiles(project);
+    final path = await _pathDialog(
+      title: s.tr('File အသစ်', 'New file'),
+      initial: folder.isEmpty ? '' : '$folder/',
+      hint: 'src/util.js',
+    );
+    if (path == null || !mounted) return;
+    final error = validateProjectPath(path, current.files);
+    if (error != null) {
+      _pathError(error);
+      return;
+    }
+    if (isAssetPath(path)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(s.tr(
+          'ပုံ/Font ကို "ပုံ/Font ထည့်မယ်" နဲ့ ထည့်ပါ',
+          'Use "Add image/font" for image and font files',
+        )),
+      ));
+      return;
+    }
+    final newFiles = {...current.files, path: ''};
+    await _applyProjectFiles(current, newFiles);
+    if (!mounted) return;
+    _scaffoldKey.currentState?.closeEndDrawer();
+    _openProjectFile(current.copyWith(files: newFiles), path);
+  }
+
+  Future<void> _createFolderInProject(
+    Project project, {
+    String folder = '',
+  }) async {
+    final s = AppScope.of(context).s;
+    final current = _projectWithCurrentFiles(project);
+    final path = await _pathDialog(
+      title: s.tr('Folder အသစ်', 'New folder'),
+      initial: folder.isEmpty ? '' : '$folder/',
+      hint: 'images',
+    );
+    if (path == null || !mounted) return;
+    final error =
+        validateProjectPath(path, current.files, folder: true);
+    if (error != null) {
+      _pathError(error);
+      return;
+    }
+    _expandedFolders.add('${project.id}:$path');
+    await _applyProjectFiles(current, createFolder(current.files, path));
+  }
+
+  /// Add an image/font file to the project. Stored as a data URI
+  /// in the files map; preview inlines references to it.
+  Future<void> _addAssetToProject(
+    Project project, {
+    String folder = '',
+  }) async {
+    final s = AppScope.of(context).s;
+    final current = _projectWithCurrentFiles(project);
+    try {
+      final file = await openFile(
+        acceptedTypeGroups: const [
+          XTypeGroup(
+            label: 'Images',
+            extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'],
+          ),
+          XTypeGroup(
+            label: 'Fonts',
+            extensions: ['ttf', 'otf', 'woff', 'woff2'],
+          ),
+        ],
+      );
+      if (file == null || !mounted) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      if (bytes.length > kMaxAssetBytes) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(s.tr(
+            'File ကြီးလွန်းပါတယ် (${formatBytes(bytes.length)}) — '
+                'အများဆုံး ${formatBytes(kMaxAssetBytes)}',
+            'File too large (${formatBytes(bytes.length)}) — '
+                'max ${formatBytes(kMaxAssetBytes)} per file',
+          )),
+        ));
+        return;
+      }
+      if (totalAssetBytes(current.files) + bytes.length >
+          kMaxProjectAssetBytes) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(s.tr(
+            'Project asset စုစုပေါင်း ${formatBytes(kMaxProjectAssetBytes)} '
+                'ထက် မကျော်ရပါ',
+            'Project assets are limited to '
+                '${formatBytes(kMaxProjectAssetBytes)} in total',
+          )),
+        ));
+        return;
+      }
+      // Default folder: images/ or fonts/, unless adding inside a
+      // specific folder. Dedupe the name instead of overwriting.
+      final baseFolder = folder.isNotEmpty
+          ? folder
+          : (isFontPath(file.name) ? 'fonts' : 'images');
+      var path = '$baseFolder/${file.name}';
+      var counter = 1;
+      while (current.files.containsKey(path)) {
+        final dot = file.name.lastIndexOf('.');
+        final stem = dot > 0 ? file.name.substring(0, dot) : file.name;
+        final ext = dot > 0 ? file.name.substring(dot) : '';
+        path = '$baseFolder/$stem-$counter$ext';
+        counter++;
+      }
+      final newFiles = {
+        ...current.files,
+        path: assetDataUri(path, bytes),
+      };
+      _expandedFolders.add('${project.id}:$baseFolder');
+      await _applyProjectFiles(current, newFiles);
+      if (!mounted) return;
+      final snippet = isFontPath(path)
+          ? "@font-face {\n"
+              "  font-family: 'MyFont';\n"
+              "  src: url('$path');\n"
+              "}\n"
+              "body { font-family: 'MyFont', sans-serif; }"
+          : '<img src="$path" alt="">';
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(s.tr('ထည့်ပြီးပါပြီ', 'Asset added')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$path · ${formatBytes(bytes.length)}'),
+              const SizedBox(height: 12),
+              Text(s.tr('HTML/CSS မှာ ဒီလို သုံးပါ:',
+                  'Use it in HTML/CSS like this:')),
+              const SizedBox(height: 8),
+              SelectableText(
+                snippet,
+                style: const TextStyle(fontFamily: 'monospace'),
+              ),
+            ],
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(s.ok),
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(s.importFailed)),
+        );
+      }
+    }
+  }
+
+  Future<void> _renameInProject(
+      Project project, FileTreeNode node) async {
+    final s = AppScope.of(context).s;
+    final current = _projectWithCurrentFiles(project);
+    final to = await _pathDialog(
+      title: s.rename,
+      initial: node.path,
+      hint: node.path,
+    );
+    if (to == null || to == node.path || !mounted) return;
+    final error = validateProjectPath(
+      to,
+      current.files,
+      folder: node.isFolder,
+    );
+    if (error != null) {
+      _pathError(error);
+      return;
+    }
+    final renamed = renamePath(
+      current.files,
+      node.path,
+      to,
+      folder: node.isFolder,
+    );
+    if (renamed == null) {
+      _pathError('exists');
+      return;
+    }
+    final renames = <String, String>{};
+    for (final open in _openFiles) {
+      if (open.projectId != project.id) continue;
+      if (!node.isFolder && open.fileName == node.path) {
+        renames[open.fileName] = to;
+      } else if (node.isFolder &&
+          open.fileName.startsWith('${node.path}/')) {
+        renames[open.fileName] =
+            '$to/${open.fileName.substring(node.path.length + 1)}';
+      }
+    }
+    await _applyProjectFiles(current, renamed, renames: renames);
+  }
+
+  Future<void> _deleteInProject(
+      Project project, FileTreeNode node) async {
+    final s = AppScope.of(context).s;
+    final current = _projectWithCurrentFiles(project);
+    final count =
+        pathsUnder(current.files, node.path, folder: node.isFolder)
+            .where((p) => !isKeepFile(p))
+            .length;
+    final confirmed = await confirmDialog(
+      context,
+      s: s,
+      message: node.isFolder
+          ? s.tr(
+              '${node.path} folder နဲ့ အထဲက file $count ခု ဖျက်မလား?',
+              'Delete folder ${node.path} and its $count file(s)?',
+            )
+          : '${node.path}\n${s.deleteConfirm}',
+      confirmLabel: s.delete,
+    );
+    if (!confirmed || !mounted) return;
+    await _applyProjectFiles(
+      current,
+      deletePath(current.files, node.path, folder: node.isFolder),
+    );
+  }
+
+  void _previewAsset(Project project, FileTreeNode node) {
+    final s = AppScope.of(context).s;
+    final current = _projectWithCurrentFiles(project);
+    final value = current.files[node.path] ?? '';
+    final bytes = assetBytes(value);
+    final isSvg = fileExtensionOf(node.path) == 'svg';
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(node.path),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isImagePath(node.path) && bytes != null && !isSvg)
+              ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxHeight: 280, maxWidth: 320),
+                child: Image.memory(
+                  Uint8List.fromList(bytes),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.broken_image_outlined,
+                    size: 64,
+                  ),
+                ),
+              )
+            else
+              Icon(
+                isFontPath(node.path)
+                    ? Icons.font_download_outlined
+                    : Icons.image_outlined,
+                size: 64,
+              ),
+            const SizedBox(height: 12),
+            Text(
+              '${formatBytes(bytes?.length ?? 0)} · '
+              '${mimeTypeFor(node.path)}',
+            ),
+            const SizedBox(height: 8),
+            SelectableText(
+              isFontPath(node.path)
+                  ? "src: url('${node.path}');"
+                  : '<img src="${node.path}" alt="">',
+              style: const TextStyle(fontFamily: 'monospace'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              _deleteInProject(project, node);
+            },
+            child: Text(s.delete),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(s.ok),
+          ),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _nodeMenuItem(
+    String value,
+    IconData icon,
+    String label,
+  ) {
+    return PopupMenuItem<String>(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(width: 12),
+          Text(label),
+        ],
+      ),
+    );
+  }
+
+  /// Tree tiles for one project's files/folders/assets.
+  List<Widget> _buildTreeNodes(
+    BuildContext context,
+    Project project,
+    List<FileTreeNode> nodes,
+    int depth,
+  ) {
+    final s = AppScope.of(context).s;
+    final scheme = Theme.of(context).colorScheme;
+    final current = _projectWithCurrentFiles(project);
+    final tiles = <Widget>[];
+    for (final node in nodes) {
+      final indent = 16.0 + depth * 18.0;
+      if (node.isFolder) {
+        final key = '${project.id}:${node.path}';
+        final expanded = _expandedFolders.contains(key);
+        tiles.add(ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.only(left: indent, right: 4),
+          leading: Icon(
+            expanded ? Icons.folder_open_outlined : Icons.folder_outlined,
+            size: 20,
+            color: scheme.primary,
+          ),
+          title: Text(node.name),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                expanded ? Icons.expand_less : Icons.expand_more,
+                size: 20,
+              ),
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, size: 20),
+                onSelected: (value) {
+                  switch (value) {
+                    case 'newFile':
+                      _createFileInProject(project, folder: node.path);
+                      break;
+                    case 'newFolder':
+                      _createFolderInProject(project,
+                          folder: node.path);
+                      break;
+                    case 'addAsset':
+                      _addAssetToProject(project, folder: node.path);
+                      break;
+                    case 'rename':
+                      _renameInProject(project, node);
+                      break;
+                    case 'delete':
+                      _deleteInProject(project, node);
+                      break;
+                  }
+                },
+                itemBuilder: (ctx) => [
+                  _nodeMenuItem('newFile', Icons.note_add_outlined,
+                      s.tr('File အသစ်', 'New file')),
+                  _nodeMenuItem('newFolder',
+                      Icons.create_new_folder_outlined,
+                      s.tr('Folder အသစ်', 'New folder')),
+                  _nodeMenuItem('addAsset', Icons.image_outlined,
+                      s.tr('ပုံ/Font ထည့်မယ်', 'Add image/font')),
+                  _nodeMenuItem(
+                      'rename', Icons.drive_file_rename_outline, s.rename),
+                  _nodeMenuItem(
+                      'delete', Icons.delete_outline, s.delete),
+                ],
+              ),
+            ],
+          ),
+          onTap: () => setState(() {
+            if (expanded) {
+              _expandedFolders.remove(key);
+            } else {
+              _expandedFolders.add(key);
+            }
+          }),
+        ));
+        if (expanded) {
+          tiles.addAll(
+              _buildTreeNodes(context, project, node.children, depth + 1));
+        }
+      } else {
+        final isAsset = isAssetPath(node.path);
+        final size = isAsset
+            ? assetByteSize(current.files[node.path] ?? '')
+            : null;
+        tiles.add(ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.only(left: indent, right: 4),
+          leading: Icon(
+            isFontPath(node.path)
+                ? Icons.font_download_outlined
+                : isImagePath(node.path)
+                    ? Icons.image_outlined
+                    : Icons.description_outlined,
+            size: 20,
+          ),
+          title: Text(
+            node.name,
+            style: const TextStyle(fontFamily: 'monospace'),
+          ),
+          subtitle: size == null ? null : Text(formatBytes(size)),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_openFiles.any((f) =>
+                  f.projectId == project.id && f.fileName == node.path))
+                const Icon(Icons.tab, size: 18),
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, size: 20),
+                onSelected: (value) {
+                  switch (value) {
+                    case 'rename':
+                      _renameInProject(project, node);
+                      break;
+                    case 'delete':
+                      _deleteInProject(project, node);
+                      break;
+                  }
+                },
+                itemBuilder: (ctx) => [
+                  _nodeMenuItem(
+                      'rename', Icons.drive_file_rename_outline, s.rename),
+                  _nodeMenuItem(
+                      'delete', Icons.delete_outline, s.delete),
+                ],
+              ),
+            ],
+          ),
+          onTap: () {
+            if (isAsset) {
+              _previewAsset(project, node);
+            } else {
+              Navigator.of(context).pop();
+              _openProjectFile(
+                _projectWithCurrentFiles(project),
+                node.path,
+              );
+            }
+          },
+        ));
+      }
+    }
+    return tiles;
+  }
+
+  /// New file / folder / asset action row for a project.
+  Widget _projectActions(BuildContext context, Project project) {
+    final s = AppScope.of(context).s;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          ActionChip(
+            avatar: const Icon(Icons.note_add_outlined, size: 18),
+            label: Text(s.tr('File အသစ်', 'New file')),
+            onPressed: () => _createFileInProject(project),
+          ),
+          ActionChip(
+            avatar:
+                const Icon(Icons.create_new_folder_outlined, size: 18),
+            label: Text(s.tr('Folder အသစ်', 'New folder')),
+            onPressed: () => _createFolderInProject(project),
+          ),
+          ActionChip(
+            avatar: const Icon(Icons.image_outlined, size: 18),
+            label: Text(s.tr('ပုံ/Font ထည့်မယ်', 'Add image/font')),
+            onPressed: () => _addAssetToProject(project),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// File explorer drawer. Project mode lists ONLY the opened
+  /// project's files (tap to reopen/switch). Playground mode lists
+  /// the starter pages (closed ones reopen here) plus saved
+  /// projects grouped by file.
   Widget _buildExplorer(BuildContext context) {
     final state = AppScope.of(context);
     final s = state.s;
+    if (_isProjectMode) {
+      final project = _reopenProject;
+      return Drawer(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.folder_open_outlined),
+                title: Text(
+                  project?.name ?? s.tr('File explorer', 'File explorer'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                subtitle: Text(s.tr(
+                  'ဒီ project ရဲ့ file တွေပဲ ပြထားပါတယ်',
+                  'Only this project\'s files',
+                )),
+              ),
+              const Divider(height: 1),
+              if (project != null) _projectActions(context, project),
+              Expanded(
+                child: ListView(
+                  children: [
+                    if (project != null)
+                      ..._buildTreeNodes(
+                        context,
+                        project,
+                        buildFileTree(
+                            _projectWithCurrentFiles(project)
+                                .files
+                                .keys),
+                        0,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Drawer(
       child: SafeArea(
         child: Column(
@@ -1592,8 +2743,8 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               subtitle: Text(s.tr(
-                'Project file ကို နှိပ်ရင် tab အဖြစ် ပွင့်မယ်',
-                'Tap a project file to open it as a tab',
+                'File ကို နှိပ်ရင် tab အဖြစ် ပွင့်မယ်',
+                'Tap a file to open it as a tab',
               )),
             ),
             const Divider(height: 1),
@@ -1608,14 +2759,46 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                     );
                   }
                   final projects = snapshot.data ?? const <Project>[];
-                  if (projects.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(s.emptyProjects),
-                    );
-                  }
                   return ListView(
                     children: [
+                      // Starter pages: closed tabs reopen here.
+                      ExpansionTile(
+                        leading:
+                            const Icon(Icons.rocket_launch_outlined),
+                        title: Text(s.tr(
+                            'Starter file များ', 'Starter files')),
+                        initiallyExpanded: true,
+                        children: [
+                          for (final lang in EditorLanguage.values)
+                            ListTile(
+                              dense: true,
+                              leading: const Icon(
+                                Icons.description_outlined,
+                                size: 20,
+                              ),
+                              title: Text(
+                                lang.fileName,
+                                style: const TextStyle(
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                              subtitle: Text(lang.label),
+                              trailing:
+                                  _openStarterPages.contains(lang)
+                                      ? const Icon(Icons.tab, size: 18)
+                                      : null,
+                              onTap: () {
+                                Navigator.of(ctx).pop();
+                                _switchPage(lang);
+                              },
+                            ),
+                        ],
+                      ),
+                      if (projects.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(s.emptyProjects),
+                        ),
                       for (final project in projects)
                         ExpansionTile(
                           leading: const Icon(Icons.folder_outlined),
@@ -1624,31 +2807,16 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                           initiallyExpanded:
                               project.id == _activeFile?.projectId,
                           children: [
-                            for (final fileName
-                                in (project.files.keys.toList()
-                                  ..sort()))
-                              ListTile(
-                                dense: true,
-                                leading: const Icon(
-                                  Icons.description_outlined,
-                                  size: 20,
-                                ),
-                                title: Text(
-                                  fileName,
-                                  style: const TextStyle(
-                                    fontFamily: 'monospace',
-                                  ),
-                                ),
-                                trailing: _openFiles.any((f) =>
-                                        f.projectId == project.id &&
-                                        f.fileName == fileName)
-                                    ? const Icon(Icons.tab, size: 18)
-                                    : null,
-                                onTap: () {
-                                  Navigator.of(ctx).pop();
-                                  _openProjectFile(project, fileName);
-                                },
-                              ),
+                            _projectActions(ctx, project),
+                            ..._buildTreeNodes(
+                              ctx,
+                              project,
+                              buildFileTree(
+                                  _projectWithCurrentFiles(project)
+                                      .files
+                                      .keys),
+                              0,
+                            ),
                           ],
                         ),
                     ],
@@ -2000,7 +3168,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     _applyOp(deleteLine(_controller.text, sel.start, sel.end));
   }
 
-  // ---- Output panel / status bar ---------------------------------------
+  // ---- Result page body / status bar -----------------------------------
 
   String get _outputText {
     if (_page == EditorLanguage.sql && _sqlResult != null) {
@@ -2021,99 +3189,30 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
     return _lines.map((l) => l.text).join('\n');
   }
 
-  /// Collapsible, drag-resizable output panel with copy/clear.
-  /// Only shown after Run (v1.0.3 behaviour kept by the caller).
-  Widget _buildOutputPanel(BuildContext context) {
+  /// Body of the full-screen result page: preview (web/framework)
+  /// on top, console/SQL result below, pinned input bar at the
+  /// bottom while prompt()/input() waits. Rebuilt via _resultTick.
+  Widget _buildResultBody(BuildContext context) {
     final state = AppScope.of(context);
     final s = state.s;
-    final scheme = Theme.of(context).colorScheme;
+    final showPreview = _isPreviewPage && _showPreview;
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onVerticalDragUpdate: (details) {
-            setState(() {
-              _outputCollapsed = false;
-              _outputHeight = (_outputHeight - details.delta.dy)
-                  .clamp(110, 560)
-                  .toDouble();
-            });
-          },
-          child: Container(
-            color: scheme.surfaceContainerHighest,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                const Icon(Icons.drag_handle, size: 18),
-                const SizedBox(width: 6),
-                Text(
-                  _isWebPage ? s.preview : s.output,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(Icons.content_copy_outlined,
-                      size: 20),
-                  tooltip: s.tr('Output ကူးမယ်', 'Copy output'),
-                  onPressed: () async {
-                    await Clipboard.setData(
-                      ClipboardData(text: _outputText),
-                    );
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                              s.tr('ကူးပြီးပါပြီ', 'Output copied')),
-                        ),
-                      );
-                    }
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.clear_all, size: 20),
-                  tooltip: s.clear,
-                  onPressed: () => setState(() {
-                    _lines.clear();
-                    _sqlResult = null;
-                    _lastStderr = '';
-                    _lastErrorType = null;
-                    _lastErrorLine = null;
-                  }),
-                ),
-                IconButton(
-                  icon: Icon(_outputCollapsed
-                      ? Icons.expand_less
-                      : Icons.expand_more),
-                  tooltip: _outputCollapsed
-                      ? s.tr('ဖွင့်မယ်', 'Expand output')
-                      : s.tr('ခေါက်မယ်', 'Collapse output'),
-                  onPressed: () => setState(
-                      () => _outputCollapsed = !_outputCollapsed),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (!_outputCollapsed)
-          SizedBox(
-            height: _outputHeight,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_isWebPage && _showPreview)
-                    SizedBox(
-                      height: 320,
-                      child: HtmlPreview(
+        if (showPreview)
+          Expanded(
+            flex: 3,
+            child: _isFrameworkPage
+                ? (_frameworkDocument == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : FrameworkPreview(
                         key: ValueKey(_previewVersion),
-                        html: _webFiles['index.html'] ?? '',
-                        css: _webFiles['style.css'] ?? '',
-                        js: _webFiles['script.js'] ?? '',
-                        dialogInputs: _previewInputs,
+                        document: _frameworkDocument!,
                         onConsole: (level, message) {
                           if (!mounted) return;
+                          if (level.toLowerCase().contains('error')) {
+                            _lastStderr += '$message\n';
+                          }
                           _addLines(
                             message,
                             error:
@@ -2125,28 +3224,60 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                           _addLines('alert: $message', info: true);
                         },
                         onNeedInput: _onPreviewNeedInput,
-                      ),
-                    ),
-                  if (_page == EditorLanguage.sql)
-                    _buildSqlResult(context)
-                  else
-                    ConsoleView(
-                      lines: _lines.isEmpty
-                          ? [ConsoleLine.info(s.noOutput)]
-                          : _lines,
-                      fontSize: state.fontSize - 1,
-                    ),
-                  ErrorExplainCard(
-                    language: _page.codeLanguage,
-                    stderr: _lastStderr,
-                    s: s,
-                    errorType: _lastErrorType,
-                    errorLine: _lastErrorLine,
+                      ))
+                : HtmlPreview(
+                    key: ValueKey(_previewVersion),
+                    html: inlineAssetReferences(
+                        _webFiles['index.html'] ?? '', _webFiles),
+                    css: inlineAssetReferences(
+                        _webFiles['style.css'] ?? '', _webFiles),
+                    js: inlineAssetReferences(
+                        _webFiles['script.js'] ?? '', _webFiles),
+                    dialogInputs: _previewInputs,
+                    onConsole: (level, message) {
+                      if (!mounted) return;
+                      _addLines(
+                        message,
+                        error: level.toLowerCase().contains('error'),
+                      );
+                    },
+                    onAlert: (message) {
+                      if (!mounted) return;
+                      _addLines('alert: $message', info: true);
+                    },
+                    onNeedInput: _onPreviewNeedInput,
                   ),
-                ],
-              ),
+          ),
+        if (showPreview) const Divider(height: 1),
+        Expanded(
+          flex: 2,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_page == EditorLanguage.sql)
+                  _buildSqlResult(context)
+                else
+                  ConsoleView(
+                    lines: _lines.isEmpty
+                        ? [ConsoleLine.info(s.noOutput)]
+                        : _lines,
+                    fontSize: state.fontSize - 1,
+                  ),
+                ErrorExplainCard(
+                  language: _page.codeLanguage,
+                  stderr: _lastStderr,
+                  s: s,
+                  errorType: _lastErrorType,
+                  errorLine: _lastErrorLine,
+                ),
+              ],
             ),
           ),
+        ),
+        if (_waitingInput || _waitingPreviewInput)
+          _buildInputBar(context),
       ],
     );
   }
@@ -2202,7 +3333,6 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
   /// VS Code-style file tab bar: main.py | main.js | index.html |
   /// style.css | script.js | query.sql | + (new file).
   Widget _buildTabBar(BuildContext context, bool busy) {
-    final s = AppScope.of(context).s;
     final scheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
@@ -2285,15 +3415,21 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            // Starter language pages (v1.0.3 behaviour).
-            for (final lang in EditorLanguage.values)
+            // Starter language pages — playground mode only, and
+            // only the ones not closed (v1.3.0). Project mode
+            // shows none: only the project's own files.
+            for (final lang in visibleStarterPages(
+              projectMode: _isProjectMode,
+              openStarterPages: _openStarterPages,
+            ))
               tab(
-                active: _activeFile == null && lang == _page,
+                active: _activeIsStarter && lang == _page,
                 dirty: _controllerFor(lang).text !=
                     (_savedStarterText[lang] ?? ''),
                 fileName: lang.fileName,
                 label: lang.label,
                 onTap: busy ? null : () => _switchPage(lang),
+                onClose: () => _closeStarter(lang),
               ),
             // Opened project files.
             for (var i = 0; i < _openFiles.length; i++)
@@ -2305,10 +3441,209 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
                 onTap: busy ? null : () => _activateFile(i),
                 onClose: () => _closeFile(i),
               ),
-            IconButton(
-              icon: const Icon(Icons.add),
-              tooltip: s.tr('File အသစ်', 'New file'),
-              onPressed: busy ? null : _newFile,
+            _buildAddTabButton(context, busy),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Project whose closed files the + menu / empty state can
+  /// reopen: the active file's project, else the opened project.
+  Project? get _reopenProject {
+    final f = _activeFile;
+    if (f != null) {
+      return Project(
+        id: f.projectId,
+        name: f.projectName,
+        language: f.projectLanguage,
+        files: f.projectFiles,
+        updatedAt: DateTime.now(),
+      );
+    }
+    final project = widget.project;
+    if (project != null && project.id != null) {
+      return Project(
+        id: project.id,
+        name: project.name,
+        language: project.language,
+        files: _projectFilesSnapshot,
+        updatedAt: project.updatedAt,
+      );
+    }
+    return null;
+  }
+
+  /// Files of [_reopenProject] that are not open as tabs.
+  List<String> get _closedProjectFiles {
+    final project = _reopenProject;
+    if (project == null) return const [];
+    return [
+      for (final name in projectTabFileNames(project.files))
+        if (!_openFiles.any(
+          (f) => f.projectId == project.id && f.fileName == name,
+        ))
+          name,
+    ];
+  }
+
+  /// + button: new file, reopen a closed starter tab (playground
+  /// mode), or reopen a closed project file.
+  Widget _buildAddTabButton(BuildContext context, bool busy) {
+    final s = AppScope.of(context).s;
+    final closedStarters = _isProjectMode
+        ? const <EditorLanguage>[]
+        : [
+            for (final lang in EditorLanguage.values)
+              if (!_openStarterPages.contains(lang)) lang,
+          ];
+    final closedFiles = _closedProjectFiles;
+    return PopupMenuButton<String>(
+      enabled: !busy,
+      icon: const Icon(Icons.add),
+      tooltip: s.tr('Tab ဖွင့်မယ် / File အသစ်', 'Open tab / new file'),
+      onSelected: (value) {
+        if (value == 'new') {
+          _newFile();
+        } else if (value.startsWith('starter:')) {
+          final name = value.substring('starter:'.length);
+          for (final lang in EditorLanguage.values) {
+            if (lang.name == name) _switchPage(lang);
+          }
+        } else if (value.startsWith('file:')) {
+          final project = _reopenProject;
+          if (project != null) {
+            _openProjectFile(
+                project, value.substring('file:'.length));
+          }
+        }
+      },
+      itemBuilder: (ctx) => [
+        PopupMenuItem<String>(
+          value: 'new',
+          child: Row(
+            children: [
+              const Icon(Icons.note_add_outlined, size: 20),
+              const SizedBox(width: 12),
+              Text(s.tr('File အသစ်', 'New file')),
+            ],
+          ),
+        ),
+        if (closedStarters.isNotEmpty || closedFiles.isNotEmpty)
+          const PopupMenuItem<String>(
+            enabled: false,
+            height: 8,
+            child: Divider(height: 8),
+          ),
+        for (final lang in closedStarters)
+          PopupMenuItem<String>(
+            value: 'starter:${lang.name}',
+            child: Row(
+              children: [
+                const Icon(Icons.description_outlined, size: 20),
+                const SizedBox(width: 12),
+                Text('${lang.fileName} · ${lang.label}'),
+              ],
+            ),
+          ),
+        for (final name in closedFiles)
+          PopupMenuItem<String>(
+            value: 'file:$name',
+            child: Row(
+              children: [
+                const Icon(Icons.description_outlined, size: 20),
+                const SizedBox(width: 12),
+                Text(name),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Empty state when every tab is closed: reopen choices, new
+  /// file, or the explorer.
+  Widget _buildEmptyTabs(BuildContext context, bool busy) {
+    final s = AppScope.of(context).s;
+    final scheme = Theme.of(context).colorScheme;
+    final closedStarters = _isProjectMode
+        ? const <EditorLanguage>[]
+        : [
+            for (final lang in EditorLanguage.values)
+              if (!_openStarterPages.contains(lang)) lang,
+          ];
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.tab_unselected_outlined,
+              size: 56,
+              color: scheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              s.tr('Tab အားလုံး ပိတ်ထားပါတယ်',
+                  'All tabs are closed'),
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              s.tr('File တစ်ခု ပြန်ဖွင့်ပါ သို့မဟုတ် အသစ် ဖန်တီးပါ',
+                  'Reopen a file or create a new one'),
+              style: TextStyle(color: scheme.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final lang in closedStarters)
+                  ActionChip(
+                    avatar: const Icon(
+                        Icons.description_outlined, size: 18),
+                    label: Text(lang.fileName),
+                    onPressed:
+                        busy ? null : () => _switchPage(lang),
+                  ),
+                for (final name in _closedProjectFiles)
+                  ActionChip(
+                    avatar: const Icon(
+                        Icons.description_outlined, size: 18),
+                    label: Text(name),
+                    onPressed: busy
+                        ? null
+                        : () {
+                            final project = _reopenProject;
+                            if (project != null) {
+                              _openProjectFile(project, name);
+                            }
+                          },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                FilledButton.icon(
+                  onPressed: busy ? null : _newFile,
+                  icon: const Icon(Icons.note_add_outlined),
+                  label: Text(s.tr('File အသစ်', 'New file')),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _openExplorer,
+                  icon: const Icon(Icons.folder_open_outlined),
+                  label: Text(s.tr('File explorer', 'File explorer')),
+                ),
+              ],
             ),
           ],
         ),

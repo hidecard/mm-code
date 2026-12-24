@@ -7,9 +7,9 @@ import '../widgets/common.dart';
 import 'playground_screen.dart';
 import 'settings_screen.dart';
 
-/// Pro lock dialog: explains the gate and routes to the existing
-/// licence activation UI in Settings (format-only validation,
-/// unchanged). Used by locked lessons and Pro exercises.
+/// Pro lock dialog: explains the gate and routes to the licence
+/// activation UI in Settings (Ed25519 device-bound key, Device code
+/// + Telegram buy steps there). Used by locked lessons/exercises.
 Future<void> showProLockedDialog(BuildContext context) async {
   final state = AppScope.of(context);
   final s = state.s;
@@ -19,11 +19,10 @@ Future<void> showProLockedDialog(BuildContext context) async {
       icon: const Icon(Icons.lock_outline),
       title: Text(s.tr('Pro သင်ခန်းစာ', 'Pro lesson')),
       content: Text(s.tr(
-        'ဒီသင်ခန်းစာက Pro အတွက်ပါ။ Chapter တိုင်းရဲ့ ပထမ '
-            'သင်ခန်းစာက အခမဲ့ဖြစ်ပြီး ကျန်တာတွေက Pro licence '
-            'key ထည့်မှ ပွင့်မယ်။',
-        'This is a Pro lesson. The first lesson of every chapter '
-            'is free; the rest unlock with a Pro licence key.',
+        'ဒီသင်ခန်းစာက Pro အတွက်ပါ။ သင်ခန်းစာ ၃၀ ခု အခမဲ့ '
+            'ဖတ်လို့ရပြီး ကျန်တာတွေက Pro licence key ထည့်မှ ပွင့်မယ်။',
+        'This is a Pro lesson. The first 30 lessons are free; '
+            'the rest unlock with a Pro licence key.',
       )),
       actions: [
         TextButton(
@@ -269,6 +268,7 @@ class _LessonScreenState extends State<LessonScreen> {
             onPressed: () => state.setLessonDone(lesson.id, !done),
           ),
           const SizedBox(height: 12),
+          if (atuthinUrlFor(lesson.language).isNotEmpty)
           OutlinedButton.icon(
             icon: const Icon(Icons.open_in_new),
             label: Text(s.tr(
@@ -292,23 +292,32 @@ class _LessonScreenState extends State<LessonScreen> {
               }
             },
           ),
-          if (widget.nextLesson != null) ...[
+          if ((widget.nextLesson ??
+                  nextLessonInCurriculum(
+                      lesson, state.lessons, state.packs)) !=
+              null) ...[
             const SizedBox(height: 12),
             TextButton.icon(
               icon: const Icon(Icons.arrow_forward),
               label: Text(s.tr(
-                'နောက် သင်ခန်းစာ: ${widget.nextLesson!.title}',
-                'Next lesson: ${widget.nextLesson!.title}',
+                'နောက် သင်ခန်းစာ: ${(widget.nextLesson ?? nextLessonInCurriculum(lesson, state.lessons, state.packs))!.title}',
+                'Next lesson: ${(widget.nextLesson ?? nextLessonInCurriculum(lesson, state.lessons, state.packs))!.title}',
               )),
               onPressed: () {
-                final next = widget.nextLesson!;
+                final next = widget.nextLesson ??
+                    nextLessonInCurriculum(
+                        lesson, state.lessons, state.packs)!;
                 if (!canOpenLesson(next, isPro: state.isPro)) {
                   showProLockedDialog(context);
                   return;
                 }
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (_) => LessonScreen(lesson: next),
+                    builder: (_) => LessonScreen(
+                      lesson: next,
+                      nextLesson: nextLessonInCurriculum(
+                          next, state.lessons, state.packs),
+                    ),
                   ),
                 );
               },

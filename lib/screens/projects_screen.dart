@@ -101,7 +101,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         acceptedTypeGroups: const [
           XTypeGroup(
             label: 'Code',
-            extensions: ['py', 'js', 'html', 'css', 'sql', 'txt'],
+            extensions: ['py', 'js', 'jsx', 'vue', 'html', 'css', 'sql', 'txt'],
           ),
         ],
       );
@@ -120,6 +120,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         case 'js':
           language = CodeLanguage.javascript;
           files = {'main.js': content};
+          break;
+        case 'jsx':
+          language = CodeLanguage.react;
+          files = {'App.jsx': content};
+          break;
+        case 'vue':
+          language = CodeLanguage.vue;
+          files = {'App.vue': content};
           break;
         case 'sql':
           language = CodeLanguage.sql;
@@ -224,7 +232,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           suggestedName: '$safeName.zip',
         );
         if (location == null) return;
-        await File(location.path).writeAsBytes(buildZip(project.files));
+        await File(location.path).writeAsBytes(buildProjectZip(project.files));
       } else {
         final ext = project.language.fileExtension;
         final location = await getSaveLocation(
@@ -253,7 +261,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (project.language == CodeLanguage.html) {
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/mm-code-project.zip');
-      await file.writeAsBytes(buildZip(project.files));
+      await file.writeAsBytes(buildProjectZip(project.files));
       await Share.shareXFiles([XFile(file.path)]);
     } else {
       await Share.share(project.mainCode);
@@ -284,7 +292,16 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: EdgeInsets.fromLTRB(
+                MediaQuery.sizeOf(context).width > 960
+                    ? (MediaQuery.sizeOf(context).width - 960) / 2
+                    : 0,
+                0,
+                MediaQuery.sizeOf(context).width > 960
+                    ? (MediaQuery.sizeOf(context).width - 960) / 2
+                    : 0,
+                96,
+              ),
               children: [
                 if (_projects.isEmpty)
                   Padding(
@@ -296,13 +313,27 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   )
                 else
                   for (final project in _projects)
-                    ListTile(
-                      leading: const Icon(Icons.code_outlined),
-                      title: Text(project.name),
-                      subtitle: Text(
-                        '${project.language.label} • '
-                        '${_formatDate(project.updatedAt)}',
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          leading: CategoryAvatar(
+                            categoryId: project.language.id,
+                            size: 48,
+                          ),
+                          title: Text(
+                            project.name,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text(
+                            '${project.language.label} • '
+                            '${s.tr('File ${project.files.length} ခု', '${project.files.length} files')} • '
+                            '${_formatDate(project.updatedAt)}',
+                          ),
                       trailing: PopupMenuButton<String>(
                         onSelected: (value) {
                           switch (value) {
@@ -346,18 +377,35 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                           ),
                         ],
                       ),
-                      onTap: () => _open(project),
+                          onTap: () => _open(project),
+                        ),
+                      ),
                     ),
                 SectionHeader(text: s.fromTemplate),
                 for (final template in kTemplates)
-                  ListTile(
-                    leading: const Icon(Icons.auto_awesome_outlined),
-                    title: Text(template.name(state.myanmar)),
-                    subtitle: Text(
-                      '${template.language.label} • ${template.descMm}',
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        leading: CategoryAvatar(
+                          categoryId: template.language.id,
+                          size: 48,
+                        ),
+                        title: Text(
+                          template.name(state.myanmar),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          '${template.language.label} • ${template.descMm}',
+                        ),
+                        trailing: const Icon(Icons.add_circle_outline),
+                        onTap: () => _fromTemplate(template),
+                      ),
                     ),
-                    trailing: const Icon(Icons.add),
-                    onTap: () => _fromTemplate(template),
                   ),
               ],
             ),

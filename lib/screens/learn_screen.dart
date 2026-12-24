@@ -7,13 +7,13 @@ import 'exercise_screen.dart';
 import 'lesson_screen.dart';
 import 'wrong_book_screen.dart';
 
-/// Learn tab with two sub-tabs (v1.2.0): Lessons (chapter-grouped,
-/// first lesson per chapter free, rest Pro) and Exercises (streak
-/// card, then every language pack with each chapter as its own card
-/// listing its exercises individually — Smith, 2026-12-24:
-/// "Lesson တေကို တစ်ခုချင်းစုပါ"). Built with [ListView.builder]
-/// over section descriptors so exercise tiles (840 with content
-/// v2) are not all built at once; counts are dynamic.
+/// Learn tab with two sub-tabs. Lessons and Exercises both start
+/// with category cards (Python / JavaScript / HTML-CSS / SQL, plus
+/// React/Vue/Vite when their content arrives); tapping a category
+/// shows its chapters/lessons, back returns to the cards (Smith,
+/// 2026-12-24: "lesson မာ သက်ဆိုင်ရာ category နှိပ်မှ ပေါ်ချင်တာပါ
+/// Card category နက်လုပ်ပါ"). First 30 lessons in curriculum order
+/// are free, the rest Pro. Counts are dynamic.
 class LearnScreen extends StatefulWidget {
   const LearnScreen({super.key});
 
@@ -23,14 +23,38 @@ class LearnScreen extends StatefulWidget {
 
 class _LearnScreenState extends State<LearnScreen> {
   int _tab = 0; // 0 = lessons, 1 = exercises
+  String? _lessonCategoryId;
+  String? _exerciseCategoryId;
+
+  bool get _inCategory =>
+      _tab == 0 ? _lessonCategoryId != null : _exerciseCategoryId != null;
+
+  void _backToCategories() {
+    setState(() {
+      if (_tab == 0) {
+        _lessonCategoryId = null;
+      } else {
+        _exerciseCategoryId = null;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final s = state.s;
+    final width = MediaQuery.sizeOf(context).width;
+    final hPad = width > 960 ? (width - 960) / 2 : 0.0;
     return Scaffold(
       appBar: AppBar(title: Text(s.learn)),
-      body: Column(
+      body: PopScope(
+        canPop: !_inCategory,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && _inCategory) _backToCategories();
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: hPad),
+          child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -57,6 +81,162 @@ class _LearnScreenState extends State<LearnScreen> {
                 : _exercisesBody(context),
           ),
         ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Back row shown inside a category.
+  Widget _categoryBackHeader(
+    BuildContext context, {
+    required String categoryId,
+    required String subtitle,
+  }) {
+    final s = AppScope.of(context).s;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 12, 16, 0),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: s.tr('Category များသို့ ပြန်မယ်', 'Back to categories'),
+            onPressed: _backToCategories,
+          ),
+          CategoryAvatar(categoryId: categoryId, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  categoryLabel(categoryId),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Responsive category card grid: 1 column on phones, 2 on wide.
+  Widget _categoryGrid(List<Widget> cards) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 720 ? 2 : 1;
+        if (columns == 1) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: cards,
+          );
+        }
+        final rows = <Widget>[];
+        for (int i = 0; i < cards.length; i += 2) {
+          rows.add(Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: cards[i]),
+              if (i + 1 < cards.length)
+                Expanded(child: cards[i + 1])
+              else
+                const Expanded(child: SizedBox()),
+            ],
+          ));
+        }
+        return Column(children: rows);
+      },
+    );
+  }
+
+  Widget _categoryCard(
+    BuildContext context, {
+    required String categoryId,
+    required String subtitle,
+    required int done,
+    required int total,
+    required int freeCount,
+    required VoidCallback onTap,
+  }) {
+    final s = AppScope.of(context).s;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CategoryAvatar(categoryId: categoryId),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            categoryLabel(categoryId),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                ProgressBar(
+                  done: done,
+                  total: total,
+                  color: categoryColor(categoryId),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    ProBadge(free: true),
+                    const SizedBox(width: 8),
+                    Text(
+                      s.tr('အခမဲ့ $freeCount ခု', '$freeCount free'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const Spacer(),
+                    Text(
+                      '$done / $total',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -76,13 +256,18 @@ class _LearnScreenState extends State<LearnScreen> {
         ),
       );
     }
-    final groups = groupLessonsByChapter(state.lessons, state.packs);
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 24),
-      itemCount: groups.length + 1,
-      itemBuilder: (BuildContext context, int index) {
-        if (index == 0) {
-          return Padding(
+    final categories =
+        groupLessonsByCategory(state.lessons, state.packs);
+    final selected = _lessonCategoryId == null
+        ? null
+        : categories.where((c) => c.id == _lessonCategoryId).firstOrNull;
+
+    if (selected == null) {
+      // Category cards first (Smith: tap a category to see lessons).
+      return ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Card(
               child: Padding(
@@ -93,7 +278,8 @@ class _LearnScreenState extends State<LearnScreen> {
                     Row(
                       children: [
                         Icon(Icons.menu_book_outlined,
-                            color: Theme.of(context).colorScheme.primary),
+                            color:
+                                Theme.of(context).colorScheme.primary),
                         const SizedBox(width: 8),
                         Text(
                           s.tr('သင်ခန်းစာ တိုးတက်မှု',
@@ -117,10 +303,8 @@ class _LearnScreenState extends State<LearnScreen> {
                       const SizedBox(height: 8),
                       Text(
                         s.tr(
-                          'Chapter တိုင်းရဲ့ ပထမ သင်ခန်းစာ အခမဲ့၊ '
-                              'ကျန်တာ Pro ပါ',
-                          'First lesson of each chapter is free, '
-                              'the rest are Pro',
+                          'သင်ခန်းစာ ၃၀ ခု အခမဲ့၊ ကျန်တာ Pro ပါ',
+                          'First 30 lessons are free, the rest are Pro',
                         ),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -129,9 +313,51 @@ class _LearnScreenState extends State<LearnScreen> {
                 ),
               ),
             ),
+          ),
+          _categoryGrid([
+            for (final category in categories)
+              _categoryCard(
+                context,
+                categoryId: category.id,
+                subtitle: s.tr(
+                  'Chapter ${category.chapterCount} ခု · '
+                      'သင်ခန်းစာ ${category.lessonCount} ခု',
+                  '${category.chapterCount} chapters · '
+                      '${category.lessonCount} lessons',
+                ),
+                done: category.lessons
+                    .where((l) => state.lessonDone.contains(l.id))
+                    .length,
+                total: category.lessonCount,
+                freeCount: category.freeCount,
+                onTap: () =>
+                    setState(() => _lessonCategoryId = category.id),
+              ),
+          ]),
+        ],
+      );
+    }
+
+    final done = selected.lessons
+        .where((l) => state.lessonDone.contains(l.id))
+        .length;
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 24),
+      itemCount: selected.groups.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return _categoryBackHeader(
+            context,
+            categoryId: selected.id,
+            subtitle: s.tr(
+              'သင်ခန်းစာ ${selected.lessonCount} ခု · '
+                  'အခမဲ့ ${selected.freeCount} ခု · ပြီးတာ $done ခု',
+              '${selected.lessonCount} lessons · '
+                  '${selected.freeCount} free · $done done',
+            ),
           );
         }
-        return _lessonChapterCard(context, groups[index - 1]);
+        return _lessonChapterCard(context, selected.groups[index - 1]);
       },
     );
   }
@@ -159,15 +385,16 @@ class _LearnScreenState extends State<LearnScreen> {
                     children: [
                       CircleAvatar(
                         radius: 14,
-                        backgroundColor: scheme.primaryContainer,
+                        backgroundColor: categoryColor(
+                            lessonCategoryId(group.lessons.first)),
                         child: Text(
                           group.chapterIndex >= 0
                               ? '${group.chapterIndex + 1}'
                               : '?',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: scheme.onPrimaryContainer,
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -198,9 +425,11 @@ class _LearnScreenState extends State<LearnScreen> {
               _lessonTile(
                 context,
                 group.lessons[i],
-                i + 1 < group.lessons.length
-                    ? group.lessons[i + 1]
-                    : null,
+                nextLessonInCurriculum(
+                  group.lessons[i],
+                  state.lessons,
+                  state.packs,
+                ),
               ),
               if (i < group.lessons.length - 1)
                 const Divider(height: 1, indent: 72),
@@ -265,44 +494,99 @@ class _LearnScreenState extends State<LearnScreen> {
   Widget _exercisesBody(BuildContext context) {
     final state = AppScope.of(context);
     final s = state.s;
+    if (state.packs.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(32),
+        child: EmptyState(
+          icon: Icons.menu_book_outlined,
+          text: s.tr(
+            'လေ့ကျင့်ခန်း pack မရှိသေးပါ',
+            'No exercise packs yet',
+          ),
+        ),
+      );
+    }
+    // Category cards first, same as lessons; packs are categories
+    // (merged per category by the loader).
+    final packs = [...state.packs]..sort((a, b) {
+        final r = categoryRank(packCategoryId(a))
+            .compareTo(categoryRank(packCategoryId(b)));
+        return r != 0
+            ? r
+            : packCategoryId(a).compareTo(packCategoryId(b));
+      });
+    final selected = _exerciseCategoryId == null
+        ? null
+        : packs
+            .where((p) => packCategoryId(p) == _exerciseCategoryId)
+            .firstOrNull;
 
-    // Section descriptors: (kind, packIndex, chapterIndex).
-    // kind: 0 = header (streak/due), 1 = pack header, 2 = chapter card.
-    final List<(int, int, int)> sections = <(int, int, int)>[(0, -1, -1)];
-    for (int p = 0; p < state.packs.length; p++) {
-      sections.add((1, p, -1));
-      for (int c = 0; c < state.packs[p].chapters.length; c++) {
-        sections.add((2, p, c));
-      }
+    if (selected == null) {
+      return ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          _header(context),
+          _categoryGrid([
+            for (final pack in packs)
+              _categoryCard(
+                context,
+                categoryId: packCategoryId(pack),
+                subtitle: s.tr(
+                  'Chapter ${pack.chapters.length} ခု · '
+                      'လေ့ကျင့်ခန်း ${pack.exerciseCount} ခု',
+                  '${pack.chapters.length} chapters · '
+                      '${pack.exerciseCount} exercises',
+                ),
+                done: pack.allExercises
+                    .where(
+                        (e) => state.progress[e.id]?.completed ?? false)
+                    .length,
+                total: pack.exerciseCount,
+                freeCount:
+                    pack.allExercises.where((e) => !e.pro).length,
+                onTap: () => setState(
+                    () => _exerciseCategoryId = packCategoryId(pack)),
+              ),
+          ]),
+        ],
+      );
     }
 
     return ListView.builder(
-        padding: const EdgeInsets.only(bottom: 24),
-        itemCount: sections.length + (state.packs.isEmpty ? 1 : 0),
-        itemBuilder: (BuildContext context, int index) {
-          if (index >= sections.length) {
-            return Padding(
-              padding: const EdgeInsets.all(32),
-              child: EmptyState(
-                icon: Icons.menu_book_outlined,
-                text: s.tr(
-                  'လေ့ကျင့်ခန်း pack မရှိသေးပါ',
-                  'No exercise packs yet',
+      padding: const EdgeInsets.only(bottom: 24),
+      itemCount: selected.chapters.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          final done = selected.allExercises
+              .where((e) => state.progress[e.id]?.completed ?? false)
+              .length;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _categoryBackHeader(
+                context,
+                categoryId: packCategoryId(selected),
+                subtitle:
+                    '${selected.title(state.myanmar)} · $done/${selected.exerciseCount}',
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: ProgressBar(
+                  done: done,
+                  total: selected.exerciseCount,
+                  color: categoryColor(packCategoryId(selected)),
                 ),
               ),
-            );
-          }
-          final (int kind, int p, int c) = sections[index];
-          switch (kind) {
-            case 0:
-              return _header(context);
-            case 1:
-              return _packHeader(context, state.packs[p]);
-            default:
-              return _chapterCard(
-                  context, state.packs[p].chapters[c], c);
-          }
-        },
+            ],
+          );
+        }
+        return _chapterCard(
+          context,
+          selected.chapters[index - 1],
+          index - 1,
+          packCategoryId(selected),
+        );
+      },
     );
   }
 
@@ -372,28 +656,8 @@ class _LearnScreenState extends State<LearnScreen> {
     );
   }
 
-  Widget _packHeader(BuildContext context, ContentPack pack) {
-    final state = AppScope.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(
-          text: '${pack.language.label} — ${pack.title(state.myanmar)}',
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: ProgressBar(
-            done: pack.allExercises
-                .where((e) => state.progress[e.id]?.completed ?? false)
-                .length,
-            total: pack.exerciseCount,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _chapterCard(BuildContext context, Chapter chapter, int index) {
+  Widget _chapterCard(BuildContext context, Chapter chapter, int index,
+      String categoryId) {
     final state = AppScope.of(context);
     final s = state.s;
     final scheme = Theme.of(context).colorScheme;
@@ -416,13 +680,13 @@ class _LearnScreenState extends State<LearnScreen> {
                     children: [
                       CircleAvatar(
                         radius: 14,
-                        backgroundColor: scheme.primaryContainer,
+                        backgroundColor: categoryColor(categoryId),
                         child: Text(
                           '${index + 1}',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: scheme.onPrimaryContainer,
+                            color: Colors.white,
                           ),
                         ),
                       ),

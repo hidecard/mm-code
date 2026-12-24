@@ -72,7 +72,41 @@ class _HomeShellState extends State<HomeShell> {
                   selectedIndex: _index,
                   onDestinationSelected: (i) =>
                       setState(() => _index = i),
-                  labelType: NavigationRailLabelType.all,
+                  extended: constraints.maxWidth >= 1200,
+                  labelType: constraints.maxWidth >= 1200
+                      ? NavigationRailLabelType.none
+                      : NavigationRailLabelType.all,
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color:
+                                Theme.of(context).colorScheme.primary,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.code,
+                            color:
+                                Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        ),
+                        if (constraints.maxWidth >= 1200) ...[
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Mm Code',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                   destinations: [
                     for (final d in destinations)
                       NavigationRailDestination(

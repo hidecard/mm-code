@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
 import '../domain/editor_ops.dart';
 import '../domain/exercise_check.dart';
 import '../models/models.dart';
+import '../runtime/framework_preview.dart';
 import '../runtime/html_preview.dart';
 import '../runtime/js_runner.dart';
 import '../runtime/loopback_server.dart';
@@ -67,6 +69,12 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
 
   int _previewVersion = 0;
   bool _showPreview = false;
+  String? _frameworkDocument;
+
+  bool get _isFramework =>
+      ex.language == CodeLanguage.react ||
+      ex.language == CodeLanguage.vue ||
+      ex.language == CodeLanguage.vite;
 
   /// Queued prompt()/confirm() answers for the preview dialog
   /// bridge — inline <script> in learner HTML must never show a
@@ -280,6 +288,16 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
       });
       return;
     }
+    if (_isFramework) {
+      setState(() {
+        _showPreview = true;
+        _previewVersion++;
+        _previewInputs = [];
+        _resetOutput();
+      });
+      await _buildFrameworkDocument();
+      return;
+    }
     if (_running || _checking) return;
     setState(() {
       _running = true;
@@ -351,6 +369,34 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     );
   }
 
+  /// React/Vue exercise preview from bundled offline assets.
+  Future<void> _buildFrameworkDocument() async {
+    try {
+      final code = _controller.text;
+      final String document;
+      if (ex.language == CodeLanguage.vue) {
+        document = buildVueDocument(
+          code: code,
+          vueJs: await rootBundle
+              .loadString('assets/framework/vue.global.prod.js'),
+          dialogInputs: _previewInputs,
+        );
+      } else {
+        document = buildReactDocument(
+          code: code,
+          reactJs: await rootBundle
+              .loadString('assets/framework/react.production.min.js'),
+          reactDomJs: await rootBundle
+              .loadString('assets/framework/react-dom.production.min.js'),
+          dialogInputs: _previewInputs,
+        );
+      }
+      if (mounted) setState(() => _frameworkDocument = document);
+    } catch (e) {
+      if (mounted) _addLines('Preview error: $e', error: true);
+    }
+  }
+
   Future<void> _check() async {
     final state = AppScope.of(context);
     final s = state.s;
@@ -384,7 +430,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
         if (!ok) {
           feedback = '${s.expectedOutput}:\n${ex.expectedOutput}';
         }
-      } else if (ex.language == CodeLanguage.html) {
+      } else if (ex.language == CodeLanguage.html || _isFramework) {
         ok = checkHtml(
           _controller.text,
           ex.htmlRequired,
@@ -426,6 +472,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
         _showPreview = true;
         _previewVersion++;
         _previewInputs = [];
+        if (_isFramework) await _buildFrameworkDocument();
       } else if (ex.language == CodeLanguage.sql) {
         final SqlResult result;
         if (ex.verifySql != null && ex.verifySql!.trim().isNotEmpty) {
@@ -538,9 +585,19 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
 
   Future<void> _openLesson() async {
     final s = AppScope.of(context).s;
-    final url = ex.lessonUrl.isEmpty
-        ? 'https://www.atuthin.com/'
-        : ex.lessonUrl;
+    final url = ex.lessonUrl.isNotEmpty
+        ? ex.lessonUrl
+        : atuthinUrlFor(ex.language);
+    if (url.isEmpty) {
+      // No verified AtuThin course for this language (e.g. Vue).
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(s.tr(
+          'ဒီ language အတွက် AtuThin သင်ခန်းစာ မရှိသေးပါ',
+          'No AtuThin course for this language yet',
+        )),
+      ));
+      return;
+    }
     final ok = await launchUrl(
       Uri.parse(url),
       mode: LaunchMode.externalApplication,
@@ -658,7 +715,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              if (ex.language == CodeLanguage.html && !_isPredict)
+              if ((ex.language == CodeLanguage.html || _isFramework) && !_isPredict)
                 OutlinedButton.icon(
                   onPressed: busy ? null : _runManually,
                   icon: const Icon(Icons.visibility_outlined),
@@ -825,6 +882,30 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                 ),
               ),
             ),
+          if (_isFramework && _showPreview) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 320,
+              child: _frameworkDocument == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : FrameworkPreview(
+                      key: ValueKey(_previewVersion),
+                      document: _frameworkDocument!,
+                      onConsole: (level, message) {
+                        if (!mounted) return;
+                        _addLines(
+                          message,
+                          error: level.toLowerCase().contains('error'),
+                        );
+                      },
+                      onAlert: (message) {
+                        if (!mounted) return;
+                        _addLines('alert: $message', info: true);
+                      },
+                      onNeedInput: _onPreviewNeedInput,
+                    ),
+            ),
+          ],
           if (ex.language == CodeLanguage.html && _showPreview) ...[
             const SizedBox(height: 16),
             SizedBox(

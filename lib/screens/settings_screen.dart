@@ -1,5 +1,6 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
@@ -59,9 +60,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
       return;
     }
-    if (!isValidLicenceFormat(raw)) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(s.licenceInvalid)));
+    final verdict = state.checkLicence(raw);
+    if (verdict != LicenceVerdict.valid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            verdict == LicenceVerdict.wrongDevice
+                ? s.licenceWrongDevice
+                : s.licenceInvalid,
+          ),
+        ),
+      );
       return;
     }
     final normalized = normalizeLicence(raw);
@@ -135,7 +144,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(s.settings)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: EdgeInsets.fromLTRB(
+          MediaQuery.sizeOf(context).width > 900
+              ? (MediaQuery.sizeOf(context).width - 900) / 2
+              : 0,
+          0,
+          MediaQuery.sizeOf(context).width > 900
+              ? (MediaQuery.sizeOf(context).width - 900) / 2
+              : 0,
+          24,
+        ),
         children: [
           SectionHeader(text: s.language),
           Padding(
@@ -284,6 +302,112 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 Text(s.proNote),
                 const SizedBox(height: 12),
+                if (state.isPro)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.verified_outlined),
+                      title: Text(s.licenceActive),
+                    ),
+                  ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          s.deviceCode,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        SelectableText(
+                          state.deviceCode,
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(s.deviceCodeDesc),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: state.deviceCode),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(s.copied)),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.copy_outlined),
+                          label: Text(s.copyDeviceCode),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          s.buyProTitle,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(s.buyProSteps),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                await Clipboard.setData(
+                                  const ClipboardData(text: '@hidecard1'),
+                                );
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(
+                                    SnackBar(content: Text(s.copied)),
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.copy_outlined),
+                              label: Text(s.copyTelegram),
+                            ),
+                            FilledButton.icon(
+                              onPressed: () async {
+                                final ok = await launchUrl(
+                                  Uri.parse('https://t.me/hidecard1'),
+                                  mode: LaunchMode.externalApplication,
+                                );
+                                if (!ok && context.mounted) {
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(
+                                    SnackBar(
+                                      content: Text(s.lessonLinkFailed),
+                                    ),
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.send_outlined),
+                              label: Text(s.openTelegram),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _licenceController,
                   decoration: InputDecoration(
@@ -347,7 +471,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${s.appName} • ${s.version} 1.0.0'),
+                Text('${s.appName} • ${s.version} 1.3.0'),
                 const SizedBox(height: 8),
                 Text(s.offlineNote),
                 const SizedBox(height: 8),
