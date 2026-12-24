@@ -14,6 +14,15 @@ screen က format စစ်တဲ့ placeholder ပဲ ဖြစ်ပါတယ
 
 ## Changelog
 
+- **v1.0.3** — native WebView dialog fix: preview prompt()/alert()/
+  confirm() are bridged in-app (prompt → pinned input bar, confirm →
+  OK/Cancel dialog, alert → console pane; collect-and-re-run like
+  the JS runner) and never show a native Android dialog; main.js
+  (standalone JS, prompt() teaching starter) and script.js (web
+  preview) are now separate tabs/controllers, so the prompt starter
+  no longer leaks into blank HTML projects; JS runner gained
+  confirm().
+
 - **v1.0.2** — VS Code-style language pages: file tabs main.py /
   script.js / index.html / style.css / query.sql, each page shows only
   its own language; autocomplete strictly per language (HTML→HTML,
