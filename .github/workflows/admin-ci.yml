@@ -1,0 +1,71 @@
+name: Admin App
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/admin_app/**', '.github/workflows/admin-ci.yml']
+  workflow_dispatch:
+
+jobs:
+  analyze-test:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: tools/admin_app}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: 3.35.7}
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+  build-android:
+    needs: analyze-test
+    runs-on: ubuntu-24.04
+    defaults: {run: {working-directory: tools/admin_app}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: 3.35.7}
+      - run: flutter config --jdk-dir="$JAVA_HOME"
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mm-code-admin-android
+          path: tools/admin_app/build/app/outputs/flutter-apk/app-release.apk
+
+  build-windows:
+    needs: analyze-test
+    runs-on: windows-2022
+    defaults: {run: {working-directory: tools/admin_app}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: 3.35.7}
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mm-code-admin-windows
+          path: tools/admin_app/build/windows/x64/runner/Release
+
+  build-macos:
+    needs: analyze-test
+    runs-on: macos-15
+    defaults: {run: {working-directory: tools/admin_app}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: 3.35.7}
+      - run: flutter pub get
+      - name: Repair CocoaPods on runner
+        run: |
+          sudo gem uninstall cocoapods -a -x || true
+          sudo gem install cocoapods --no-document
+      - run: flutter build macos --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mm-code-admin-macos
+          path: tools/admin_app/build/macos/Build/Products/Release
