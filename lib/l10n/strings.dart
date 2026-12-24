@@ -127,8 +127,8 @@ class S {
         'Pro lifetime — one payment, 19,000 MMK',
       );
   String get proNote => tr(
-        'V1 မှာ Editor နဲ့ Run က အခမဲ့ အမြဲသုံးလို့ရပါတယ်။ Pro က လေ့ကျင့်ခန်း pack အကုန်၊ template အကုန်နဲ့ အမှားစာအုပ် အပြည့်အစုံ အတွက်ပါ။ V1 မှာ feature တွေ မပိတ်ထားသေးပါ — licence က နောက်ပိုင်းအတွက် သိမ်းထားတာပါ။',
-        'In V1 the editor and Run are always free. Pro is for all exercise packs, all templates and the full wrong book. Nothing is locked in V1 yet — the licence is saved for later.',
+        'Editor နဲ့ Run က အခမဲ့ အမြဲသုံးလို့ရပါတယ်။ Chapter တိုင်းရဲ့ ပထမ သင်ခန်းစာ အခမဲ့ဖြစ်ပြီး ကျန် သင်ခန်းစာတွေနဲ့ Pro လေ့ကျင့်ခန်းတွေက Pro licence key ထည့်မှ ပွင့်မယ်။',
+        'The editor and Run are always free. The first lesson of each chapter is free; the remaining lessons and Pro exercises unlock with a Pro licence key.',
       );
   String get backup => tr('Backup ထုတ်မယ်', 'Export backup');
   String get restore => tr('Backup ပြန်သွင်းမယ်', 'Restore backup');
