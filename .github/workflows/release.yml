@@ -14,11 +14,9 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51442375981
+          run-id: 51471649394
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
-      - name: List artifacts
-        run: find artifacts -type f -exec ls -lh {} \;
       - name: Zip each artifact folder
         run: |
           cd artifacts
@@ -31,27 +29,30 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Mm Code v1.0.0
+          tag_name: v1.0.1
+          name: Mm Code v1.0.1
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
           body: |
-            Mm Code v1.0.0 — offline coding playground for Myanmar learners.
+            Mm Code v1.0.1 — editor fix + VS Code-style autocomplete.
 
-            ## What's inside
-            - Python, JavaScript, HTML/CSS and SQL — write and run code fully offline on Android, Windows and macOS
-            - 460 Burmese exercises with auto-check, hints and solutions (Python 180, JavaScript 120, HTML/CSS 80, SQL 80)
-            - Burmese error explanations with AtuThin lesson links (atuthin.com)
-            - Code editor with syntax highlighting, symbol keyboard row, projects, wrong-book + spaced repetition, streaks
-            - Python powered by Pyodide 314.0.8 (CPython 3.14.2), bundled — nothing downloads at runtime
-            - Sample shop/students databases for SQL practice
+            ## Fixed
+            - Code editor typing on Android: tap anywhere to focus, keyboard no longer squeezes the editor
+            - prompt() / input() now show a pinned input bar under the Run button instead of hiding in the console
+
+            ## New
+            - VS Code-style autocomplete suggestion bar: Python, JavaScript, SQL snippets
+            - HTML Emmet: type h1, ul>li, ! and expand; HTML tag auto-close
+            - CSS property suggestions inside style blocks
+            - Output panel appears only after pressing Run
+            - Lessons grouped by chapter with exercises listed individually (460 total)
 
             ## Downloads
             - Android: mm-code-android-apk.zip (APK inside, debug-signed)
             - Windows: mm-code-windows.zip (WebView2 runtime required)
             - macOS: mm-code-macos.zip (unsigned; right-click → Open on first launch)
 
-            Free editor and runner. No account, no ads, no network needed.
+            Free editor and runner. No account, no ads, no network needed. Lessons: atuthin.com
