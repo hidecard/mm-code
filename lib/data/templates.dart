@@ -214,14 +214,14 @@ document.getElementById("btn").addEventListener("click", function () {
     nameEn: 'React counter',
     descMm: 'useState နဲ့ ခလုတ် နှိပ်တာ ရေတွက်တဲ့ React component',
     language: CodeLanguage.react,
-    files: {'App.jsx': kReactStarter},
+    files: kReactTemplateFiles,
   ),
   ProjectTemplate(
     nameMm: 'Vue Counter',
     nameEn: 'Vue counter',
     descMm: 'createApp + template နဲ့ ခလုတ် နှိပ်တာ ရေတွက်တဲ့ Vue app',
     language: CodeLanguage.vue,
-    files: {'App.vue': kVueStarter},
+    files: kVueTemplateFiles,
   ),
   ProjectTemplate(
     nameMm: 'Vite + React Project',
