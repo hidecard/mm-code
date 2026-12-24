@@ -57,12 +57,13 @@ extension CodeLanguageX on CodeLanguage {
   }
 }
 
-/// The five editor pages. Unlike [CodeLanguage] (project/exercise
+/// The editor pages (six tabs: main.py / main.js / index.html /
+/// style.css / script.js / query.sql). Unlike [CodeLanguage] (project/exercise
 /// kind, where HTML+CSS+JS are one web project), the editor treats
 /// HTML, CSS and JavaScript as separate languages with strictly
 /// separate syntax highlighting and autocomplete (Smith, 2026-12-24:
 /// "Html ဆို Html နဲ့ဆိုင်တာပြပါ css ဆို css နဲ့ဆိုင်တာပြပါ").
-enum EditorLanguage { python, javascript, html, css, sql }
+enum EditorLanguage { python, javascript, html, css, webJavascript, sql }
 
 extension EditorLanguageX on EditorLanguage {
   String get label {
@@ -70,6 +71,7 @@ extension EditorLanguageX on EditorLanguage {
       case EditorLanguage.python:
         return 'Python';
       case EditorLanguage.javascript:
+      case EditorLanguage.webJavascript:
         return 'JavaScript';
       case EditorLanguage.html:
         return 'HTML';
@@ -85,6 +87,7 @@ extension EditorLanguageX on EditorLanguage {
       case EditorLanguage.python:
         return 'py';
       case EditorLanguage.javascript:
+      case EditorLanguage.webJavascript:
         return 'js';
       case EditorLanguage.html:
         return 'html';
@@ -101,6 +104,8 @@ extension EditorLanguageX on EditorLanguage {
       case EditorLanguage.python:
         return 'main.py';
       case EditorLanguage.javascript:
+        return 'main.js';
+      case EditorLanguage.webJavascript:
         return 'script.js';
       case EditorLanguage.html:
         return 'index.html';
@@ -111,9 +116,12 @@ extension EditorLanguageX on EditorLanguage {
     }
   }
 
-  /// Project kind this page saves as. CSS/HTML pages are part of the
-  /// web (HTML) project; the JavaScript page runs standalone and is
-  /// also the script.js used by the web preview.
+  /// Project kind this page saves as. HTML/CSS/script.js pages are
+  /// part of the web (HTML) project; the main.js JavaScript page
+  /// runs standalone. They are separate files/controllers: the
+  /// main.js starter calls prompt() as a teaching example and must
+  /// never leak into the web preview's script.js (Smith,
+  /// 2026-12-24: native prompt dialog over a blank HTML project).
   CodeLanguage get codeLanguage {
     switch (this) {
       case EditorLanguage.python:
@@ -122,6 +130,7 @@ extension EditorLanguageX on EditorLanguage {
         return CodeLanguage.javascript;
       case EditorLanguage.html:
       case EditorLanguage.css:
+      case EditorLanguage.webJavascript:
         return CodeLanguage.html;
       case EditorLanguage.sql:
         return CodeLanguage.sql;
