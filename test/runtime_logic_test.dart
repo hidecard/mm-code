@@ -45,10 +45,52 @@ void main() {
       );
       expect(doc, contains(r'<\/script>'));
       expect(doc, contains(r'<\/style>'));
-      // Only the real closing tags remain unescaped: capture script,
-      // learner script, one style.
-      expect('</script>'.allMatches(doc).length, 2);
+      // Only the real closing tags remain unescaped: console
+      // capture, dialog bridge, learner script, one style.
+      expect('</script>'.allMatches(doc).length, 3);
       expect('</style>'.allMatches(doc).length, 1);
+    });
+  });
+
+  group('preview dialog bridge (no native dialogs)', () {
+    test('overrides prompt/alert/confirm before learner JS runs', () {
+      final doc = buildHtmlDocument(
+        html: '<p>hi</p>',
+        css: '',
+        js: 'const n = prompt("name:"); alert(n); confirm("ok?");',
+      );
+      expect(doc, contains('window.prompt ='));
+      expect(doc, contains('window.alert ='));
+      expect(doc, contains('window.confirm ='));
+      expect(doc, contains('__mmNeedInput'));
+      expect(doc, contains("type: 'needInput'"));
+      expect(doc, contains("type: 'alert'"));
+      // Bridge is in <head>, before body HTML and learner script,
+      // so inline <script>/onclick in learner HTML is covered too.
+      expect(doc.indexOf('window.prompt ='),
+          lessThan(doc.indexOf('<p>hi</p>')));
+      expect(doc.indexOf('window.prompt ='),
+          lessThan(doc.indexOf('const n = prompt')));
+    });
+
+    test('queued answers are embedded as a JSON queue', () {
+      final js = buildDialogBridgeJs(['Aung', 'true']);
+      expect(js, contains('var queue = ["Aung","true"];'));
+      expect(js, contains('queue.shift()'));
+      final doc = buildHtmlDocument(
+        html: '',
+        css: '',
+        js: '',
+        dialogInputs: const ['သီရိ'],
+      );
+      expect(doc, contains('var queue = ["သီရိ"];'));
+    });
+
+    test('empty queue throws needInput sentinel, never native', () {
+      final js = buildDialogBridgeJs(const []);
+      expect(js, contains('var queue = [];'));
+      expect(js, contains("kind: 'prompt'"));
+      expect(js, contains("kind: 'confirm'"));
     });
   });
 
