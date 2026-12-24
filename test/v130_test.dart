@@ -82,19 +82,20 @@ void main() {
     });
   });
 
-  group('free 30 lessons', () {
-    test('first 30 in curriculum order free, rest Pro', () {
+  group('free 30 lessons per category', () {
+    test('first 30 of each category free, rest of category Pro', () {
       final packs = [
         pack('python', ['python-01', 'python-02']),
         pack('javascript', ['javascript-01']),
         pack('html', ['html-01']),
         pack('sql', ['sql-01']),
+        pack('react', ['react-01']),
       ];
       final lessons = <Lesson>[
         // Asset flags deliberately wrong: all marked free.
-        for (int i = 1; i <= 20; i++)
-          lesson('py$i', 'python', i <= 10 ? 'python-01' : 'python-02',
-              i <= 10 ? i : i - 10,
+        for (int i = 1; i <= 35; i++)
+          lesson('py$i', 'python', i <= 20 ? 'python-01' : 'python-02',
+              i <= 20 ? i : i - 20,
               free: true),
         for (int i = 1; i <= 10; i++)
           lesson('js$i', 'javascript', 'javascript-01', i, free: true),
@@ -102,18 +103,23 @@ void main() {
           lesson('html$i', 'html', 'html-01', i, free: true),
         for (int i = 1; i <= 5; i++)
           lesson('sql$i', 'sql', 'sql-01', i, free: true),
+        // React has exactly 30: fully free.
+        for (int i = 1; i <= 30; i++)
+          lesson('react$i', 'react', 'react-01', i, free: false),
       ];
       final ruled = applyFreeLessonRule(lessons, packs);
       final freeIds = ruled.where((l) => l.free).map((l) => l.id).toSet();
-      expect(freeIds, hasLength(30));
-      expect(freeIds, containsAll(['py1', 'py20', 'js10']));
-      expect(freeIds, isNot(contains('html1')));
-      expect(freeIds, isNot(contains('sql1')));
+      // 30 python + 10 js + 5 html + 5 sql + 30 react.
+      expect(freeIds, hasLength(80));
+      expect(freeIds, containsAll(['py1', 'py30', 'js10', 'html1', 'sql1']));
+      expect(freeIds, contains('react30'));
+      expect(freeIds, isNot(contains('py31')));
+      expect(freeIds, isNot(contains('py35')));
       // Original list order preserved.
       expect(ruled.map((l) => l.id), lessons.map((l) => l.id));
     });
 
-    test('fewer than 30 lessons are all free', () {
+    test('category with fewer than 30 lessons is fully free', () {
       final ruled = applyFreeLessonRule(
         [lesson('a', 'python', 'python-01', 1)],
         [pack('python', ['python-01'])],

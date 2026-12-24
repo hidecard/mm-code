@@ -80,8 +80,8 @@ void main() {
       expect(languageFromId('react'), CodeLanguage.react);
       expect(languageFromId('vue'), CodeLanguage.vue);
       expect(languageFromId('vite'), CodeLanguage.vite);
-      expect(CodeLanguage.react.mainFileName, 'App.jsx');
-      expect(CodeLanguage.vue.mainFileName, 'App.vue');
+      expect(CodeLanguage.react.mainFileName, 'src/App.jsx');
+      expect(CodeLanguage.vue.mainFileName, 'src/App.vue');
       expect(CodeLanguage.vite.editorLanguage, EditorLanguage.react);
       expect(EditorLanguage.react.fileName, 'App.jsx');
       expect(EditorLanguage.vue.codeLanguage, CodeLanguage.vue);
@@ -99,10 +99,10 @@ void main() {
     });
 
     test('starters and blank files', () {
-      expect(starterFiles(CodeLanguage.react)['App.jsx'],
+      expect(starterFiles(CodeLanguage.react)['src/App.jsx'],
           contains('function App()'));
-      expect(starterFiles(CodeLanguage.vue)['App.vue'],
-          contains('createApp'));
+      expect(starterFiles(CodeLanguage.vue)['src/App.vue'],
+          contains('export default'));
       final vite = starterFiles(CodeLanguage.vite);
       expect(vite.keys,
           containsAll(['package.json', 'vite.config.js', 'index.html',
