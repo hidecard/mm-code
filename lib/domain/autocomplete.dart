@@ -29,8 +29,10 @@ class CompletionItem {
 }
 
 /// The partial token ending at [cursor]: letters/digits/`_` plus
-/// `.`/`>`/`!`/`:` so `console.lo`, `ul>li`, `!` and `html:5` are
-/// single tokens. Returns (start, token); token may be empty.
+/// `.`/`>`/`!`/`:`/`-`/`@`/`#`/`$`/`*` so `console.lo`, `ul>li`,
+/// `!`, `html:5`, `font-size`, `@media`, `#id`, `.class` and
+/// `li*3` are single tokens. Returns (start, token); token may be
+/// empty.
 (int, String) currentToken(String text, int cursor) {
   final int end = cursor.clamp(0, text.length);
   int start = end;
@@ -44,12 +46,19 @@ class CompletionItem {
         c == '.' ||
         c == '>' ||
         c == '!' ||
-        c == ':';
+        c == ':' ||
+        c == '-' ||
+        c == '@' ||
+        c == '#' ||
+        c == '$' ||
+        c == '*';
     if (!ok) break;
     start--;
   }
-  // A leading '.' or '>' is punctuation, not part of the token.
-  while (start < end && (text[start] == '.' || text[start] == '>')) {
+  // A leading '>' is punctuation, not part of the token. A leading
+  // '.' is kept: it is part of CSS class selectors (`.class`), and
+  // applying a completion must replace it too.
+  while (start < end && text[start] == '>') {
     start++;
   }
   return (start, text.substring(start, end));
@@ -102,9 +111,62 @@ final List<CompletionItem> _python = <CompletionItem>[
   _kw('continue'),
   _kw('pass'),
   _snip('try', 'try:', 4),
-  _snip('except', 'except Exception as e:', 23),
+  _snip('except', 'except Exception as e:', 22),
   _snip('with', 'with open("") as f:', 11),
   _snip('lambda', 'lambda x: x', 9),
+  // v1.1.0 expansion.
+  _snip('main', 'if __name__ == "__main__":\n    ', 31, 'main guard'),
+  _snip('__init__', 'def __init__(self):\n    ', 24, 'constructor'),
+  _snip('fstring', 'f""', 2, 'f-string'),
+  _snip('forin', 'for item in items:', 4, 'for each item'),
+  _snip('listcomp', '[x for x in items]', 12, 'list comprehension'),
+  _snip('dictcomp', '{k: v for k, v in items}', 18, 'dict comprehension'),
+  _snip('tryfinally', 'try:\n    \nfinally:\n    ', 9),
+  _snip('open', 'open("")', 6, 'open a file'),
+  _snip('math', 'import math', 11),
+  _snip('random', 'import random', 13),
+  _fn('zip'),
+  _fn('abs'),
+  _fn('round'),
+  _fn('type'),
+  _fn('isinstance'),
+  _fn('set'),
+  _fn('tuple'),
+  _fn('bool'),
+  _fn('split', 'text.split()'),
+  _fn('join', '",".join(items)'),
+  _fn('strip'),
+  _fn('upper'),
+  _fn('lower'),
+  _fn('replace'),
+  _fn('startswith'),
+  _fn('endswith'),
+  _fn('find'),
+  _fn('count'),
+  _fn('index'),
+  _fn('sort'),
+  _fn('reverse'),
+  _fn('pop'),
+  _fn('remove'),
+  _fn('extend'),
+  _fn('insert'),
+  _fn('keys', 'dict.keys()'),
+  _fn('values', 'dict.values()'),
+  _fn('items', 'dict.items()'),
+  _fn('get', 'dict.get(key)'),
+  _fn('read'),
+  _fn('write'),
+  _fn('close'),
+  _kw('assert'),
+  _kw('yield'),
+  _kw('async'),
+  _kw('await'),
+  _kw('del'),
+  _kw('raise'),
+  _kw('global'),
+  _kw('finally'),
+  _kw('is'),
+  _kw('as'),
 ];
 
 final List<CompletionItem> _javascript = <CompletionItem>[
@@ -137,6 +199,67 @@ final List<CompletionItem> _javascript = <CompletionItem>[
   _kw('typeof'),
   _kw('new'),
   _snip('=>', '() => {\n  \n}', 1, 'arrow function'),
+  // v1.1.0 expansion.
+  _snip('console.warn', 'console.warn()', 13),
+  _snip('console.table', 'console.table()', 14),
+  _snip('document.querySelectorAll', 'document.querySelectorAll("")', 27),
+  _snip('document.createElement', 'document.createElement("")', 24),
+  _snip('localStorage.getItem', 'localStorage.getItem("")', 22),
+  _snip('localStorage.setItem', 'localStorage.setItem("", )', 22),
+  _snip('Math.max', 'Math.max()', 9),
+  _snip('Math.min', 'Math.min()', 9),
+  _snip('Math.round', 'Math.round()', 11),
+  _snip('JSON.parse', 'JSON.parse()', 11),
+  _snip('JSON.stringify', 'JSON.stringify()', 15),
+  _snip('setTimeout', 'setTimeout(function () {\n  \n}, 1000)', 27),
+  _snip('setInterval', 'setInterval(function () {\n  \n}, 1000)', 28),
+  _snip('forof', 'for (const item of items) {\n  \n}', 11, 'for each item'),
+  _snip('forEach', 'forEach(function (item) {\n  \n})', 28),
+  _snip('class', 'class Name {\n  \n}', 6),
+  _snip('constructor', 'constructor() {\n    \n  }', 20),
+  _snip('try', 'try {\n  \n} catch (e) {\n  \n}', 8),
+  _snip('switch', 'switch () {\n  case :\n    break;\n  default:\n}', 8),
+  _snip('fetch',
+      'fetch("")\n  .then(response => response.json())\n'
+          '  .then(data => {\n    \n  });',
+      7),
+  _snip('template', '``', 1, 'template literal'),
+  _snip('arrow', '() => {\n  \n}', 1, 'arrow function'),
+  _snip('onclick', 'onclick = function () {\n  \n}', 26),
+  _snip('Date', 'new Date()', 10),
+  _fn('push'),
+  _fn('pop'),
+  _fn('map'),
+  _fn('filter'),
+  _fn('includes'),
+  _fn('indexOf'),
+  _fn('join'),
+  _fn('split'),
+  _fn('slice'),
+  _fn('trim'),
+  _fn('toUpperCase'),
+  _fn('toLowerCase'),
+  _fn('replace'),
+  _fn('startsWith'),
+  _fn('endsWith'),
+  _fn('charAt'),
+  _kw('length'),
+  _kw('innerHTML'),
+  _kw('textContent'),
+  _kw('value'),
+  _kw('this'),
+  _kw('extends'),
+  _kw('async'),
+  _kw('await'),
+  _kw('finally'),
+  _kw('throw'),
+  _kw('case'),
+  _kw('break'),
+  _kw('continue'),
+  _kw('default'),
+  _kw('of'),
+  _kw('instanceof'),
+  _kw('delete'),
 ];
 
 /// Emmet-style HTML abbreviations: `h1` -> `<h1>|</h1>`.
@@ -200,7 +323,7 @@ final List<CompletionItem> _html = <CompletionItem>[
   _tag('em'),
   _snip('br', '<br>', 4),
   _snip('hr', '<hr>', 4),
-  _snip('link', '<link rel="stylesheet" href="style.css">', 41),
+  _snip('link', '<link rel="stylesheet" href="style.css">', 40),
   _tag('script', 'src=""'),
   _tag('style'),
   _tag('title'),
@@ -208,6 +331,77 @@ final List<CompletionItem> _html = <CompletionItem>[
   _tag('head'),
   _tag('html', 'lang="my"'),
   _snip('meta', '<meta charset="utf-8">', 22),
+  // v1.1.0 expansion: more tags, Emmet combos and attributes.
+  _tag('aside'),
+  _tag('figure'),
+  _tag('figcaption'),
+  _tag('blockquote'),
+  _tag('pre'),
+  _tag('code'),
+  _tag('small'),
+  _tag('mark'),
+  _tag('details'),
+  _tag('summary'),
+  _tag('dialog'),
+  _tag('canvas'),
+  _tag('fieldset'),
+  _tag('legend'),
+  _tag('datalist'),
+  _tag('output'),
+  _tag('address'),
+  _tag('time'),
+  _tag('abbr'),
+  _tag('cite'),
+  _tag('q'),
+  _tag('dl'),
+  _tag('dt'),
+  _tag('dd'),
+  _tag('caption'),
+  _tag('thead'),
+  _tag('tbody'),
+  _tag('tfoot'),
+  _tag('sub'),
+  _tag('sup'),
+  _tag('i'),
+  _tag('b'),
+  _tag('u'),
+  _tag('s'),
+  _tag('progress'),
+  _tag('meter'),
+  _snip('div>h1', '<div>\n  <h1></h1>\n</div>', 13),
+  _snip('div>p', '<div>\n  <p></p>\n</div>', 11),
+  _snip('nav>ul>li', '<nav>\n  <ul>\n    <li></li>\n  </ul>\n</nav>', 22),
+  _snip('header>nav', '<header>\n  <nav></nav>\n</header>', 16),
+  _snip('form>label', '<form>\n  <label></label>\n</form>', 17),
+  _snip('li*3', '<li></li>\n<li></li>\n<li></li>', 4),
+  _snip('ul>li*3', '<ul>\n  <li></li>\n  <li></li>\n  <li></li>\n</ul>', 11),
+  _snip('div.container', '<div class="container">\n  \n</div>', 26),
+  _snip('div#app', '<div id="app">\n  \n</div>', 17),
+  _snip('a:link', '<a href="https://"></a>', 17),
+  _snip('input:email', '<input type="email">', 19),
+  _snip('input:password', '<input type="password">', 22),
+  _snip('input:checkbox', '<input type="checkbox">', 22),
+  _snip('input:submit', '<input type="submit" value="">', 29),
+  _snip('button:submit', '<button type="submit"></button>', 22),
+  _snip('link:css', '<link rel="stylesheet" href="style.css">', 40),
+  _snip('script:src', '<script src=""></script>', 13),
+  _snip('meta:vp',
+      '<meta name="viewport" '
+          'content="width=device-width, initial-scale=1">',
+      67),
+  _snip('form:post', '<form method="post">\n  \n</form>', 23),
+  _snip('video', '<video controls>\n  \n</video>', 19),
+  _snip('audio', '<audio controls>\n  \n</audio>', 19),
+  _snip('iframe', '<iframe src=""></iframe>', 13),
+  _snip('source', '<source src="">', 13),
+  _snip('comment', '<!--  -->', 5, 'HTML comment'),
+  _snip('class', 'class=""', 7, 'attribute'),
+  _snip('id', 'id=""', 4, 'attribute'),
+  _snip('href', 'href=""', 6, 'attribute'),
+  _snip('src', 'src=""', 5, 'attribute'),
+  _snip('alt', 'alt=""', 5, 'attribute'),
+  _snip('placeholder', 'placeholder=""', 13, 'attribute'),
+  _snip('target', 'target="_blank"', 15, 'attribute'),
 ];
 
 final List<CompletionItem> _css = <CompletionItem>[
@@ -233,9 +427,93 @@ final List<CompletionItem> _css = <CompletionItem>[
   _snip('height', 'height: px;', 8),
   _snip('display', 'display: flex;', 13),
   _snip('flex-direction', 'flex-direction: column;', 23),
-  _snip('justify-content', 'justify-content: center;', 25),
+  _snip('justify-content', 'justify-content: center;', 24),
   _snip('align-items', 'align-items: center;', 20),
   _snip('gap', 'gap: px;', 5),
+  // v1.1.0 expansion: more selectors and properties. Property
+  // snippets land the cursor at the value, before any preset.
+  _snip('div', 'div {\n  \n}', 8, 'selector'),
+  _snip('span', 'span {\n  \n}', 9, 'selector'),
+  _snip('a', 'a {\n  \n}', 6, 'selector'),
+  _snip('ul', 'ul {\n  \n}', 7, 'selector'),
+  _snip('li', 'li {\n  \n}', 7, 'selector'),
+  _snip('img', 'img {\n  \n}', 8, 'selector'),
+  _snip('input', 'input {\n  \n}', 10, 'selector'),
+  _snip('header', 'header {\n  \n}', 11, 'selector'),
+  _snip('footer', 'footer {\n  \n}', 11, 'selector'),
+  _snip('nav', 'nav {\n  \n}', 8, 'selector'),
+  _snip('section', 'section {\n  \n}', 12, 'selector'),
+  _snip('*', '* {\n  \n}', 6, 'all elements'),
+  _snip(':hover', ':hover {\n  \n}', 11, 'hover state'),
+  _snip('a:hover', 'a:hover {\n  \n}', 12, 'link hover'),
+  _snip('.container', '.container {\n  \n}', 15, 'class selector'),
+  _snip('.btn', '.btn {\n  \n}', 9, 'class selector'),
+  _snip('.card', '.card {\n  \n}', 10, 'class selector'),
+  _snip(':root', ':root {\n  --main: ;\n}', 18, 'CSS variables'),
+  _snip('@keyframes', '@keyframes name {\n  from { }\n  to { }\n}', 11),
+  _snip('@import', '@import url("");', 13),
+  _snip('@font-face',
+      '@font-face {\n  font-family: ;\n  src: url("");\n}', 28),
+  _snip('center',
+      'display: flex;\n  justify-content: center;\n'
+          '  align-items: center;',
+      64, 'flex centre'),
+  _snip('grid', 'display: grid;', 13),
+  _snip('position', 'position: relative;', 10),
+  _snip('top', 'top: ;', 5),
+  _snip('right', 'right: ;', 7),
+  _snip('bottom', 'bottom: ;', 8),
+  _snip('left', 'left: ;', 6),
+  _snip('z-index', 'z-index: ;', 9),
+  _snip('opacity', 'opacity: ;', 9),
+  _snip('overflow', 'overflow: hidden;', 10),
+  _snip('cursor', 'cursor: pointer;', 8),
+  _snip('box-sizing', 'box-sizing: border-box;', 12),
+  _snip('max-width', 'max-width: px;', 11),
+  _snip('min-width', 'min-width: px;', 11),
+  _snip('min-height', 'min-height: px;', 12),
+  _snip('max-height', 'max-height: px;', 12),
+  _snip('line-height', 'line-height: 1.5;', 13),
+  _snip('letter-spacing', 'letter-spacing: px;', 16),
+  _snip('text-decoration', 'text-decoration: none;', 17),
+  _snip('list-style', 'list-style: none;', 12),
+  _snip('object-fit', 'object-fit: cover;', 12),
+  _snip('transform', 'transform: ;', 11),
+  _snip('transition', 'transition: all 0.3s;', 12),
+  _snip('animation', 'animation: ;', 11),
+  _snip('box-shadow', 'box-shadow: ;', 12),
+  _snip('outline', 'outline: none;', 9),
+  _snip('visibility', 'visibility: hidden;', 12),
+  _snip('white-space', 'white-space: nowrap;', 13),
+  _snip('vertical-align', 'vertical-align: middle;', 16),
+  _snip('float', 'float: left;', 7),
+  _snip('clear', 'clear: both;', 7),
+  _snip('grid-template-columns',
+      'grid-template-columns: repeat(3, 1fr);', 23),
+  _snip('grid-template-rows', 'grid-template-rows: ;', 20),
+  _snip('flex-wrap', 'flex-wrap: wrap;', 11),
+  _snip('flex', 'flex: 1;', 6),
+  _snip('order', 'order: ;', 7),
+  _snip('align-self', 'align-self: center;', 12),
+  _snip('justify-items', 'justify-items: center;', 15),
+  _snip('place-items', 'place-items: center;', 13),
+  _snip('background-image', 'background-image: url("");', 23),
+  _snip('background-size', 'background-size: cover;', 17),
+  _snip('background-position', 'background-position: center;', 21),
+  _snip('background-repeat', 'background-repeat: no-repeat;', 19),
+  _snip('font-style', 'font-style: italic;', 12),
+  _snip('text-transform', 'text-transform: uppercase;', 16),
+  _snip('border-color', 'border-color: ;', 14),
+  _snip('border-style', 'border-style: solid;', 14),
+  _snip('border-width', 'border-width: px;', 14),
+  _snip('margin-top', 'margin-top: px;', 12),
+  _snip('margin-bottom', 'margin-bottom: px;', 15),
+  _snip('margin-left', 'margin-left: px;', 13),
+  _snip('margin-right', 'margin-right: px;', 14),
+  _snip('padding-top', 'padding-top: px;', 13),
+  _snip('padding-bottom', 'padding-bottom: px;', 16),
+  _snip('padding-left', 'padding-left: px;', 14),
+  _snip('padding-right', 'padding-right: px;', 15),
 ];
 
 final List<CompletionItem> _sql = <CompletionItem>[
@@ -268,7 +546,88 @@ final List<CompletionItem> _sql = <CompletionItem>[
   _kw('IN'),
   _kw('DESC'),
   _kw('ASC'),
+  // v1.1.0 expansion.
+  _snip('CASE', 'CASE WHEN  THEN  ELSE  END', 10),
+  _snip('CAST', 'CAST( AS )', 5),
+  _snip('EXISTS', 'EXISTS ()', 8),
+  _snip('ALTER TABLE', 'ALTER TABLE name ADD COLUMN ', 12),
+  _snip('DROP TABLE', 'DROP TABLE ', 11),
+  _snip('CREATE INDEX', 'CREATE INDEX idx ON table (column);', 13),
+  _snip('CREATE VIEW', 'CREATE VIEW name AS SELECT ', 12),
+  _snip('REPLACE INTO', 'REPLACE INTO  VALUES ()', 13),
+  _fn('COALESCE'),
+  _fn('NULLIF'),
+  _fn('ROUND'),
+  _fn('LENGTH'),
+  _fn('UPPER'),
+  _fn('LOWER'),
+  _fn('TRIM'),
+  _fn('SUBSTR'),
+  _fn('REPLACE'),
+  _kw('UNION'),
+  _kw('UNION ALL'),
+  _kw('EXCEPT'),
+  _kw('INTERSECT'),
+  _kw('HAVING'),
+  _kw('OFFSET'),
+  _kw('VALUES'),
+  _kw('SET'),
+  _kw('INTO'),
+  _kw('BEGIN'),
+  _kw('COMMIT'),
+  _kw('ROLLBACK'),
+  _kw('PRIMARY KEY'),
+  _kw('FOREIGN KEY'),
+  _kw('REFERENCES'),
+  _kw('UNIQUE'),
+  _kw('CHECK'),
+  _kw('DEFAULT'),
+  _kw('AUTOINCREMENT'),
+  _kw('NOT NULL'),
+  _kw('IS NULL'),
+  _kw('IS NOT NULL'),
+  _kw('INTEGER'),
+  _kw('TEXT'),
+  _kw('REAL'),
+  _kw('BLOB'),
+  _kw('VARCHAR'),
+  _kw('BOOLEAN'),
+  _kw('CURRENT_DATE'),
+  _kw('CURRENT_TIMESTAMP'),
 ];
+
+/// Label segments for search ranking: split on `.`/`-`/`>`/`:`/`@`/
+/// `#`/`_`/`*` and camelCase humps, lower-cased. `console.log` ->
+/// [console, log], `background-color` -> [background, color],
+/// `getElementById` -> [get, element, by, id].
+List<String> _labelSegments(String label) {
+  final List<String> segments = <String>[];
+  for (final String part in label.split(RegExp(r'[.>:@#_*-]'))) {
+    if (part.isEmpty) continue;
+    final StringBuffer current = StringBuffer();
+    for (int i = 0; i < part.length; i++) {
+      final String ch = part[i];
+      final bool upper = ch.toUpperCase() == ch && ch.toLowerCase() != ch;
+      if (upper && current.isNotEmpty) {
+        segments.add(current.toString().toLowerCase());
+        current.clear();
+      }
+      current.write(ch);
+    }
+    if (current.isNotEmpty) segments.add(current.toString().toLowerCase());
+  }
+  return segments;
+}
+
+/// True when every character of [needle] appears in [haystack] in
+/// order (`clg` matches `console.log`).
+bool _isSubsequence(String needle, String haystack) {
+  int at = 0;
+  for (int i = 0; i < haystack.length && at < needle.length; i++) {
+    if (haystack[i] == needle[at]) at++;
+  }
+  return at == needle.length;
+}
 
 /// Suggestions for [language] given full [text] and [cursor] offset.
 /// Empty when there is no partial token (nothing typed yet) so the
@@ -277,6 +636,17 @@ final List<CompletionItem> _sql = <CompletionItem>[
 /// suggestions, a CSS file only CSS, Python only Python, etc.
 /// (Previously style.css was tagged HTML and a brace heuristic
 /// guessed CSS-vs-HTML, leaking suggestions across languages.)
+///
+/// Snippet search, best tier first (pool order kept inside a tier,
+/// at most 12 shown):
+/// 0. label starts with the token (`con` -> `console.log`);
+/// 1. a label segment starts with it (`log` -> `console.log`,
+///    `color` -> `background-color`, `element` ->
+///    `document.getElementById`);
+/// 2. label contains it anywhere;
+/// 3. the detail hint contains it (`loop` -> `for`/`while`);
+/// 4. fuzzy subsequence, tokens of 3+ characters (`clg` ->
+///    `console.log`).
 List<CompletionItem> suggestionsFor(
     EditorLanguage language, String text, int cursor) {
   final (_, String token) = currentToken(text, cursor);
@@ -296,20 +666,39 @@ List<CompletionItem> suggestionsFor(
       pool = _css;
   }
   final String lower = token.toLowerCase();
-  final List<CompletionItem> starts = <CompletionItem>[];
-  final List<CompletionItem> contains = <CompletionItem>[];
-  for (final CompletionItem item in pool) {
+  final List<(int, int, CompletionItem)> ranked =
+      <(int, int, CompletionItem)>[];
+  for (int i = 0; i < pool.length; i++) {
+    final CompletionItem item = pool[i];
     final String label = item.label.toLowerCase();
     // Already fully typed plain keyword: nothing to gain. Snippets
     // (print -> print(), ! -> skeleton) are still offered.
     if (label == lower && item.insertText == item.label) continue;
+    final int tier;
     if (label.startsWith(lower)) {
-      starts.add(item);
+      tier = 0;
+    } else if (_labelSegments(item.label)
+        .any((String seg) => seg.startsWith(lower))) {
+      tier = 1;
     } else if (label.contains(lower)) {
-      contains.add(item);
+      tier = 2;
+    } else if (item.detail.toLowerCase().contains(lower)) {
+      tier = 3;
+    } else if (lower.length >= 3 && _isSubsequence(lower, label)) {
+      tier = 4;
+    } else {
+      continue;
     }
+    ranked.add((tier, i, item));
   }
-  return <CompletionItem>[...starts, ...contains].take(12).toList();
+  ranked.sort(((int, int, CompletionItem) a, (int, int, CompletionItem) b) {
+    final int byTier = a.$1.compareTo(b.$1);
+    return byTier != 0 ? byTier : a.$2.compareTo(b.$2);
+  });
+  return ranked
+      .take(12)
+      .map(((int, int, CompletionItem) e) => e.$3)
+      .toList();
 }
 
 /// Applies [item]: replaces the partial token before the cursor with
