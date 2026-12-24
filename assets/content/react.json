@@ -1,0 +1,292 @@
+{
+  "packId": "react-basics",
+  "language": "react",
+  "titleMm": "React အခြေခံ",
+  "titleEn": "React Basics",
+  "version": 2,
+  "chapters": [
+    {
+      "id": "react-01-components",
+      "titleMm": "Component နှင့် State အခြေခံ",
+      "titleEn": "01-components",
+      "exercises": [
+        {
+          "id": "react-001",
+          "type": "predict",
+          "titleMm": "ဆိုင်းဘုတ် ဘာပေါ်မလဲ",
+          "titleEn": "Predict the shop sign",
+          "promptMm": "အောက်ပါ React component ကို preview ကြည့်ရင် ဘာတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ {shopName} နဲ့ {teaPrice * 2} နေရာမှာ ဘာပေါ်မလဲ သတိပြုပါ။ code ကို မပြင်ဘဲ ဒီအတိုင်း run ကြည့်ပြီး ခန့်မှန်းချက်နဲ့ တိုက်စစ်ပါ။",
+          "promptEn": "Predict what this component renders.",
+          "starterCode": "function App() {\n  const shopName = \"ရွှေမိုး လက်ဖက်ရည်ဆိုင်\";\n  const teaPrice = 1000;\n  return (\n    <div className=\"shop\">\n      <h1>{shopName}</h1>\n      <p>၂ ခွက် ဆိုရင် {teaPrice * 2} ကျပ်</p>\n    </div>\n  );\n}",
+          "solutionCode": "function App() {\n  const shopName = \"ရွှေမိုး လက်ဖက်ရည်ဆိုင်\";\n  const teaPrice = 1000;\n  return (\n    <div className=\"shop\">\n      <h1>{shopName}</h1>\n      <p>၂ ခွက် ဆိုရင် {teaPrice * 2} ကျပ်</p>\n    </div>\n  );\n}",
+          "expectedOutput": "ရွှေမိုး လက်ဖက်ရည်ဆိုင်\n၂ ခွက် ဆိုရင် 2000 ကျပ်",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "{ } ကွင်းထဲက variable ကို သူ့တန်ဖိုးနဲ့ အစားထိုး ဖတ်ပါ။",
+            "{teaPrice * 2} ကို တွက်ရင် 2000 ရပါတယ်။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 1,
+          "contentType": "predict-output",
+          "htmlRequired": [
+            "function App()",
+            "<h1>{shopName}</h1>",
+            "className=",
+            "{teaPrice * 2}"
+          ],
+          "htmlForbidden": [
+            "class="
+          ]
+        },
+        {
+          "id": "react-002",
+          "type": "fill",
+          "titleMm": "Props နဲ့ နှုတ်ဆက်ခြင်း ဖြည့်ပါ",
+          "titleEn": "Fill in props greeting",
+          "promptMm": "____ နေရာတွေမှာ သင့်လျော်တဲ့ code ဖြည့်ပါ။ Greeting component က props ထဲက နာမည်ကို ပြရမှာဖြစ်ပြီး App ထဲမှာ Greeting ကို နာမည် မေမေ နဲ့ ခေါ်သုံးရပါမယ်။",
+          "promptEn": "Fill the blanks so Greeting shows the name from props.",
+          "starterCode": "function Greeting(props) {\n  return <p>မင်္ဂလာပါ ____ ခင်ဗျာ။</p>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <h1>ကြိုဆိုပါသည်</h1>\n      {/* TODO: Greeting ကို name=\"မေမေ\" နဲ့ ခေါ်သုံးပါ */}\n    </div>\n  );\n}",
+          "solutionCode": "function Greeting(props) {\n  return <p>မင်္ဂလာပါ {props.name} ခင်ဗျာ။</p>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <h1>ကြိုဆိုပါသည်</h1>\n      <Greeting name=\"မေမေ\" />\n    </div>\n  );\n}",
+          "expectedOutput": "",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "props ထဲက နာမည်ကို {props.name} လို့ ထုတ်ပြရပါတယ်။",
+            "component ခေါ်သုံးပုံက <Greeting name=\"မေမေ\" /> ပါ။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 1,
+          "contentType": "fill-blank",
+          "htmlRequired": [
+            "{props.name}",
+            "<Greeting name=\"မေမေ\" />"
+          ],
+          "htmlForbidden": []
+        },
+        {
+          "id": "react-003",
+          "type": "fill",
+          "titleMm": "Counter ရဲ့ useState ဖြည့်ပါ",
+          "titleEn": "Fill in useState counter",
+          "promptMm": "____ နေရာတွေမှာ ဖြည့်ပြီး ခလုတ်နှိပ်တိုင်း အရေအတွက် တစ်ခု တိုးလာအောင် လုပ်ပါ။ အစတန်ဖိုးက 0 ဖြစ်ရပါမယ်။",
+          "promptEn": "Fill the blanks so the button increases the count by one.",
+          "starterCode": "function App() {\n  const [count, setCount] = ____(0);\n  return (\n    <div>\n      <p>အရေအတွက်: {count}</p>\n      <button onClick={() => ____}>+ တိုးမည်</button>\n    </div>\n  );\n}",
+          "solutionCode": "function App() {\n  const [count, setCount] = useState(0);\n  return (\n    <div>\n      <p>အရေအတွက်: {count}</p>\n      <button onClick={() => setCount(count + 1)}>+ တိုးမည်</button>\n    </div>\n  );\n}",
+          "expectedOutput": "",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "state စမှတ်တဲ့ function က useState ပါ။",
+            "တန်ဖိုးအသစ် ထည့်ဖို့ setCount(count + 1) လို့ ခေါ်ရပါတယ်။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 1,
+          "contentType": "fill-blank",
+          "htmlRequired": [
+            "useState(0)",
+            "setCount(count + 1)",
+            "onClick="
+          ],
+          "htmlForbidden": []
+        },
+        {
+          "id": "react-004",
+          "type": "fix",
+          "titleMm": "class နဲ့ onclick အမှား ပြင်ပါ",
+          "titleEn": "Fix class and onclick",
+          "promptMm": "ဒီ code မှာ HTML အကျင့်အတိုင်း ရေးထားတဲ့ အမှား နှစ်ခု ရှိပါတယ်။ ပုံစံအမျိုးအစား (class) နဲ့ ခလုတ်နှိပ်ဖြစ်ရပ်ကို React ပုံစံ မှန်အောင် ပြင်ပါ။ ခလုတ်နှိပ်ရင် \"နှိပ်လိုက်ပါပြီ\" လို့ ပေါ်လာရပါမယ်။",
+          "promptEn": "Fix the two HTML-style mistakes to React style.",
+          "starterCode": "function App() {\n  const [message, setMessage] = useState(\"ခလုတ်ကို နှိပ်ကြည့်ပါ\");\n  return (\n    <div class=\"box\">\n      <p>{message}</p>\n      <button onclick={() => setMessage(\"နှိပ်လိုက်ပါပြီ\")}>နှိပ်ပါ</button>\n    </div>\n  );\n}",
+          "solutionCode": "function App() {\n  const [message, setMessage] = useState(\"ခလုတ်ကို နှိပ်ကြည့်ပါ\");\n  return (\n    <div className=\"box\">\n      <p>{message}</p>\n      <button onClick={() => setMessage(\"နှိပ်လိုက်ပါပြီ\")}>နှိပ်ပါ</button>\n    </div>\n  );\n}",
+          "expectedOutput": "",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "JSX မှာ class အစား className သုံးရပါတယ်။",
+            "React မှာ onclick မဟုတ်ဘဲ onClick လို့ C အကြီးနဲ့ ရေးရပါတယ်။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 2,
+          "contentType": "fix-bug",
+          "htmlRequired": [
+            "className=",
+            "onClick="
+          ],
+          "htmlForbidden": [
+            "class=",
+            "onclick"
+          ]
+        },
+        {
+          "id": "react-005",
+          "type": "fix",
+          "titleMm": "List မှာ key မေ့နေတာ ပြင်ပါ",
+          "titleEn": "Fix the missing key",
+          "promptMm": "မီနူးစာရင်း ပြတဲ့ code မှာ map သုံးထားပေမယ့် အရေးကြီးတာ တစ်ခု မေ့နေပါတယ်။ li တိုင်းမှာ ပစ္စည်းကိုယ်တိုင်ကို key အဖြစ် ထည့်ပြီး သတိပေးချက် ပျောက်အောင် ပြင်ပါ။",
+          "promptEn": "Add the missing key to each list item.",
+          "starterCode": "function App() {\n  const menu = [\"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"မုန့်ဟင်းခါး\"];\n  return (\n    <div>\n      <h1>မီနူး</h1>\n      <ul>\n        {menu.map((item) => (\n          <li>{item}</li>\n        ))}\n      </ul>\n    </div>\n  );\n}",
+          "solutionCode": "function App() {\n  const menu = [\"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"မုန့်ဟင်းခါး\"];\n  return (\n    <div>\n      <h1>မီနူး</h1>\n      <ul>\n        {menu.map((item) => (\n          <li key={item}>{item}</li>\n        ))}\n      </ul>\n    </div>\n  );\n}",
+          "expectedOutput": "",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "map နဲ့ ပြတဲ့ အကြောင်းတိုင်းမှာ key ထည့်ရပါတယ်။",
+            "ဒီမှာ ပစ္စည်းနာမည်ကိုယ်တိုင် မထပ်လို့ key={item} လို့ သုံးနိုင်ပါတယ်။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 2,
+          "contentType": "fix-bug",
+          "htmlRequired": [
+            "menu.map",
+            "key={item}"
+          ],
+          "htmlForbidden": [
+            "<li>{item}</li>"
+          ]
+        },
+        {
+          "id": "react-006",
+          "type": "project",
+          "titleMm": "မှာယူအရေအတွက် ရွေးချယ်စက်",
+          "titleEn": "Order quantity picker",
+          "promptMm": "လက်ဖက်ရည် မှာယူတဲ့ အရေအတွက် ရွေးတဲ့ component တစ်ခု ဆောက်ပါ။ အစတန်ဖိုး 0 ကနေ စပြီး + တိုးမည်၊ - လျှော့မည်၊ ပြန်စမည် ခလုတ် သုံးခု ပါရပါမယ်။ အရေအတွက်နဲ့ တစ်ခွက် 1000 ကျပ်နဲ့ တွက်ထားတဲ့ စုစုပေါင်းကိုပါ ပြရပါမယ်။",
+          "promptEn": "Build a quantity picker with increase, decrease and reset.",
+          "starterCode": "function App() {\n  // TODO: useState နဲ့ count ကို 0 ကနေ စပါ\n  return (\n    <div>\n      <h1>လက်ဖက်ရည် မှာယူရန်</h1>\n      {/* TODO: အရေအတွက်နဲ့ စုစုပေါင်း ပြပါ */}\n      {/* TODO: တိုး / လျှော့ / ပြန်စ ခလုတ် သုံးခု ထည့်ပါ */}\n    </div>\n  );\n}",
+          "solutionCode": "function App() {\n  const [count, setCount] = useState(0);\n  return (\n    <div>\n      <h1>လက်ဖက်ရည် မှာယူရန်</h1>\n      <p>အရေအတွက်: {count} ခွက်</p>\n      <p>စုစုပေါင်း: {count * 1000} ကျပ်</p>\n      <button onClick={() => setCount(count + 1)}>+ တိုးမည်</button>\n      <button onClick={() => setCount(count - 1)}>- လျှော့မည်</button>\n      <button onClick={() => setCount(0)}>ပြန်စမည်</button>\n    </div>\n  );\n}",
+          "expectedOutput": "",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "const [count, setCount] = useState(0); နဲ့ စပါ။",
+            "ခလုတ်တစ်ခုစီမှာ onClick နဲ့ setCount ကို မတူတဲ့ တန်ဖိုး ပေးပါ။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 2,
+          "contentType": "project",
+          "htmlRequired": [
+            "useState(0)",
+            "setCount(count + 1)",
+            "setCount(count - 1)",
+            "setCount(0)",
+            "{count * 1000}"
+          ],
+          "htmlForbidden": [],
+          "pro": true
+        },
+        {
+          "id": "react-007",
+          "type": "fix",
+          "titleMm": "ဖွင့်/ပိတ် စာသား ပြောင်းပြန် ဖြစ်နေတာ ပြင်ပါ",
+          "titleEn": "Fix swapped open/closed text",
+          "promptMm": "ဆိုင်ဖွင့်ထားချိန်မှာ \"ပိတ်ထားသည်\" လို့ မှားပေါ်နေပါတယ်။ ternary ရဲ့ နှစ်ဖက်ကို မှန်အောင် ပြင်ပါ။ ဖွင့်ထားရင် \"ဖွင့်ထားသည်\"၊ ပိတ်ထားရင် \"ပိတ်ထားသည်\" ပေါ်ရပါမယ်။",
+          "promptEn": "Fix the swapped ternary branches.",
+          "starterCode": "function App() {\n  const [isOpen, setIsOpen] = useState(true);\n  return (\n    <div>\n      <h1>ရွှေမိုး လက်ဖက်ရည်ဆိုင်</h1>\n      <p>{isOpen ? \"ပိတ်ထားသည်\" : \"ဖွင့်ထားသည်\"}</p>\n      <button onClick={() => setIsOpen(!isOpen)}>ဖွင့်/ပိတ် ပြောင်းမည်</button>\n    </div>\n  );\n}",
+          "solutionCode": "function App() {\n  const [isOpen, setIsOpen] = useState(true);\n  return (\n    <div>\n      <h1>ရွှေမိုး လက်ဖက်ရည်ဆိုင်</h1>\n      <p>{isOpen ? \"ဖွင့်ထားသည်\" : \"ပိတ်ထားသည်\"}</p>\n      <button onClick={() => setIsOpen(!isOpen)}>ဖွင့်/ပိတ် ပြောင်းမည်</button>\n    </div>\n  );\n}",
+          "expectedOutput": "",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "ternary မှာ ? နောက်က အခြေအနေ ဟုတ်ရင် ပြမယ့်ဟာပါ။",
+            "isOpen က true ဆိုတာ ဆိုင်ဖွင့်ထားတာပါ။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 2,
+          "contentType": "fix-bug",
+          "htmlRequired": [
+            "isOpen ? \"ဖွင့်ထားသည်\" : \"ပိတ်ထားသည်\""
+          ],
+          "htmlForbidden": [
+            "isOpen ? \"ပိတ်ထားသည်\""
+          ],
+          "pro": true
+        },
+        {
+          "id": "react-008",
+          "type": "fill",
+          "titleMm": "Form input ချိတ်ဆက်မှု ဖြည့်ပါ",
+          "titleEn": "Fill in the controlled input",
+          "promptMm": "____ နေရာတွေမှာ ဖြည့်ပြီး နာမည် ရိုက်ထည့်လိုက်တိုင်း အောက်မှာ ချက်ချင်း ပေါ်လာအောင် လုပ်ပါ။ input က state နဲ့ ချိတ်ထားရပါမယ်။",
+          "promptEn": "Fill the blanks to make a controlled input.",
+          "starterCode": "function App() {\n  const [name, setName] = useState(\"\");\n  return (\n    <div>\n      <h1>ဧည့်သည် မှတ်တမ်း</h1>\n      <input\n        value={____}\n        onChange={(e) => ____}\n        placeholder=\"သင့်နာမည် ရိုက်ပါ\"\n      />\n      {name && <p>မင်္ဂလာပါ {name} ခင်ဗျာ။</p>}\n    </div>\n  );\n}",
+          "solutionCode": "function App() {\n  const [name, setName] = useState(\"\");\n  return (\n    <div>\n      <h1>ဧည့်သည် မှတ်တမ်း</h1>\n      <input\n        value={name}\n        onChange={(e) => setName(e.target.value)}\n        placeholder=\"သင့်နာမည် ရိုက်ပါ\"\n      />\n      {name && <p>မင်္ဂလာပါ {name} ခင်ဗျာ။</p>}\n    </div>\n  );\n}",
+          "expectedOutput": "",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "value မှာ state နာမည် name ကို ထည့်ရပါတယ်။",
+            "ရိုက်လိုက်တဲ့ စာကို e.target.value ကနေ ယူပြီး setName နဲ့ သိမ်းရပါတယ်။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 2,
+          "contentType": "fill-blank",
+          "htmlRequired": [
+            "value={name}",
+            "onChange=",
+            "setName(e.target.value)"
+          ],
+          "htmlForbidden": [],
+          "pro": true
+        },
+        {
+          "id": "react-009",
+          "type": "predict",
+          "titleMm": "ဈေးစာရင်း ဘာပေါ်မလဲ",
+          "titleEn": "Predict the price list",
+          "promptMm": "အောက်ပါ code ကို preview ကြည့်ရင် ဘယ်အကြောင်းတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ map က ပစ္စည်းတစ်ခုချင်းစီကို ဘယ်လို ပြောင်းပေးလဲ သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+          "promptEn": "Predict what this list renders.",
+          "starterCode": "function App() {\n  const menu = [\n    { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n    { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n  ];\n  return (\n    <ul>\n      {menu.map((item) => (\n        <li key={item.id}>\n          {item.name} — {item.price} ကျပ်\n        </li>\n      ))}\n    </ul>\n  );\n}",
+          "solutionCode": "function App() {\n  const menu = [\n    { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n    { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n  ];\n  return (\n    <ul>\n      {menu.map((item) => (\n        <li key={item.id}>\n          {item.name} — {item.price} ကျပ်\n        </li>\n      ))}\n    </ul>\n  );\n}",
+          "expectedOutput": "လက်ဖက်ရည် — 1000 ကျပ်\nကော်ဖီ — 1500 ကျပ်",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "menu ထဲမှာ ပစ္စည်း နှစ်ခုရှိလို့ li နှစ်ခု ထွက်လာပါမယ်။",
+            "item.name နဲ့ item.price က ပစ္စည်းတစ်ခုချင်းစီရဲ့ တန်ဖိုးတွေပါ။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 2,
+          "contentType": "predict-output",
+          "htmlRequired": [
+            "menu.map",
+            "key={item.id}",
+            "{item.name}",
+            "{item.price}"
+          ],
+          "htmlForbidden": [],
+          "pro": true
+        },
+        {
+          "id": "react-010",
+          "type": "project",
+          "titleMm": "လုပ်ရန်စာရင်း အသေးစား",
+          "titleEn": "Mini todo list",
+          "promptMm": "လုပ်ရန်စာရင်း component တစ်ခု ဆောက်ပါ။ input မှာ စာရိုက်ပြီး ထည့်မည် ခလုတ် နှိပ်ရင် စာရင်းထဲ ဝင်သွားရပါမယ်။ စာရင်းကို map နဲ့ key ပါပါ ပြရပြီး၊ ထည့်ပြီးရင် input ကို ရှင်းပေးရပါမယ်။",
+          "promptEn": "Build a mini todo list with input and add button.",
+          "starterCode": "function App() {\n  // TODO: စာရင်းအတွက် state နဲ့ input အတွက် state ထားပါ\n  return (\n    <div>\n      <h1>လုပ်ရန်စာရင်း</h1>\n      {/* TODO: input နဲ့ ထည့်မည် ခလုတ် ထည့်ပါ */}\n      {/* TODO: စာရင်းကို map နဲ့ ပြပါ */}\n    </div>\n  );\n}",
+          "solutionCode": "function App() {\n  const [todos, setTodos] = useState([\"ဈေးဝယ်ရန်\"]);\n  const [text, setText] = useState(\"\");\n\n  function addTodo() {\n    if (text === \"\") return;\n    setTodos([...todos, text]);\n    setText(\"\");\n  }\n\n  return (\n    <div>\n      <h1>လုပ်ရန်စာရင်း</h1>\n      <input\n        value={text}\n        onChange={(e) => setText(e.target.value)}\n        placeholder=\"လုပ်ရန်အလုပ် ရိုက်ပါ\"\n      />\n      <button onClick={addTodo}>ထည့်မည်</button>\n      <ul>\n        {todos.map((todo, index) => (\n          <li key={index}>{todo}</li>\n        ))}\n      </ul>\n    </div>\n  );\n}",
+          "expectedOutput": "",
+          "stdin": [],
+          "tests": [],
+          "hintsMm": [
+            "state နှစ်ခု လိုပါတယ် — စာရင်း array တစ်ခုနဲ့ input စာသား တစ်ခုပါ။",
+            "စာရင်းအသစ် လုပ်ဖို့ [...todos, text] လို့ အဟောင်းကို ကူးပြီး အသစ် ထပ်ထည့်ပါ။"
+          ],
+          "lessonUrl": "",
+          "difficulty": 3,
+          "contentType": "project",
+          "htmlRequired": [
+            "useState",
+            "todos.map",
+            "key=",
+            "onClick",
+            "onChange",
+            "setTodos([...todos, text])"
+          ],
+          "htmlForbidden": [],
+          "pro": true
+        }
+      ]
+    }
+  ]
+}
