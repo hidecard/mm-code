@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart';
 
@@ -29,6 +30,11 @@ class AppState extends ChangeNotifier {
   EditorSettings editorSettings = const EditorSettings();
   int timeoutSeconds = 5;
   String? licenceKey;
+
+  /// Stable per-install Device code (persisted random ID). Pro licence
+  /// keys are bound to it (1 device = 1 key). Reinstalling generates a
+  /// new code, so a key must be re-issued after reinstall.
+  String deviceCode = '';
   int streak = 0;
   List<ContentPack> packs = [];
 
@@ -71,6 +77,16 @@ class AppState extends ChangeNotifier {
       final to = await repo.getSetting('timeoutSeconds');
       if (to != null) timeoutSeconds = int.tryParse(to) ?? timeoutSeconds;
       licenceKey = await repo.getSetting('licenceKey');
+      final savedDevice = await repo.getSetting('deviceCode');
+      if (savedDevice != null && isValidDeviceCode(savedDevice)) {
+        deviceCode = savedDevice;
+      } else {
+        final random = Random.secure();
+        deviceCode = formatDeviceCode(
+          List<int>.generate(10, (_) => random.nextInt(256)),
+        );
+        await repo.setSetting('deviceCode', deviceCode);
+      }
       final st = await repo.getSetting('streak');
       if (st != null) streak = int.tryParse(st) ?? 0;
       progress = await repo.allProgress();
@@ -89,7 +105,10 @@ class AppState extends ChangeNotifier {
       debugPrint('Mm Code: could not load settings/progress: $e');
     }
     packs = await loadContentPacks();
-    lessons = await loadLessons();
+    // Free-30 rule (v1.3.0): first 30 lessons in curriculum order
+    // are free, the rest Pro — overrides the asset free flags so
+    // new lesson content slots in without regenerating flags.
+    lessons = applyFreeLessonRule(await loadLessons(), packs);
     loaded = true;
     notifyListeners();
   }
@@ -138,10 +157,34 @@ class AppState extends ChangeNotifier {
     await repo.setSetting('timeoutSeconds', seconds.toString());
   }
 
-  /// Pro is active when a licence key with a valid format is saved
-  /// (format-only validation, domain/licence.dart — unchanged).
-  bool get isPro =>
-      licenceKey != null && isValidLicenceFormat(licenceKey!);
+  String? _proCacheKey;
+  bool _proCacheValue = false;
+
+  /// Verdict for the saved key on this device (valid / invalid /
+  /// wrongDevice). Old format-only keys are invalid.
+  LicenceVerdict get licenceVerdict {
+    final key = licenceKey;
+    if (key == null || key.isEmpty || deviceCode.isEmpty) {
+      return LicenceVerdict.invalid;
+    }
+    return checkLicenceKey(key, deviceCode: deviceCode);
+  }
+
+  /// Pro is active only when the saved key's Ed25519 signature verifies
+  /// for this device's Device code (1 device = 1 key). Cached — the
+  /// verify runs once per key/device pair, not per build.
+  bool get isPro {
+    final cacheKey = '${licenceKey ?? ''}|$deviceCode';
+    if (_proCacheKey != cacheKey) {
+      _proCacheKey = cacheKey;
+      _proCacheValue = licenceVerdict == LicenceVerdict.valid;
+    }
+    return _proCacheValue;
+  }
+
+  /// Check a candidate key for this device without saving it.
+  LicenceVerdict checkLicence(String key) =>
+      checkLicenceKey(key, deviceCode: deviceCode);
 
   int get lessonsDoneCount =>
       lessons.where((l) => lessonDone.contains(l.id)).length;
