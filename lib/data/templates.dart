@@ -1,4 +1,5 @@
 import '../models/models.dart';
+import 'framework_starters.dart';
 
 class ProjectTemplate {
   final String nameMm;
@@ -206,5 +207,27 @@ document.getElementById("btn").addEventListener("click", function () {
 });
 ''',
     },
+  ),
+
+  ProjectTemplate(
+    nameMm: 'React Counter',
+    nameEn: 'React counter',
+    descMm: 'useState နဲ့ ခလုတ် နှိပ်တာ ရေတွက်တဲ့ React component',
+    language: CodeLanguage.react,
+    files: {'App.jsx': kReactStarter},
+  ),
+  ProjectTemplate(
+    nameMm: 'Vue Counter',
+    nameEn: 'Vue counter',
+    descMm: 'createApp + template နဲ့ ခလုတ် နှိပ်တာ ရေတွက်တဲ့ Vue app',
+    language: CodeLanguage.vue,
+    files: {'App.vue': kVueStarter},
+  ),
+  ProjectTemplate(
+    nameMm: 'Vite + React Project',
+    nameEn: 'Vite + React project',
+    descMm: 'Vite project structure အပြည့် — Preview က src/App.jsx ကို ပြတယ် (dev server ဖုန်းမှာ မရပါ)',
+    language: CodeLanguage.vite,
+    files: kViteTemplateFiles,
   ),
 ];
