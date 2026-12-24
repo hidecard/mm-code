@@ -228,6 +228,10 @@ function mmEnsureWorker() {
       mmForward({ type: 'needInput', prompt: m.prompt || '', interactive: true });
       return;
     }
+    if (m.type === 'pip-result' || m.type === 'pip-list') {
+      mmForward(m);
+      return;
+    }
     if (m.type === 'result') {
       mmWaitingInput = false;
       if (m.ok) {
@@ -258,6 +262,21 @@ window.mmRun = function (code, inputs, files) {
   var msg = {
     type: 'run', code: String(code), inputs: inputs || [], files: files || {}
   };
+  mmEnsureWorker();
+  if (mmReady) mmWorker.postMessage(msg);
+  else mmPendingRun = msg;
+};
+
+// pip (micropip): install/list. Needs internet — micropip downloads
+// wheels from the Pyodide CDN / PyPI. Queued behind readiness like runs.
+window.mmPipInstall = function (spec) {
+  var msg = { type: 'pip-install', spec: String(spec) };
+  mmEnsureWorker();
+  if (mmReady) mmWorker.postMessage(msg);
+  else mmPendingRun = msg;
+};
+window.mmPipList = function () {
+  var msg = { type: 'pip-list' };
   mmEnsureWorker();
   if (mmReady) mmWorker.postMessage(msg);
   else mmPendingRun = msg;
@@ -507,8 +526,77 @@ post('ready', {
   inputSab: inputSab, interruptSab: interruptSab
 });
 
+// ---- pip via micropip -------------------------------------------------
+// micropip itself downloads from the Pyodide CDN on first use
+// (packageBaseUrl defaults to jsdelivr), and micropip.install()
+// downloads wheels from the CDN (Pyodide-built packages) or PyPI
+// (pure-Python wheels). All of this needs internet; errors are the
+// real micropip errors, forwarded verbatim. Installed packages live
+// in this worker's memory only — Dart persists the list and asks to
+// re-install after a worker restart.
+let mmMicropipReady = null;
+function mmEnsureMicropip() {
+  if (!mmMicropipReady) {
+    mmMicropipReady = (async () => {
+      await pyodide.loadPackage('micropip');
+      return pyodide.pyimport('micropip');
+    })();
+    // A failed download must not poison later attempts.
+    mmMicropipReady.catch(() => { mmMicropipReady = null; });
+  }
+  return mmMicropipReady;
+}
+
+function mmInstalledList(micropip) {
+  try {
+    const listed = micropip.list().toJs({ dict_converter: Object.fromEntries });
+    return Object.keys(listed).sort().map((name) => ({
+      name: name,
+      version: String((listed[name] && listed[name].version) || '')
+    }));
+  } catch (e) {
+    return Object.keys(pyodide.loadedPackages || {}).sort()
+      .map((name) => ({ name: name, version: '' }));
+  }
+}
+
+async function mmPipInstall(spec) {
+  try {
+    const micropip = await mmEnsureMicropip();
+    await micropip.install(spec);
+    post('pip-result', {
+      ok: true, spec: spec, error: '',
+      installed: mmInstalledList(micropip)
+    });
+  } catch (e) {
+    let installed = [];
+    try {
+      const micropip = await mmEnsureMicropip();
+      installed = mmInstalledList(micropip);
+    } catch (ignored) { /* micropip itself failed to download */ }
+    post('pip-result', {
+      ok: false, spec: spec,
+      error: String((e && e.message) || e),
+      installed: installed
+    });
+  }
+}
+
+async function mmPipList() {
+  try {
+    const micropip = await mmEnsureMicropip();
+    post('pip-list', { ok: true, error: '', installed: mmInstalledList(micropip) });
+  } catch (e) {
+    post('pip-list', {
+      ok: false, error: String((e && e.message) || e), installed: []
+    });
+  }
+}
+
 self.onmessage = (ev) => {
   const msg = ev.data || {};
+  if (msg.type === 'pip-install') { mmPipInstall(String(msg.spec || '')); return; }
+  if (msg.type === 'pip-list') { mmPipList(); return; }
   if (msg.type !== 'run') return;
   stdinQueue = Array.isArray(msg.inputs) ? msg.inputs.slice() : [];
   eofPrompt = null;

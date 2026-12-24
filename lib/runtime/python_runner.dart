@@ -35,6 +35,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
+import '../domain/pip_packages.dart';
 import 'loopback_server.dart';
 import 'runtime_types.dart';
 import 'webview_host.dart';
@@ -50,6 +51,21 @@ class PythonRunner implements CodeRunner {
   /// Called with changed/new project text files after each run
   /// (see library doc for limits). May be null.
   void Function(Map<String, String> files)? onFilesChanged;
+
+  /// Package specs to re-install once Python is ready (persisted
+  /// list from the Packages UI). Installing downloads wheels, so
+  /// this needs internet; failures are reported through
+  /// [onPackageEvent], never hidden. Set before first use.
+  List<String> packagesToRestore = const [];
+
+  /// Human-readable package events (restore progress/results).
+  void Function(String message)? onPackageEvent;
+
+  bool _restoreStarted = false;
+  final List<Completer<PipInstallResult>> _pipInstallWaiters = [];
+  Completer<List<PipPackage>>? _pipListWaiter;
+
+  bool get isInstallingPackage => _pipInstallWaiters.isNotEmpty;
 
   late final StreamSubscription<String> _subscription;
   bool _pageLoaded = false;
@@ -222,6 +238,7 @@ class PythonRunner implements CodeRunner {
       if (!isRunning) return;
       unawaited(host.runJs('if (window.mmTerminate) window.mmTerminate();'));
       _needsReloadInfo = true;
+      _restoreStarted = false;
       _lastLoadMs = null;
       _readyCompleter = null;
       _finishStopOrTimeout();
@@ -262,6 +279,7 @@ class PythonRunner implements CodeRunner {
       _pythonVersion = '${decoded['pythonVersion'] ?? ''}';
       final completer = _readyCompleter;
       if (completer != null && !completer.isCompleted) completer.complete();
+      unawaited(_restorePackages());
       if (isRunning) {
         _emit(RunEvent(
           RunEventKind.info,
@@ -269,6 +287,25 @@ class PythonRunner implements CodeRunner {
           'loaded in ${_lastLoadMs}ms)\n',
         ));
       }
+      return;
+    }
+
+    if (type == 'pip-result') {
+      final result = PipInstallResult(
+        spec: '${decoded['spec'] ?? ''}',
+        ok: decoded['ok'] == true,
+        error: '${decoded['error'] ?? ''}',
+        installed: parseInstalledPackages(decoded['installed']),
+      );
+      if (_pipInstallWaiters.isNotEmpty) {
+        _pipInstallWaiters.removeAt(0).complete(result);
+      }
+      return;
+    }
+    if (type == 'pip-list') {
+      final waiter = _pipListWaiter;
+      _pipListWaiter = null;
+      waiter?.complete(parseInstalledPackages(decoded['installed']));
       return;
     }
 
@@ -363,6 +400,7 @@ class PythonRunner implements CodeRunner {
       // reached between prints, and the worker must stop now.
       unawaited(host.runJs('if (window.mmTerminate) window.mmTerminate();'));
       _needsReloadInfo = true;
+      _restoreStarted = false;
       _lastLoadMs = null;
       _readyCompleter = null;
       _emit(const RunEvent(
@@ -447,6 +485,86 @@ class PythonRunner implements CodeRunner {
     if (controller != null && !controller.isClosed) {
       controller.add(RunEvent(RunEventKind.done, '', exitCode: exitCode));
       unawaited(controller.close());
+    }
+  }
+
+  Future<void> _ensureReady() async {
+    await _ensurePage();
+    if (_lastLoadMs == null) {
+      _readyCompleter ??= Completer<void>();
+      await _readyCompleter!.future.timeout(const Duration(seconds: 60));
+    }
+  }
+
+  /// Re-install persisted packages after Python (re)starts.
+  /// Sequential, best-effort, each result reported. Needs internet.
+  Future<void> _restorePackages() async {
+    if (_restoreStarted || packagesToRestore.isEmpty) return;
+    _restoreStarted = true;
+    for (final spec in packagesToRestore) {
+      onPackageEvent?.call(
+          'Package ပြန် install လုပ်နေပါသည်: $spec (internet လိုပါတယ်)…');
+      final result = await installPackage(spec);
+      onPackageEvent?.call(result.ok
+          ? 'Package အဆင်သင့်ဖြစ်ပါပြီ: $spec'
+          : 'Package install မရပါ: $spec — ${explainPipError(result.error)} '
+              '${result.error}');
+    }
+  }
+
+  /// micropip.install([spec]). Downloads the wheel — needs
+  /// internet. Returns the real micropip result/error; never fakes
+  /// success. Refuses while a program is running.
+  Future<PipInstallResult> installPackage(String spec) async {
+    final normalized = normalizePackageSpec(spec);
+    if (normalized == null) {
+      return PipInstallResult(
+        spec: spec,
+        ok: false,
+        error: 'Package နာမည် မမှန်ပါ (invalid package name): $spec',
+      );
+    }
+    if (isRunning) {
+      return PipInstallResult(
+        spec: normalized,
+        ok: false,
+        error: 'Program run နေတုန်း install လုပ်လို့ မရပါ '
+            '(stop the running program first)',
+      );
+    }
+    try {
+      await _ensureReady();
+      final waiter = Completer<PipInstallResult>();
+      _pipInstallWaiters.add(waiter);
+      await host.runJs('window.mmPipInstall(${jsonEncode(normalized)});');
+      return await waiter.future.timeout(
+        const Duration(minutes: 5),
+        onTimeout: () {
+          _pipInstallWaiters.remove(waiter);
+          return PipInstallResult(
+            spec: normalized,
+            ok: false,
+            error: 'Install အချိန်ကုန်သွားပါပြီ (install timed out — '
+                'check internet and try again)',
+          );
+        },
+      );
+    } catch (error) {
+      return PipInstallResult(spec: normalized, ok: false, error: '$error');
+    }
+  }
+
+  /// Currently installed packages (micropip.list()).
+  Future<List<PipPackage>> listPackages() async {
+    try {
+      await _ensureReady();
+      final waiter = Completer<List<PipPackage>>();
+      _pipListWaiter = waiter;
+      await host.runJs('window.mmPipList();');
+      return await waiter.future.timeout(const Duration(minutes: 2),
+          onTimeout: () => const []);
+    } catch (_) {
+      return const [];
     }
   }
 
