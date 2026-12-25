@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../data/content_loader.dart';
 import '../data/repository.dart';
 import '../domain/editor_settings.dart';
+import '../domain/extensions.dart';
 import '../domain/licence.dart';
 import '../domain/srs.dart';
 import '../l10n/strings.dart';
@@ -28,6 +29,31 @@ class AppState extends ChangeNotifier {
   /// size, auto-save). Persisted as JSON in the settings table
   /// under 'editorSettings'.
   EditorSettings editorSettings = const EditorSettings();
+
+  /// Disabled built-in extension ids (v1.4.0 Extensions view).
+  /// Persisted as a JSON list under 'disabledExtensions'; empty
+  /// means everything enabled. See domain/extensions.dart.
+  Set<String> disabledExtensions = {};
+
+  /// Editor settings with a disabled theme swapped for a fallback.
+  EditorSettings get effectiveSettings =>
+      effectiveEditorSettings(editorSettings, disabledExtensions);
+
+  bool isExtensionEnabled(String id) =>
+      extensionEnabled(disabledExtensions, id);
+
+  Future<void> setExtensionEnabled(String id, bool enabled) async {
+    if (enabled) {
+      disabledExtensions.remove(id);
+    } else {
+      disabledExtensions.add(id);
+    }
+    notifyListeners();
+    await repo.setSetting(
+      'disabledExtensions',
+      jsonEncode(disabledExtensions.toList()),
+    );
+  }
   int timeoutSeconds = 10;
   String? licenceKey;
 
@@ -73,6 +99,18 @@ class AppState extends ChangeNotifier {
       } else {
         editorSettings =
             const EditorSettings().copyWith(fontSize: fontSize);
+      }
+      final de = await repo.getSetting('disabledExtensions');
+      if (de != null && de.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(de);
+          if (decoded is List) {
+            disabledExtensions =
+                decoded.map((e) => e.toString()).toSet();
+          }
+        } catch (e) {
+          debugPrint('Mm Code: bad disabledExtensions: $e');
+        }
       }
       final to = await repo.getSetting('timeoutSeconds');
       if (to != null) timeoutSeconds = int.tryParse(to) ?? timeoutSeconds;
