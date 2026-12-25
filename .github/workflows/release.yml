@@ -14,7 +14,7 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51668619804
+          run-id: 51703702195
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -29,27 +29,23 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.2
-          name: Mm Code v1.3.2
+          tag_name: v1.3.3
+          name: Mm Code v1.3.3
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
           body: |
-            Mm Code v1.3.2 — Python/Enter/React fixes + 284 lessons.
+            Mm Code v1.3.3 — Python fixed + 380 lessons.
 
             ## Fixed
-            - Python never-ready deadlock (worker auto-start, load stages shown)
-            - Keyboard Enter on Myanmar keyboards
-            - React preview export SyntaxError
-            - npm install updates package.json (tab refresh + real version)
-            - Vue EvalError, Python cold-load timeout, full template files (from v1.3.1, unreleased)
+            - Python worker UTF-8 encoding bug (worker script was corrupted by Burmese text)
+            - Classic worker + main-thread fallback, load stages shown
 
-            ## New
-            - Terminal: pip/npm/git commands; npm packages in preview
-            - GitHub connect: token, clone, push, pull
-            - 284 lessons (30 free per category), 915 exercises
+            ## Content
+            - 380 lessons (React 80, Vue 80, SQL/MySQL 70; 30 free per category)
+            - 985 exercises
 
             ## Downloads
             - Android: mm-code-android-apk.zip (APK inside, debug-signed)
