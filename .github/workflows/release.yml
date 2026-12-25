@@ -14,7 +14,7 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51717386659
+          run-id: 51723623488
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -29,19 +29,19 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.4
-          name: Mm Code v1.3.4
+          tag_name: v1.3.5
+          name: Mm Code v1.3.5
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
           body: |
-            Mm Code v1.3.4 — Python module worker + preview internet.
+            Mm Code v1.3.5 — npm create vite in terminal.
 
-            ## Fixed
-            - Python: module worker (Pyodide 314 requires it) + main-thread fallback on any init failure
-            - Preview: connect-src https so axios/fetch API calls work (e.g. api.github.com)
+            ## New
+            - npm create vite@latest <name> [-- --template react|vue|vanilla|react-ts|vue-ts]
+            - npm install (from package.json), npm run dev (preview), npm run build (dist/index.html)
 
             ## Content
             - 380 lessons (30 free per category), 985 exercises
