@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../domain/autocomplete.dart';
 import '../domain/editor_logic.dart';
+import '../domain/editor_ops.dart' show FoldRange, foldRangesFor;
+import '../domain/fold_projection.dart';
 import '../domain/editor_settings.dart';
 import '../domain/highlight.dart';
 import '../models/models.dart';
@@ -38,12 +40,12 @@ export '../domain/editor_settings.dart';
 /// * Horizontal scrolling uses an estimated content width
 ///   (longest line x measured character width); very wide glyphs
 ///   (some Burmese text in comments) may need a small extra scroll.
-/// * No code folding: a [TextField] cannot hide lines without
-///   rewriting the underlying text, which would corrupt the file
-///   being edited, so no fold markers are rendered (fake markers
-///   that do not fold would be worse). Ctrl/Cmd+Shift+[ still
-///   forwards [EditorCommand.foldToggle] to the host, which may
-///   implement folding its own way; the editor itself does not.
+/// * Code folding (v1.4.0) edits a display projection: the host
+///   controller always holds the full file text, the visible field
+///   shows full text minus folded lines, and edits map between
+///   the two (domain/fold_projection.dart). An external edit that
+///   touches hidden lines (format, undo across a fold) unfolds
+///   everything instead of guessing.
 /// * The current-line band and indent guides are painted in an
 ///   overlay aligned by line height + scroll offset (wrapped-line
 ///   heights are measured with [TextPainter] using the same style
@@ -71,6 +73,18 @@ enum EditorCommand {
   duplicateLine,
   deleteLine,
   foldToggle,
+
+  /// Ctrl+Shift+P — VS Code Command Palette.
+  commandPalette,
+
+  /// Ctrl+P — VS Code Quick Open (file picker).
+  quickOpen,
+
+  /// Ctrl+Shift+F — workspace Search panel.
+  searchFiles,
+
+  /// Shift+Alt+F — Format Document (basic in-app format).
+  formatDocument,
 }
 
 // ---------------------------------------------------------------------------
@@ -451,6 +465,10 @@ class CodeEditingController extends TextEditingController {
   /// colours selected by [dark].
   EditorPalette? palette;
 
+  /// Syntax highlighting on/off (language-support extension,
+  /// v1.4.0). [CodeEditor] sets this from its enableHighlight.
+  bool highlightEnabled = true;
+
   CodeEditingController({
     String? text,
     this.language = EditorLanguage.python,
@@ -477,6 +495,16 @@ class CodeEditingController extends TextEditingController {
       _redoStack.clear();
     }
     super.value = newValue;
+  }
+
+  /// Set the value without recording an undo snapshot. Used for
+  /// fold-projection sync, where the display text changes but the
+  /// document does not.
+  void setValueWithoutHistory(TextEditingValue newValue) {
+    _applyingHistory = true;
+    _suppressAutoTransform = true;
+    value = newValue;
+    _applyingHistory = false;
   }
 
   void undo() {
@@ -646,8 +674,8 @@ class CodeEditingController extends TextEditingController {
     required bool withComposing,
   }) {
     final String text = value.text;
-    if (text.isEmpty) {
-      return TextSpan(style: style, text: '');
+    if (text.isEmpty || !highlightEnabled) {
+      return TextSpan(style: style, text: text);
     }
     final List<CodeToken> tokens = tokenize(text, language);
     final TextRange composing = value.composing;
@@ -751,6 +779,21 @@ class CodeEditor extends StatefulWidget {
   /// When null, the controller's own language is left untouched.
   final EditorLanguage? editorLanguage;
 
+  /// Snippet-pack extension (v1.4.0): false hides autocomplete.
+  final bool enableSnippets;
+
+  /// Language-support extension (v1.4.0): false = plain text.
+  final bool enableHighlight;
+
+  /// Called when this editor gains focus (split-editor pane
+  /// activation in the playground).
+  final VoidCallback? onFocusGained;
+
+  /// Whether selection-only changes on the host controller move
+  /// this editor's cursor. The secondary split pane passes false
+  /// so same-file panes keep independent cursors.
+  final bool syncExternalSelection;
+
   const CodeEditor({
     super.key,
     required this.controller,
@@ -760,6 +803,10 @@ class CodeEditor extends StatefulWidget {
     this.settings,
     this.onCommand,
     this.editorLanguage,
+    this.enableSnippets = true,
+    this.enableHighlight = true,
+    this.onFocusGained,
+    this.syncExternalSelection = true,
   });
 
   @override
@@ -771,6 +818,18 @@ class _CodeEditorState extends State<CodeEditor> {
   final ScrollController _gutterScroll = ScrollController();
   final ScrollController _hScroll = ScrollController();
   late final FocusNode _focusNode;
+
+  /// Display controller bound to the TextField. Identical to the
+  /// host controller's text when nothing is folded; when folds
+  /// are active it holds the projection (hidden lines removed)
+  /// while [CodeEditor.controller] keeps the full file text.
+  late final CodeEditingController _display;
+  late FoldProjection _projection;
+  Set<int> _foldedStarts = <int>{};
+  bool _syncingToHost = false;
+  bool _syncingToDisplay = false;
+
+  /// Last display value seen (auto-transform diffing).
   late TextEditingValue _lastValue;
   bool _applyingTransform = false;
   List<CompletionItem> _suggestions = const <CompletionItem>[];
@@ -794,20 +853,33 @@ class _CodeEditorState extends State<CodeEditor> {
 
   int get _tabSize => widget.settings?.tabSize ?? 4;
   bool get _wordWrap => widget.settings?.wordWrap ?? false;
+  EditorLanguage get _language =>
+      widget.editorLanguage ?? widget.controller.language;
 
   @override
   void initState() {
     super.initState();
     _focusNode = FocusNode(onKeyEvent: _onKeyEvent);
     _focusNode.addListener(_onFocusChanged);
-    _lastValue = widget.controller.value;
-    _currentLine = _lineOfOffset(
+    _projection = FoldProjection.build(
       widget.controller.text,
-      widget.controller.selection.isValid
-          ? widget.controller.selection.start
-          : 0,
+      _language,
+      const <int>{},
     );
-    widget.controller.addListener(_onControllerChanged);
+    _display = CodeEditingController(
+      text: widget.controller.text,
+      language: _language,
+    );
+    if (widget.controller.selection.isValid) {
+      _display.selection = widget.controller.selection;
+    }
+    _lastValue = _display.value;
+    _currentLine = _lineOfOffset(
+      _display.text,
+      _display.selection.isValid ? _display.selection.start : 0,
+    );
+    _display.addListener(_onDisplayChanged);
+    widget.controller.addListener(_onHostChanged);
     _editorScroll.addListener(_syncGutter);
   }
 
@@ -821,8 +893,165 @@ class _CodeEditorState extends State<CodeEditor> {
   }
 
   void _onFocusChanged() {
+    if (_focusNode.hasFocus) widget.onFocusGained?.call();
     if (mounted) setState(() {});
     _queueSuggestionRefresh();
+  }
+
+  /// Toggle the fold starting at full-text line [fullStartLine]
+  /// (gutter chevron tap / Ctrl+Shift+[).
+  void toggleFoldAt(int fullStartLine) {
+    final ranges = foldRangesFor(_projection.fullText, _language);
+    if (!ranges.any((FoldRange r) => r.startLine == fullStartLine)) {
+      return;
+    }
+    final fullCursor = _display.selection.isValid
+        ? _projection.displayOffsetToFull(_display.selection.start)
+        : 0;
+    final next = Set<int>.from(_foldedStarts);
+    if (!next.remove(fullStartLine)) next.add(fullStartLine);
+    _foldedStarts = next;
+    _projection =
+        FoldProjection.build(_projection.fullText, _language, next);
+    _foldedStarts = _projection.foldedStarts;
+    _setDisplayValue(TextEditingValue(
+      text: _projection.displayText,
+      selection: TextSelection.collapsed(
+        offset: _projection.fullOffsetToDisplay(fullCursor),
+      ),
+    ));
+    _queueRebuild();
+  }
+
+  /// Ctrl+Shift+[: fold/unfold the innermost region containing
+  /// the cursor line.
+  void _toggleFoldAtCursor() {
+    final fullText = _projection.fullText;
+    final fullCursor = _display.selection.isValid
+        ? _projection.displayOffsetToFull(_display.selection.start)
+        : 0;
+    final cursorLine = _lineOfOffset(fullText, fullCursor);
+    FoldRange? best;
+    for (final range in foldRangesFor(fullText, _language)) {
+      if (cursorLine >= range.startLine && cursorLine <= range.endLine) {
+        if (best == null || range.startLine >= best.startLine) {
+          best = range;
+        }
+      }
+    }
+    if (best != null) toggleFoldAt(best.startLine);
+  }
+
+  /// Set the display value as a sync operation (no undo entry,
+  /// no auto-transform, no echo back to the host).
+  void _setDisplayValue(TextEditingValue value) {
+    _syncingToDisplay = true;
+    _applyingTransform = true;
+    _display.setValueWithoutHistory(value);
+    _applyingTransform = false;
+    _syncingToDisplay = false;
+    _lastValue = _display.value;
+    if (_display.selection.isValid) {
+      _currentLine =
+          _lineOfOffset(_display.text, _display.selection.start);
+    }
+  }
+
+  /// External change on the host controller: another split pane,
+  /// symbol row, find/replace, format, undo button, file reload.
+  void _onHostChanged() {
+    if (_syncingToHost) return;
+    final host = widget.controller;
+    if (host.text == _projection.fullText) {
+      // Selection-only: mirror it (go-to-line) unless this is the
+      // secondary split pane keeping its own cursor.
+      if (widget.syncExternalSelection && host.selection.isValid) {
+        final displaySel = TextSelection(
+          baseOffset: _projection.fullOffsetToDisplay(
+              host.selection.baseOffset),
+          extentOffset: _projection.fullOffsetToDisplay(
+              host.selection.extentOffset),
+        );
+        if (displaySel != _display.selection) {
+          _setDisplayValue(TextEditingValue(
+            text: _display.text,
+            selection: displaySel,
+          ));
+          _queueRebuild();
+        }
+      }
+      return;
+    }
+    final applied = _projection.applyFullEdit(host.text);
+    if (applied != null) {
+      _foldedStarts = applied.foldedStarts;
+      _projection =
+          FoldProjection.build(host.text, _language, _foldedStarts);
+      _foldedStarts = _projection.foldedStarts;
+    } else {
+      // Edit touched hidden lines: unfold everything.
+      _foldedStarts = <int>{};
+      _projection =
+          FoldProjection.build(host.text, _language, const <int>{});
+    }
+    final hostSel = host.selection.isValid
+        ? host.selection
+        : TextSelection.collapsed(offset: host.text.length);
+    _setDisplayValue(TextEditingValue(
+      text: _projection.displayText,
+      selection: TextSelection(
+        baseOffset:
+            _projection.fullOffsetToDisplay(hostSel.baseOffset),
+        extentOffset:
+            _projection.fullOffsetToDisplay(hostSel.extentOffset),
+      ),
+    ));
+    _queueRebuild();
+    _queueSuggestionRefresh();
+  }
+
+  /// Push a display edit through the projection to the host
+  /// controller (full text) and notify [CodeEditor.onChanged].
+  void _syncDisplayToHost(TextEditingValue finalDisplay) {
+    final oldProjection = _projection;
+    final result = oldProjection.applyDisplayEdit(finalDisplay.text);
+    _foldedStarts = result.foldedStarts;
+    _projection =
+        FoldProjection.build(result.fullText, _language, _foldedStarts);
+    _foldedStarts = _projection.foldedStarts;
+    if (_projection.displayText != finalDisplay.text) {
+      // A fold opened as a side effect of the edit (edit spanned
+      // hidden lines): the display must expand to match.
+      final edit =
+          diffEdit(oldProjection.displayText, finalDisplay.text);
+      final fullCursor = edit == null
+          ? result.fullText.length
+          : oldProjection.displayOffsetToFull(edit.start) +
+              edit.inserted.length;
+      _setDisplayValue(TextEditingValue(
+        text: _projection.displayText,
+        selection: TextSelection.collapsed(
+          offset: _projection.fullOffsetToDisplay(
+            fullCursor.clamp(0, result.fullText.length).toInt(),
+          ),
+        ),
+      ));
+      _queueRebuild();
+    }
+    final sel = _display.selection;
+    _syncingToHost = true;
+    widget.controller.value = TextEditingValue(
+      text: result.fullText,
+      selection: sel.isValid
+          ? TextSelection(
+              baseOffset: _projection.displayOffsetToFull(sel.baseOffset),
+              extentOffset:
+                  _projection.displayOffsetToFull(sel.extentOffset),
+            )
+          : TextSelection.collapsed(offset: result.fullText.length),
+    );
+    _syncingToHost = false;
+    widget.onChanged?.call(result.fullText);
   }
 
   /// Insert a newline at the cursor with auto-indent. Used by the
@@ -836,9 +1065,8 @@ class _CodeEditorState extends State<CodeEditor> {
   void insertNewline() {
     if (widget.readOnly) return;
     _lastNewlineAt = DateTime.now();
-    widget.controller.markProgrammaticEdit();
-    widget.controller.value =
-        editorHandleNewline(widget.controller.value, _tabSize);
+    _display.markProgrammaticEdit();
+    _display.value = editorHandleNewline(_display.value, _tabSize);
     _focusNode.requestFocus();
     _queueSuggestionRefresh();
   }
@@ -862,9 +1090,23 @@ class _CodeEditorState extends State<CodeEditor> {
   /// Maps a Ctrl/Cmd shortcut to an [EditorCommand], or null.
   EditorCommand? _commandForKey(KeyEvent event) {
     final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+    final LogicalKeyboardKey key = event.logicalKey;
+    // Shift+Alt+F = Format Document (VS Code), no Ctrl/Cmd.
+    if (key == LogicalKeyboardKey.keyF &&
+        keyboard.isShiftPressed &&
+        keyboard.isAltPressed) {
+      return EditorCommand.formatDocument;
+    }
     final bool mod = keyboard.isControlPressed || keyboard.isMetaPressed;
     if (!mod || keyboard.isAltPressed) return null;
-    final LogicalKeyboardKey key = event.logicalKey;
+    if (key == LogicalKeyboardKey.keyP) {
+      return keyboard.isShiftPressed
+          ? EditorCommand.commandPalette
+          : EditorCommand.quickOpen;
+    }
+    if (key == LogicalKeyboardKey.keyF && keyboard.isShiftPressed) {
+      return EditorCommand.searchFiles;
+    }
     if (key == LogicalKeyboardKey.keyS) return EditorCommand.save;
     if (key == LogicalKeyboardKey.keyF) return EditorCommand.find;
     if (key == LogicalKeyboardKey.keyH) return EditorCommand.replace;
@@ -890,14 +1132,14 @@ class _CodeEditorState extends State<CodeEditor> {
     final LogicalKeyboardKey key = event.logicalKey;
     if (key == LogicalKeyboardKey.keyZ) {
       if (keyboard.isShiftPressed) {
-        widget.controller.redo();
+        _display.redo();
       } else {
-        widget.controller.undo();
+        _display.undo();
       }
       return true;
     }
     if (key == LogicalKeyboardKey.keyY) {
-      widget.controller.redo();
+      _display.redo();
       return true;
     }
     return false;
@@ -906,13 +1148,19 @@ class _CodeEditorState extends State<CodeEditor> {
   /// Forwards [command] to the host, or applies the built-in
   /// fallback when there is no host handler. See [EditorCommand].
   void _dispatchCommand(EditorCommand command) {
+    // Folding is editor-internal (projection state lives here);
+    // never forward it to the host.
+    if (command == EditorCommand.foldToggle) {
+      if (!widget.readOnly) _toggleFoldAtCursor();
+      return;
+    }
     final void Function(EditorCommand)? handler = widget.onCommand;
     if (handler != null) {
       handler(command);
       return;
     }
     if (widget.readOnly) return;
-    final CodeEditingController controller = widget.controller;
+    final CodeEditingController controller = _display;
     switch (command) {
       case EditorCommand.comment:
         controller.markProgrammaticEdit();
@@ -932,6 +1180,10 @@ class _CodeEditorState extends State<CodeEditor> {
       case EditorCommand.replace:
       case EditorCommand.goToLine:
       case EditorCommand.foldToggle:
+      case EditorCommand.commandPalette:
+      case EditorCommand.quickOpen:
+      case EditorCommand.searchFiles:
+      case EditorCommand.formatDocument:
         break; // Host-only commands; nothing to do standalone.
     }
   }
@@ -949,7 +1201,10 @@ class _CodeEditorState extends State<CodeEditor> {
             command == EditorCommand.save ||
                 command == EditorCommand.find ||
                 command == EditorCommand.replace ||
-                command == EditorCommand.goToLine;
+                command == EditorCommand.goToLine ||
+                command == EditorCommand.commandPalette ||
+                command == EditorCommand.quickOpen ||
+                command == EditorCommand.searchFiles;
         if (!widget.readOnly || allowedWhenReadOnly) {
           _dispatchCommand(command);
         }
@@ -978,15 +1233,15 @@ class _CodeEditorState extends State<CodeEditor> {
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.tab) {
       if (HardwareKeyboard.instance.isShiftPressed) {
-        widget.controller.markProgrammaticEdit();
-        widget.controller.value =
-            editorDedentSelection(widget.controller.value, _tabSize);
+        _display.markProgrammaticEdit();
+        _display.value =
+            editorDedentSelection(_display.value, _tabSize);
       } else if (_suggestions.isNotEmpty) {
         _applySuggestion(_suggestions.first);
       } else {
-        widget.controller.markProgrammaticEdit();
-        widget.controller.value =
-            editorIndentSelection(widget.controller.value, _tabSize);
+        _display.markProgrammaticEdit();
+        _display.value =
+            editorIndentSelection(_display.value, _tabSize);
       }
       return KeyEventResult.handled;
     }
@@ -994,9 +1249,8 @@ class _CodeEditorState extends State<CodeEditor> {
   }
 
   void _applySuggestion(CompletionItem item) {
-    widget.controller.markProgrammaticEdit();
-    widget.controller.value =
-        applyCompletion(widget.controller.value, item);
+    _display.markProgrammaticEdit();
+    _display.value = applyCompletion(_display.value, item);
     _focusNode.requestFocus();
     _queueSuggestionRefresh();
   }
@@ -1007,14 +1261,15 @@ class _CodeEditorState extends State<CodeEditor> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _suggestionRefreshQueued = false;
       if (!mounted) return;
-      final TextEditingValue v = widget.controller.value;
+      final TextEditingValue v = _display.value;
       final List<CompletionItem> next = (widget.readOnly ||
+              !widget.enableSnippets ||
               !_focusNode.hasFocus ||
               !v.selection.isValid ||
               !v.selection.isCollapsed)
           ? const <CompletionItem>[]
           : suggestionsFor(
-              widget.controller.language, v.text, v.selection.start);
+              _language, v.text, v.selection.start);
       final String oldLabels =
           _suggestions.map((CompletionItem e) => e.label).join('|');
       final String newLabels =
@@ -1029,21 +1284,23 @@ class _CodeEditorState extends State<CodeEditor> {
   void didUpdateWidget(CodeEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_onControllerChanged);
-      widget.controller.addListener(_onControllerChanged);
-      _lastValue = widget.controller.value;
-      _currentLine = _lineOfOffset(
+      oldWidget.controller.removeListener(_onHostChanged);
+      widget.controller.addListener(_onHostChanged);
+      _foldedStarts = <int>{};
+      _projection = FoldProjection.build(
         widget.controller.text,
-        widget.controller.selection.isValid
-            ? widget.controller.selection.start
-            : 0,
+        _language,
+        const <int>{},
       );
+      _setDisplayValue(widget.controller.value);
     }
   }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_onControllerChanged);
+    widget.controller.removeListener(_onHostChanged);
+    _display.removeListener(_onDisplayChanged);
+    _display.dispose();
     _editorScroll.removeListener(_syncGutter);
     _editorScroll.dispose();
     _gutterScroll.dispose();
@@ -1077,9 +1334,9 @@ class _CodeEditorState extends State<CodeEditor> {
     });
   }
 
-  void _onControllerChanged() {
-    if (_applyingTransform) return;
-    final TextEditingValue newValue = widget.controller.value;
+  void _onDisplayChanged() {
+    if (_applyingTransform || _syncingToDisplay) return;
+    final TextEditingValue newValue = _display.value;
     // IME composing (Myanmar keyboards compose multi-codepoint
     // syllables): never rewrite the value mid-composition — doing
     // so drops the composing region and typing/Enter breaks
@@ -1087,7 +1344,7 @@ class _CodeEditorState extends State<CodeEditor> {
     // next change, when composing has collapsed.
     if (newValue.composing.isValid && !newValue.composing.isCollapsed) {
       _lastValue = newValue;
-      widget.onChanged?.call(newValue.text);
+      _syncDisplayToHost(newValue);
       return;
     }
     final TextEditingValue oldValue = _lastValue;
@@ -1096,7 +1353,7 @@ class _CodeEditorState extends State<CodeEditor> {
         newValue.selection.start > 0 &&
         newValue.selection.start <= newValue.text.length &&
         newValue.text[newValue.selection.start - 1] == '\n' &&
-        !widget.controller.hasSuppressAutoTransform) {
+        !_display.hasSuppressAutoTransform) {
       // Keyboard committed a newline itself; an editor-action
       // callback arriving right after must not add another.
       _lastNewlineAt = DateTime.now();
@@ -1114,13 +1371,24 @@ class _CodeEditorState extends State<CodeEditor> {
           _queueRebuild();
         }
       }
+      // Mirror the cursor to the host (status bar Ln/Col) when
+      // this pane is the focused one.
+      if (_focusNode.hasFocus && newValue.selection.isValid) {
+        _syncingToHost = true;
+        widget.controller.selection = TextSelection(
+          baseOffset:
+              _projection.displayOffsetToFull(newValue.selection.baseOffset),
+          extentOffset: _projection
+              .displayOffsetToFull(newValue.selection.extentOffset),
+        );
+        _syncingToHost = false;
+      }
       _queueSuggestionRefresh();
       return;
     }
 
     TextEditingValue finalValue = newValue;
-    final bool programmatic =
-        widget.controller.consumeSuppressAutoTransform();
+    final bool programmatic = _display.consumeSuppressAutoTransform();
     if (!programmatic && !widget.readOnly) {
       final TextEditingValue? transformed =
           _autoTransform(oldValue, newValue);
@@ -1128,7 +1396,7 @@ class _CodeEditorState extends State<CodeEditor> {
           (transformed.text != newValue.text ||
               transformed.selection != newValue.selection)) {
         _applyingTransform = true;
-        widget.controller.value = transformed;
+        _display.value = transformed;
         _applyingTransform = false;
         finalValue = transformed;
       }
@@ -1146,7 +1414,7 @@ class _CodeEditorState extends State<CodeEditor> {
       // a line's wrapped height, so rebuild then too.
       _queueRebuild();
     }
-    widget.onChanged?.call(finalValue.text);
+    _syncDisplayToHost(finalValue);
   }
 
   /// Detects a single-character insertion replacing the old
@@ -1175,7 +1443,7 @@ class _CodeEditorState extends State<CodeEditor> {
     if (inserted == '\n') {
       return editorHandleNewline(oldValue, _tabSize);
     }
-    if (widget.controller.language == EditorLanguage.html) {
+    if (_language == EditorLanguage.html) {
       // '<' pairs with '>' so typing <h1> flows: <, h, 1, then '>'
       // steps over the paired '>' and auto-closes </h1>.
       if (inserted == '<') {
@@ -1237,7 +1505,7 @@ class _CodeEditorState extends State<CodeEditor> {
 
   double _estimatedContentWidth(double availableWidth, double charWidth) {
     int longest = 0;
-    for (final String line in widget.controller.text.split('\n')) {
+    for (final String line in _display.text.split('\n')) {
       if (line.length > longest) longest = line.length;
     }
     final double estimated = longest * charWidth + _padding * 2 + 24;
@@ -1281,13 +1549,25 @@ class _CodeEditorState extends State<CodeEditor> {
     // these in buildTextSpan, which re-runs when this rebuilds.
     widget.controller.palette = palette;
     widget.controller.dark = settings.theme.isDark;
+    _display.palette = palette;
+    _display.dark = settings.theme.isDark;
+    _display.language = _language;
+    _display.highlightEnabled = widget.enableHighlight;
+    widget.controller.highlightEnabled = widget.enableHighlight;
     if (widget.editorLanguage != null) {
       widget.controller.language = widget.editorLanguage!;
     }
 
     final double fontSize = settings.fontSize;
     final double lineHeight = fontSize * _lineHeightFactor;
-    final List<String> lines = widget.controller.text.split('\n');
+    final List<String> lines = _display.text.split('\n');
+    // Foldable regions in full-text coordinates (gutter chevrons).
+    final Set<int> foldableStarts = <int>{
+      for (final FoldRange r
+          in foldRangesFor(_projection.fullText, _language))
+        r.startLine,
+    };
+    final bool showFoldGutter = foldableStarts.isNotEmpty;
     final int lineCount = lines.length;
     final Color background = Color(palette.bg);
     final Color gutterBackground = Color(palette.gutterBg);
@@ -1348,8 +1628,8 @@ class _CodeEditorState extends State<CodeEditor> {
                     event.localPosition.dy > textBottom + 8) {
                   // Tapped the empty area below the code: cursor to
                   // the end, like VS Code.
-                  widget.controller.selection = TextSelection.collapsed(
-                    offset: widget.controller.text.length,
+                  _display.selection = TextSelection.collapsed(
+                    offset: _display.text.length,
                   );
                 }
               },
@@ -1361,14 +1641,30 @@ class _CodeEditorState extends State<CodeEditor> {
                   final double totalWidth = constraints.maxWidth.isFinite
                       ? constraints.maxWidth
                       : 400;
-                  // Gutter width grows with the number of digits.
-                  final int digits = lineCount.toString().length;
-                  final double gutterWidth = settings.showLineNumbers
-                      ? (digits < 2 ? 2 : digits) * charWidth + 20
+                  // Gutter width grows with the number of digits
+                  // (full-text line numbers, so folded files keep
+                  // their real numbering) plus a fold-chevron slot.
+                  final int fullLineCount =
+                      _projection.displayToFullLine.isEmpty
+                          ? lineCount
+                          : _projection.fullText.split('\n').length;
+                  final int digits = fullLineCount.toString().length;
+                  final double foldGutterWidth =
+                      showFoldGutter ? 20 : 0;
+                  final double gutterWidth = (settings.showLineNumbers
+                          ? (digits < 2 ? 2 : digits) * charWidth + 20
+                          : 0) +
+                      foldGutterWidth;
+                  final bool showMinimap =
+                      settings.minimapVisible(totalWidth);
+                  final double minimapWidth = showMinimap
+                      ? (totalWidth >= 700 ? 72 : 52)
                       : 0;
                   final double editorAreaWidth = totalWidth -
                       gutterWidth -
-                      (settings.showLineNumbers ? 1 : 0);
+                      minimapWidth -
+                      (gutterWidth > 0 ? 1 : 0) -
+                      (showMinimap ? 1 : 0);
 
                   // Per-logical-line heights: uniform unwrapped,
                   // measured when wrapped so gutter numbers and the
@@ -1387,7 +1683,7 @@ class _CodeEditorState extends State<CodeEditor> {
                       : List<double>.filled(lineCount, lineHeight);
 
                   final Widget textField = TextField(
-                    controller: widget.controller,
+                    controller: _display,
                     focusNode: _focusNode,
                     scrollController: _editorScroll,
                     readOnly: widget.readOnly,
@@ -1445,7 +1741,15 @@ class _CodeEditorState extends State<CodeEditor> {
                       Positioned.fill(
                         child: CustomPaint(
                           painter: _EditorOverlayPainter(
-                            controller: widget.controller,
+                            controller: _display,
+                            foldedDisplayLines: <int>{
+                              for (int i = 0;
+                                  i < _projection.displayToFullLine.length;
+                                  i++)
+                                if (_foldedStarts.contains(
+                                    _projection.displayToFullLine[i]))
+                                  i,
+                            },
                             palette: palette,
                             settings: settings,
                             codeStyle: codeStyle,
@@ -1484,7 +1788,7 @@ class _CodeEditorState extends State<CodeEditor> {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      if (settings.showLineNumbers) ...<Widget>[
+                      if (gutterWidth > 0) ...<Widget>[
                         Container(
                           width: gutterWidth,
                           color: gutterBackground,
@@ -1496,31 +1800,77 @@ class _CodeEditorState extends State<CodeEditor> {
                               padding: const EdgeInsets.only(
                                 top: _padding,
                                 bottom: _padding,
-                                right: 8,
+                                right: 4,
                               ),
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.end,
                                 children: <Widget>[
-                                  for (int n = 1; n <= lineCount; n++)
+                                  for (int i = 0; i < lineCount; i++)
                                     SizedBox(
-                                      height: lineHeights[n - 1],
-                                      child: Text(
-                                        '$n',
-                                        textAlign: TextAlign.right,
-                                        style: TextStyle(
-                                          fontFamily: 'monospace',
-                                          fontSize: fontSize * 0.85,
-                                          height: _lineHeightFactor,
-                                          fontWeight:
-                                              (n - 1) == _currentLine
-                                                  ? FontWeight.bold
-                                                  : FontWeight.normal,
-                                          color: (n - 1) == _currentLine
-                                              ? plain
-                                              : gutterText,
-                                        ),
-                                        strutStyle: strut,
+                                      height: lineHeights[i],
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
+                                        children: <Widget>[
+                                          if (settings.showLineNumbers)
+                                            Expanded(
+                                              child: Text(
+                                                '${_projection.displayToFullLine[i] + 1}',
+                                                textAlign:
+                                                    TextAlign.right,
+                                                style: TextStyle(
+                                                  fontFamily:
+                                                      'monospace',
+                                                  fontSize:
+                                                      fontSize * 0.85,
+                                                  height:
+                                                      _lineHeightFactor,
+                                                  fontWeight:
+                                                      i == _currentLine
+                                                          ? FontWeight
+                                                              .bold
+                                                          : FontWeight
+                                                              .normal,
+                                                  color:
+                                                      i == _currentLine
+                                                          ? plain
+                                                          : gutterText,
+                                                ),
+                                                strutStyle: strut,
+                                              ),
+                                            ),
+                                          if (showFoldGutter)
+                                            SizedBox(
+                                              width: 20,
+                                              child:
+                                                  foldableStarts.contains(
+                                                          _projection
+                                                                  .displayToFullLine[
+                                                              i])
+                                                      ? GestureDetector(
+                                                          behavior:
+                                                              HitTestBehavior
+                                                                  .opaque,
+                                                          onTap: () =>
+                                                              toggleFoldAt(
+                                                                  _projection
+                                                                          .displayToFullLine[
+                                                                      i]),
+                                                          child: Icon(
+                                                            _foldedStarts.contains(_projection
+                                                                    .displayToFullLine[
+                                                                i])
+                                                                ? Icons
+                                                                    .chevron_right
+                                                                : Icons
+                                                                    .expand_more,
+                                                            size: 16,
+                                                            color:
+                                                                gutterText,
+                                                          ),
+                                                        )
+                                                      : null,
+                                            ),
+                                        ],
                                       ),
                                     ),
                                 ],
@@ -1531,6 +1881,21 @@ class _CodeEditorState extends State<CodeEditor> {
                         Container(width: 1, color: divider),
                       ],
                       Expanded(child: editorArea),
+                      if (showMinimap) ...<Widget>[
+                        Container(width: 1, color: divider),
+                        SizedBox(
+                          width: minimapWidth,
+                          child: _Minimap(
+                            controller: _display,
+                            palette: palette,
+                            scrollController: _editorScroll,
+                            lineHeight: lineHeight,
+                            padding: _padding,
+                            viewportHeight: height,
+                            currentLine: _currentLine,
+                          ),
+                        ),
+                      ],
                     ],
                   );
                 },
@@ -1620,6 +1985,10 @@ class _CodeEditorState extends State<CodeEditor> {
 /// between widget rebuilds.
 class _EditorOverlayPainter extends CustomPainter {
   final CodeEditingController controller;
+
+  /// Display lines that start a folded region (painted with a
+  /// trailing ⋯ so hidden code is visible as hidden).
+  final Set<int> foldedDisplayLines;
   final EditorPalette palette;
   final EditorSettings settings;
   final TextStyle codeStyle;
@@ -1632,6 +2001,7 @@ class _EditorOverlayPainter extends CustomPainter {
 
   _EditorOverlayPainter({
     required this.controller,
+    this.foldedDisplayLines = const <int>{},
     required this.palette,
     required this.settings,
     required this.codeStyle,
@@ -1690,6 +2060,26 @@ class _EditorOverlayPainter extends CustomPainter {
             bandPaint,
           );
         }
+        if (!settings.wordWrap && foldedDisplayLines.contains(i)) {
+          final TextPainter dots = TextPainter(
+            text: TextSpan(
+              text: ' ⋯',
+              style: TextStyle(
+                fontFamily: 'monospace',
+                fontSize: codeStyle.fontSize,
+                height: _CodeEditorState._lineHeightFactor,
+                color: Color(palette.gutterText),
+                backgroundColor: Color(palette.currentLine),
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          dots.paint(
+            canvas,
+            Offset(padding + lines[i].length * charWidth, visibleTop),
+          );
+          dots.dispose();
+        }
         // Indent guides at each tab stop inside this line's own
         // leading indent. Blank lines draw none (documented).
         final String line = lines[i];
@@ -1723,6 +2113,8 @@ class _EditorOverlayPainter extends CustomPainter {
   @override
   bool shouldRepaint(_EditorOverlayPainter oldDelegate) {
     return oldDelegate.controller != controller ||
+        oldDelegate.foldedDisplayLines.length !=
+            foldedDisplayLines.length ||
         oldDelegate.palette != palette ||
         oldDelegate.settings != settings ||
         oldDelegate.codeStyle != codeStyle ||
@@ -1730,5 +2122,189 @@ class _EditorOverlayPainter extends CustomPainter {
         oldDelegate.charWidth != charWidth ||
         oldDelegate.editorWidth != editorWidth ||
         oldDelegate.verticalScroll != verticalScroll;
+  }
+}
+
+
+/// VS Code-style minimap (v1.4.0): scaled code overview on the
+/// right with a viewport indicator; tap or drag to scroll.
+/// Lines render as bars (indent + length), the current line is
+/// accented. Fits the whole file by shrinking the line slot.
+class _Minimap extends StatelessWidget {
+  final CodeEditingController controller;
+  final EditorPalette palette;
+  final ScrollController scrollController;
+  final double lineHeight;
+  final double padding;
+  final double viewportHeight;
+  final int currentLine;
+
+  const _Minimap({
+    required this.controller,
+    required this.palette,
+    required this.scrollController,
+    required this.lineHeight,
+    required this.padding,
+    required this.viewportHeight,
+    required this.currentLine,
+  });
+
+  void _jumpTo(Offset local, Size size) {
+    if (!scrollController.hasClients) return;
+    final int lineCount = controller.text.split('\n').length;
+    final double slot = _MinimapPainter.slotFor(size.height, lineCount);
+    final double total = slot * lineCount;
+    if (total <= 0) return;
+    final double fraction = (local.dy / total).clamp(0.0, 1.0).toDouble();
+    final ScrollPosition position = scrollController.position;
+    // Centre the tapped fraction in the viewport.
+    final double target =
+        fraction * position.maxScrollExtent;
+    scrollController.jumpTo(
+      target.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Color(palette.gutterBg),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final Size size = Size(
+            constraints.maxWidth.isFinite ? constraints.maxWidth : 64,
+            constraints.maxHeight.isFinite
+                ? constraints.maxHeight
+                : viewportHeight,
+          );
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (TapDownDetails d) =>
+                _jumpTo(d.localPosition, size),
+            onVerticalDragUpdate: (DragUpdateDetails d) =>
+                _jumpTo(d.localPosition, size),
+            child: CustomPaint(
+              size: size,
+              painter: _MinimapPainter(
+                controller: controller,
+                palette: palette,
+                scrollController: scrollController,
+                lineHeight: lineHeight,
+                padding: padding,
+                viewportHeight: viewportHeight,
+                currentLine: currentLine,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MinimapPainter extends CustomPainter {
+  final CodeEditingController controller;
+  final EditorPalette palette;
+  final ScrollController scrollController;
+  final double lineHeight;
+  final double padding;
+  final double viewportHeight;
+  final int currentLine;
+
+  _MinimapPainter({
+    required this.controller,
+    required this.palette,
+    required this.scrollController,
+    required this.lineHeight,
+    required this.padding,
+    required this.viewportHeight,
+    required this.currentLine,
+  }) : super(
+          repaint: Listenable.merge(<Listenable?>[
+            controller,
+            scrollController,
+          ]),
+        );
+
+  /// Height of one minimap line slot: at most 4px, shrunk to fit.
+  static double slotFor(double height, int lineCount) {
+    if (lineCount <= 0) return 4;
+    final double fit = height / lineCount;
+    return fit < 4 ? fit : 4;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final List<String> lines = controller.text.split('\n');
+    final double slot = slotFor(size.height, lines.length);
+    final double total = slot * lines.length;
+    final Paint barPaint = Paint()
+      ..color = Color(palette.plain).withValues(alpha: 0.5);
+    final Paint commentPaint = Paint()
+      ..color = Color(palette.comment).withValues(alpha: 0.6);
+    final Paint currentPaint = Paint()..color = Color(palette.keyword);
+
+    for (int i = 0; i < lines.length; i++) {
+      final String line = lines[i];
+      final String trimmed = line.trimLeft();
+      if (trimmed.isEmpty) continue;
+      final int indent = line.length - trimmed.length;
+      final double x = 4 + (indent.clamp(0, 24) / 24) * (size.width * 0.35);
+      final double width =
+          (trimmed.length.clamp(1, 48) / 48) * (size.width - x - 4);
+      final bool isComment = trimmed.startsWith('//') ||
+          trimmed.startsWith('#') ||
+          trimmed.startsWith('--') ||
+          trimmed.startsWith('/*') ||
+          trimmed.startsWith('<!--');
+      canvas.drawRect(
+        Rect.fromLTWH(
+          x,
+          i * slot,
+          width < 2 ? 2 : width,
+          slot < 1.5 ? slot : slot - 0.5,
+        ),
+        i == currentLine
+            ? currentPaint
+            : (isComment ? commentPaint : barPaint),
+      );
+    }
+
+    // Viewport indicator.
+    final double contentHeight = padding * 2 + lines.length * lineHeight;
+    if (contentHeight > 0 && total > 0) {
+      final double offset =
+          scrollController.hasClients ? scrollController.offset : 0;
+      final double viewFraction =
+          (viewportHeight / contentHeight).clamp(0.0, 1.0).toDouble();
+      final double rawRectHeight = viewFraction * total;
+      final double rectHeight = rawRectHeight < 14
+          ? (total < 14 ? total : 14)
+          : rawRectHeight;
+      final double maxOffset = contentHeight - viewportHeight;
+      final double scrollFraction = maxOffset <= 0
+          ? 0
+          : (offset / maxOffset).clamp(0.0, 1.0).toDouble();
+      final double rectTop = scrollFraction * (total - rectHeight);
+      canvas.drawRect(
+        Rect.fromLTWH(0, rectTop, size.width, rectHeight),
+        Paint()..color = Color(palette.plain).withValues(alpha: 0.14),
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(0, rectTop, size.width, rectHeight),
+        Paint()
+          ..color = Color(palette.divider)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MinimapPainter oldDelegate) {
+    return oldDelegate.controller != controller ||
+        oldDelegate.palette != palette ||
+        oldDelegate.currentLine != currentLine ||
+        oldDelegate.viewportHeight != viewportHeight;
   }
 }
