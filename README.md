@@ -15,6 +15,27 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
 
 ## Changelog
 
+- **v1.3.4** — Smith phone v1.3.3 fixes. **Python**: stages now
+  reached pyodide-importing, then Pyodide 314 threw "Classic web
+  workers are not supported" — it requires a **module worker**.
+  Back to `new Worker('pyworker.js', {type: 'module'})` with
+  dynamic `import('../pyodide/pyodide.mjs')` (the v1.3.3 UTF-8
+  encoding fix stays; that was the original messageless-death
+  root cause, not module workers). **Main-thread fallback now
+  triggers on ANY worker init failure** (mode-tagged `loadError`
+  from the worker, page error/rejection before ready), not just
+  worker-start failure; the same `pyworker.js` loads as a module
+  page script and dynamic-imports `pyodide.mjs` there. Only a
+  main-thread init failure reaches Dart as an error. **Preview
+  internet**: HTML/React/Vue preview CSP gains
+  `connect-src https:` (+ `http://127.0.0.1:*`/`localhost:*` for
+  local APIs) and `img-src data: blob: https:` (fonts/media
+  https too), so learner apps can call real APIs — Smith's
+  Vite+axios GitHub Finder died with "Network Error" under
+  `default-src 'none'`. Remote scripts/styles stay blocked;
+  preview code can access the internet when the device is online
+  (labelled in-app).
+
 - **v1.3.3** — Python worker fix (Smith phone v1.3.2: worker died
   at worker-starting, messageless error, run timed out). **Root
   cause proven**: the loopback server sent `pyworker.js` as Dart
