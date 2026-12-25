@@ -15,6 +15,30 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
 
 ## Changelog
 
+- **v1.3.5** — Terminal `npm create vite@latest mm` (Smith:
+  "ဒါရောရချင်တာပါ" — it used to error unsupported). Also
+  `npm create vite` / `npm init vite`, `yarn|pnpm|bun create
+  vite`, `npx create-vite@latest`, with
+  `-- --template react|vue|vanilla|react-ts|vue-ts` (default
+  react). No Node on the phone, so this scaffolds the same Vite
+  file set in-app (package.json, index.html, vite.config,
+  src/main + App, index.css, README, .gitignore; TS templates
+  add .ts/.tsx + tsconfig), saves it as a new project and opens
+  it in the editor; the files are a real Vite project for a
+  computer (`npm install && npm run dev`). The terminal stays
+  pointed at the created project, so the create-vite follow-up
+  flow works: `cd mm`, `npm install` (downloads non-bundled
+  dependencies as vendor bundles; react/react-dom/vue are
+  bundled offline and vite/typescript/@vitejs/*/@types/* are
+  dev-tool-only — both skipped with a note), `npm run dev`
+  (opens the in-app Preview — labelled, not a dev server) and
+  `npm run build` (writes a single-file `dist/index.html`
+  bundle with framework + app JS/CSS inlined, sizes printed).
+  TS preview strips simple type annotations only (no tsc
+  in-app, labelled in scaffold README); Vue scaffold uses
+  Options API because the preview does not compile
+  `<script setup>`.
+
 - **v1.3.4** — Smith phone v1.3.3 fixes. **Python**: stages now
   reached pyodide-importing, then Pyodide 314 threw "Classic web
   workers are not supported" — it requires a **module worker**.
