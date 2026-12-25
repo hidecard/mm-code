@@ -14,7 +14,7 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v4
         with:
-          run-id: 51723623488
+          run-id: 51739688657
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -29,19 +29,22 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.5
-          name: Mm Code v1.3.5
+          tag_name: v1.4.0
+          name: Mm Code v1.4.0
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
             mm-code-macos.zip
           body: |
-            Mm Code v1.3.5 — npm create vite in terminal.
+            Mm Code v1.4.0 — VS Code features.
 
             ## New
-            - npm create vite@latest <name> [-- --template react|vue|vanilla|react-ts|vue-ts]
-            - npm install (from package.json), npm run dev (preview), npm run build (dist/index.html)
+            - Command Palette (Ctrl+Shift+P), Quick Open (Ctrl+P)
+            - Search in files, Outline + breadcrumbs, Problems panel
+            - Minimap, code folding, split editor
+            - Git panel (status/diff/commit/push/pull), Extensions screen
+            - Format document; terminal --version + mkdir/touch/rm/mv/cp/grep/tree/history
 
             ## Content
             - 380 lessons (30 free per category), 985 exercises
