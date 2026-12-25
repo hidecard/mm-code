@@ -28,6 +28,7 @@ import '../runtime/python_runner.dart';
 import '../runtime/runtime_types.dart';
 import '../runtime/sql_runner.dart';
 import '../runtime/sql_sample.dart';
+import '../runtime/vite_preview.dart';
 import '../runtime/webview_host.dart';
 import '../widgets/code_editor.dart';
 import '../widgets/common.dart';
@@ -206,12 +207,17 @@ class PlaygroundScreen extends StatefulWidget {
   /// Code to preload on the initial page (lesson "Run in editor").
   final String? initialCode;
 
+  /// Open the Preview result page immediately (terminal
+  /// `npm run dev` on a created Vite project).
+  final bool autoPreview;
+
   const PlaygroundScreen({
     super.key,
     this.project,
     this.initialLanguage = CodeLanguage.python,
     this.initialPage,
     this.initialCode,
+    this.autoPreview = false,
   });
 
   @override
@@ -469,6 +475,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
     }
     for (final c in _allControllers) {
       c.addListener(_onAnyControllerChanged);
+    }
+    if (widget.autoPreview) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _hasActiveTab) _run();
+      });
     }
   }
 
@@ -1003,6 +1014,19 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
   @override
   int? get projectId => _activeFile?.projectId ?? _projectId;
 
+  /// Terminal `npm run dev` on this project: close the terminal
+  /// (top route) and open the Preview result page. Honest: this
+  /// is the in-app preview, not a Vite dev server (no Node).
+  @override
+  void openPreview() {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) navigator.pop();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _hasActiveTab) _run();
+    });
+  }
+
   @override
   GithubLink? get githubLink => _githubLinkCache;
 
@@ -1226,13 +1250,22 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
     });
     try {
       final files = _currentFiles;
-      // Entry component from the project file set (active tab may
-      // be package.json/index.html); starter page uses its editor.
+      // Vite project file set (npm create vite / template): entry
+      // detection incl. App.tsx + vanilla src/main.js lives in
+      // vite_preview.dart, shared with terminal `npm run build`.
+      final viteDocument = await buildViteDocument(
+        files,
+        dialogInputs: _previewInputs,
+      );
+      if (viteDocument != null) {
+        if (!mounted) return;
+        setState(() => _frameworkDocument = viteDocument);
+        return;
+      }
+      // Starter page: entry component is the editor text.
       final isVue = _page == EditorLanguage.vue ||
           _activeFile?.projectLanguage == CodeLanguage.vue;
-      final code = isVue
-          ? (files['src/App.vue'] ?? files['App.vue'] ?? _controller.text)
-          : (files['src/App.jsx'] ?? files['App.jsx'] ?? _controller.text);
+      final code = _controller.text;
       // Companion CSS from the project (Vite src/index.css etc.).
       final css = inlineAssetReferences(
         [
