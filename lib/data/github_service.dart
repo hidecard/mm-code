@@ -346,6 +346,28 @@ class GithubService {
     );
   }
 
+  /// Remote content of one file (Git panel diff), or null when
+  /// the file does not exist on the branch (new local file).
+  Future<String?> fetchFile(GithubLink link, String path) async {
+    final encodedPath =
+        path.split('/').map(Uri.encodeComponent).join('/');
+    final result = await _fetch(
+      'GET',
+      _api('/repos/${link.owner}/${link.repo}/contents/$encodedPath'
+          '?ref=${Uri.encodeComponent(link.branch)}'),
+      headers: _headers,
+    );
+    if (result.statusCode == 404) return null;
+    if (!result.ok) throw _apiError(result, 'contents');
+    final decoded = result.json;
+    if (decoded is Map && decoded['content'] is String) {
+      final b64 =
+          (decoded['content'] as String).replaceAll(RegExp(r'\s'), '');
+      return utf8.decode(base64Decode(b64));
+    }
+    throw Exception('GitHub contents response has no file content');
+  }
+
   /// Push local text files as one commit via the Git Trees API.
   /// Returns the new commit SHA. Deletions are NOT pushed.
   Future<String> push(
