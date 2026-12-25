@@ -15,6 +15,50 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
 
 ## Changelog
 
+- **v1.4.0** — VS Code features A (Smith: "Vs code လို ဖြစ်ချင်တာပါ
+  feature တေက အကုန်ပါ" + screenshot `git --version` /
+  `node --version` erroring). **Terminal**: `--version`/`-v` for
+  git/node/npm/yarn/pnpm/bun/npx/python/pip/vite with honest
+  in-app runtime labels (no git/Node binary on the phone — git is
+  the GitHub API client, node is the WebView JS engine, Python is
+  3.14.2/Pyodide); more shell: `mkdir`, `touch`, `rm [-r]`, `mv`,
+  `cp`, `tree`, `head`/`tail [-n N]`, `grep [-i]`, `wc`, `date`,
+  `whoami`, `history` (+ ArrowUp/Down browsing), `env`,
+  `cmd1 && cmd2` chaining and `echo text > file` / `>>`
+  redirect to project files. **Command Palette** (Ctrl+Shift+P +
+  app-bar button, fuzzy search: run/preview, terminal, search,
+  outline, problems, format, find/replace, go-to-line, explorer,
+  new file/project, save, theme cycle, GitHub, settings, lessons,
+  pip packages, open any file) and **Quick Open** (Ctrl+P).
+  **Search panel** (Ctrl+Shift+F): search across project files
+  with case toggle, tap a hit to open the file at that line.
+  **Outline + breadcrumbs**: regex symbol list (functions/
+  classes/components/methods/selectors/tables/keys/headings),
+  breadcrumb bar project › folder › file › symbol, tap to jump.
+  **Problems panel**: basic syntax check only (bracket/quote
+  balance, JSON parse, HTML tag pairing, Python missing colon —
+  no language server, labelled as such), count in the status
+  bar, tap to jump. **Format Document** (Shift+Alt+F): JSON
+  pretty-print, brace re-indent, trailing-space/blank cleanup —
+  basic in-app format, undo restores. **VS Code features B**:
+  **Minimap** — scaled code overview with viewport indicator,
+  tap/drag to scroll; Settings Auto/On/Off (Auto = wide screens
+  only, off on phone). **Code folding** — gutter chevrons for
+  brace blocks, Python indent blocks and HTML tags (Ctrl+Shift+[
+  toggles at cursor, ⋯ marks hidden code); the editor edits a
+  display projection so the file text is never rewritten, and an
+  external edit touching hidden lines unfolds instead of
+  guessing. **Split editor** — second pane right on wide screens,
+  stacked on phones, file picker + close in its header; focusing
+  it swaps it to the active tab so Run/save follow. **Source
+  Control (Git) panel** — branch/repo, changed files vs GitHub
+  (M/U/D/binary), per-file line diff, commit message + Commit &
+  Push, Pull (confirm first); deletions still not pushed.
+  **Extensions view** — built-in only, no marketplace/download:
+  theme, snippet-pack and language-support toggles that really
+  remove the theme from the picker / stop autocomplete / turn
+  highlighting off.
+
 - **v1.3.5** — Terminal `npm create vite@latest mm` (Smith:
   "ဒါရောရချင်တာပါ" — it used to error unsupported). Also
   `npm create vite` / `npm init vite`, `yarn|pnpm|bun create
