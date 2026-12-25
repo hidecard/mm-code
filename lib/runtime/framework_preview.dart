@@ -1,5 +1,6 @@
-/// React (JSX) and Vue preview: learner code in a visible WebView,
-/// fully offline.
+/// React (JSX) and Vue preview: learner code in a visible WebView.
+/// The framework libraries are offline, but learner code may use
+/// the internet (see CSP note in [_document]).
 ///
 /// The framework libraries are bundled assets
 /// (`assets/framework/react.production.min.js`,
@@ -7,10 +8,16 @@
 /// `assets/framework/LICENSES.md` for pinned versions); the caller
 /// loads them with rootBundle and passes their source to the pure
 /// document builders here, which inline them into the document. No
-/// CDN, no network: the CSP is `default-src 'none'` with only
-/// inline script/style and data: images allowed, exactly like the
+/// No CDN for the libraries themselves. The CSP is
+/// `default-src 'none'` with inline script/style and data: images,
+/// plus `connect-src https:` (+ loopback http) and remote
+/// `img-src https:` so learner apps can call real APIs (Smith
+/// v1.3.3: a Vite+axios GitHub Finder died with "Network Error"
+/// because connect-src fell back to 'none') — exactly like the
 /// HTML preview (html_preview.dart), whose dialog bridge is reused
-/// so prompt/alert/confirm never show a native dialog.
+/// so prompt/alert/confirm never show a native dialog. Preview
+/// code can therefore access the internet when the device is
+/// online; remote scripts/styles stay blocked.
 ///
 /// Learner conveniences:
 ///  * React: JSX is transformed by transformJsx (domain layer);
@@ -144,7 +151,8 @@ String _document({
   // with new Function(), which CSP blocks without 'unsafe-eval'
   // (Smith phone v1.3.0: App.vue preview EvalError). Allow it ONLY
   // in the Vue document; React/HTML previews keep the stricter
-  // policy. Everything else stays default-src 'none' (offline).
+  // policy. connect-src/img-src allow https (learner API calls
+  // and remote images); everything else stays default-src 'none'.
   final scriptSrc =
       allowEval ? "'unsafe-inline' 'unsafe-eval'" : "'unsafe-inline'";
   final libraries = libraryScripts
@@ -156,7 +164,7 @@ String _document({
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $scriptSrc; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $scriptSrc; style-src 'unsafe-inline'; connect-src https: http://127.0.0.1:* http://localhost:*; img-src data: blob: https:; font-src data: https:; media-src data: blob: https:">
 <style>
 ${_escapeClosingTag(css, 'style')}
 </style>

@@ -172,28 +172,35 @@ window.mmAnswerInput = function () {};
 
 /// Python runner page.
 ///
-/// Starts Pyodide in a **classic** Worker (`pyworker.js`, served next
+/// Starts Pyodide in a **module** Worker (`pyworker.js`, served next
 /// to this page by loopback_server.dart) as soon as the page loads,
-/// so Pyodide preloads while the learner reads/types. Classic, not
-/// module: Smith's phone (v1.3.2) died at worker-starting with a
-/// messageless worker error — the proven root cause was the loopback
-/// server sending the worker script with Dart `.codeUnits`, which
-/// truncates the Burmese UTF-16 code units in the script to garbage
-/// bytes (NUL/control bytes → SyntaxError, error event with no
-/// message). The server now UTF-8-encodes, and classic worker +
-/// `importScripts(pyodide.js)` removes the module-worker variable
-/// entirely.
+/// so Pyodide preloads while the learner reads/types. Module worker
+/// is required: Pyodide 314's `pyodide.js` throws "Classic web
+/// workers are not supported" from `getGlobalRuntimeEnv` (Smith
+/// phone v1.3.3 — stages reached pyodide-importing, then that
+/// error). The v1.3.2 messageless worker death that prompted the
+/// classic-worker detour was NOT module workers: the loopback
+/// server sent the worker script with Dart `.codeUnits`, truncating
+/// the Burmese UTF-16 code units in the script to garbage bytes
+/// (NUL/control bytes → SyntaxError, error event with no message).
+/// The server UTF-8-encodes (that fix stays); the worker is a
+/// module again and dynamic-imports `../pyodide/pyodide.mjs`.
 ///
 /// Belt-and-braces fallback: the page fetch-probes `pyworker.js`
 /// before constructing the worker (HTTP status/content-type in the
 /// stage log), watches for `worker-started` (8 s watchdog), and on
-/// any worker failure before ready it loads the **same** `pyworker.js`
-/// as a page script and runs Pyodide on the main thread (stage
-/// `main-thread-fallback`, remembered in sessionStorage). Trade-offs
-/// in fallback mode: no SharedArrayBuffer (Atomics.wait is forbidden
-/// on the main thread) so input() uses queued collect-and-re-run,
-/// and Stop/timeout reloads the page (Dart reloads the runner URL,
-/// which interrupts even a wedged main thread). Python still runs.
+/// **any** worker failure before ready — start failure, error
+/// event, watchdog, or an init `loadError` posted by the worker
+/// itself (e.g. the classic-worker error above, which v1.3.3 did
+/// not fall back from) — it loads the **same** `pyworker.js` as a
+/// module page script and runs Pyodide on the main thread (stage
+/// `main-thread-fallback`, remembered in sessionStorage). Only a
+/// main-thread init failure is forwarded to Dart as `loadError`.
+/// Trade-offs in fallback mode: no SharedArrayBuffer (Atomics.wait
+/// is forbidden on the main thread) so input() uses queued
+/// collect-and-re-run, and Stop/timeout reloads the page (Dart
+/// reloads the runner URL, which interrupts even a wedged main
+/// thread). Python still runs.
 ///
 /// Runs requested before ready are queued in the page. `mmStop()` is
 /// graceful in worker mode: it writes 2 into the interrupt SAB
@@ -227,20 +234,27 @@ function mmStage(stage, detail) {
   mmForward({ type: 'stage', stage: stage, detail: detail || '' });
 }
 window.addEventListener('error', function (e) {
-  // In main-thread fallback mode a page error may be the runtime
-  // itself; before ready it is a load failure either way.
-  if (!mmReady) {
-    mmForward({ type: 'loadError',
-      error: 'page error: ' + (e.message || 'unknown') +
-        (e.filename ? ' @ ' + e.filename + ':' + e.lineno +
-          (e.colno ? ':' + e.colno : '') : '') });
+  if (mmReady) return;
+  var detail = 'page error: ' + (e.message || 'unknown') +
+    (e.filename ? ' @ ' + e.filename + ':' + e.lineno +
+      (e.colno ? ':' + e.colno : '') : '');
+  // Before ready, a page error while the worker is (still) the
+  // runtime is an init failure: fall back instead of giving up.
+  // Only in main-thread mode is there nowhere left to fall back to.
+  if (mmMode === 'main') {
+    mmForward({ type: 'loadError', error: detail });
+  } else if (mmMode) {
+    mmStartMainThread(detail);
   }
 });
 window.addEventListener('unhandledrejection', function (e) {
+  if (mmReady) return;
   var r = e.reason;
-  if (!mmReady) {
-    mmForward({ type: 'loadError',
-      error: 'page rejection: ' + ((r && r.message) || r || 'unknown') });
+  var detail = 'page rejection: ' + ((r && r.message) || r || 'unknown');
+  if (mmMode === 'main') {
+    mmForward({ type: 'loadError', error: detail });
+  } else if (mmMode) {
+    mmStartMainThread(detail);
   }
 });
 
@@ -289,7 +303,22 @@ function mmHandleMessage(m) {
     mmForward({ type: 'needInput', prompt: m.prompt || '', interactive: true });
     return;
   }
-  if (m.type === 'stage' || m.type === 'loadError' ||
+  if (m.type === 'loadError') {
+    // ANY init failure in the worker (not just worker-start)
+    // falls back to main-thread Pyodide; Smith v1.3.3 hit
+    // "Classic web workers are not supported" during init and
+    // got no fallback. Stale loadErrors from an already-replaced
+    // worker (mode tag 'worker' after fallback started) are
+    // ignored so they cannot kill the fallback's ready wait.
+    if (!mmReady && m.mode === 'worker' && mmMode === 'worker') {
+      mmStartMainThread(m.error || 'worker init failed');
+      return;
+    }
+    if (!mmReady && m.mode === 'worker') return; // stale
+    mmForward(m);
+    return;
+  }
+  if (m.type === 'stage' ||
       m.type === 'pip-result' || m.type === 'pip-list') {
     mmForward(m);
     return;
@@ -314,8 +343,10 @@ function mmHandleMessage(m) {
   mmForward(m); // stdout / stderr / info pass through
 }
 
-// Main-thread fallback: load the same pyworker.js as a page script.
-// It detects it is not in a Worker and talks to __mmMainSelf instead.
+// Main-thread fallback: load the same pyworker.js as a module page
+// script (it dynamic-imports pyodide.mjs, which works in a page
+// module exactly as in the module worker). It detects it is not in
+// a Worker and talks to __mmMainSelf instead.
 function mmStartMainThread(reason) {
   if (mmMode === 'main') return;
   if (mmWatchdog) { clearTimeout(mmWatchdog); mmWatchdog = null; }
@@ -330,6 +361,7 @@ function mmStartMainThread(reason) {
     postMessage: function (m) { mmHandleMessage(m); }
   };
   var s = document.createElement('script');
+  s.type = 'module';
   s.src = 'pyworker.js';
   s.onerror = function () {
     mmForward({ type: 'loadError',
@@ -362,7 +394,7 @@ function mmEnsureWorker() {
     }
     if (mmMode !== 'probing') return; // terminated while probing
     try {
-      mmWorker = new Worker('pyworker.js'); // classic worker
+      mmWorker = new Worker('pyworker.js', { type: 'module' });
     } catch (err) {
       mmStartMainThread('Worker create failed: ' +
         ((err && err.message) || err));
@@ -464,17 +496,21 @@ mmEnsureWorker();
 
 /// Python worker script, served as `runner/pyworker.js`.
 ///
-/// **Classic** worker script (no module syntax, no top-level await):
-/// loads `../pyodide/pyodide.js` with `importScripts` and uses the
-/// `loadPyodide` global. The same file also runs as a page script
-/// for the main-thread fallback (see [kPythonRunnerHtml]): it
-/// detects Worker vs page via `WorkerGlobalScope` and talks to
-/// `window.__mmMainSelf` in page mode. SAB interactive input +
-/// interrupt buffer only in worker mode under cross-origin
-/// isolation; queued-stdin EOF fallback otherwise. Student-frame-
-/// only structured errors via the `_mm_run` wrapper (code compiled
-/// as `main.py`, source lines injected), import fencing, and MEMFS
-/// project-file sync.
+/// **Module** script (Pyodide 314 requires a module worker; its
+/// classic `pyodide.js` entry throws "Classic web workers are not
+/// supported" — Smith phone v1.3.3): dynamic-imports
+/// `../pyodide/pyodide.mjs` and uses its `loadPyodide` export. The
+/// same file also runs as a module page script for the main-thread
+/// fallback (see [kPythonRunnerHtml]): it detects Worker vs page
+/// via `WorkerGlobalScope` and talks to `window.__mmMainSelf` in
+/// page mode; the dynamic import works identically there. Init
+/// failures post `loadError` tagged with `mode` so the page can
+/// fall back from a worker init failure (and ignore stale ones).
+/// SAB interactive input + interrupt buffer only in worker mode
+/// under cross-origin isolation; queued-stdin EOF fallback
+/// otherwise. Student-frame-only structured errors via the
+/// `_mm_run` wrapper (code compiled as `main.py`, source lines
+/// injected), import fencing, and MEMFS project-file sync.
 ///
 /// Sandbox notes: imports of subprocess/socket/ctypes/multiprocessing
 /// are blocked and os.system/os.popen raise PermissionError (their specs
@@ -484,11 +520,12 @@ mmEnsureWorker();
 /// Pyodide already runs inside the WebView sandbox with an in-memory
 /// filesystem. Do not rely on the blocklist for safety.
 const String kPythonWorkerJs = r'''// Mm Code Python runtime (Pyodide 314.0.8 / CPython 3.14.2).
-// Classic script: runs as a classic Worker (importScripts) or, as
-// the main-thread fallback, as a page script talking to
-// window.__mmMainSelf. No module syntax / top-level await, so a
-// parse or load failure surfaces through stage/loadError messages
-// instead of a silent messageless worker death.
+// Module script: runs as a module Worker (Pyodide 314 requires
+// one) or, as the main-thread fallback, as a module page script
+// talking to window.__mmMainSelf. Either way it dynamic-imports
+// ../pyodide/pyodide.mjs; init failures surface through
+// stage/loadError messages (mode-tagged) instead of a silent
+// messageless worker death.
 'use strict';
 var mmInWorker = typeof WorkerGlobalScope !== 'undefined' &&
   self instanceof WorkerGlobalScope;
@@ -499,15 +536,6 @@ function mmPostStage(stage, detail) {
 }
 mmPostStage('worker-started', mmInWorker ? 'worker' : 'main-thread');
 var pyodide = null;
-function mmLoadScriptTag(url) {
-  return new Promise(function (resolve, reject) {
-    var s = document.createElement('script');
-    s.src = url;
-    s.onload = function () { resolve(); };
-    s.onerror = function () { reject(new Error('script load failed: ' + url)); };
-    document.head.appendChild(s);
-  });
-}
 
 const INDEX_URL = new URL('../pyodide/', mmSelf.location.href).href;
 // SAB only in worker mode: Atomics.wait is forbidden on the main
@@ -558,25 +586,21 @@ globalThis.mmTakeInput = mmSelf.mmTakeInput;
 async function mmInit() {
   try {
     mmPostStage('pyodide-importing');
-    if (typeof importScripts === 'function') {
-      importScripts('../pyodide/pyodide.js');
-    } else {
-      await mmLoadScriptTag('../pyodide/pyodide.js');
-    }
-    if (typeof globalThis.loadPyodide !== 'function') {
-      throw new Error('pyodide.js loaded but loadPyodide global missing');
+    const pyodideModule = await import('../pyodide/pyodide.mjs');
+    if (typeof pyodideModule.loadPyodide !== 'function') {
+      throw new Error('pyodide.mjs loaded but loadPyodide export missing');
     }
     mmPostStage('pyodide-imported');
   mmPost('info', { text: 'Python ကို စတင်နေပါသည်… (Loading Python…)\n' });
   mmPostStage('pyodide-loading', INDEX_URL.replace(/\/t\/[^/]+\//, '/t/<token>/'));
   const t0 = performance.now();
   try {
-    pyodide = await loadPyodide({ indexURL: INDEX_URL });
+    pyodide = await pyodideModule.loadPyodide({ indexURL: INDEX_URL });
   } catch (err) {
-    mmSelf.postMessage({ type: 'loadError',
-      error: 'loadPyodide failed: ' +
-        String((err && err.stack) || (err && err.message) || err) });
-    throw err;
+    // Rethrow only: the outer catch posts the single mode-tagged
+    // loadError the page uses to trigger main-thread fallback.
+    throw new Error('loadPyodide failed: ' +
+      String((err && err.stack) || (err && err.message) || err));
   }
   mmPostStage('pyodide-loaded');
   const loadMs = Math.round(performance.now() - t0);
@@ -678,6 +702,7 @@ async function mmInit() {
   });
   } catch (err) {
     mmSelf.postMessage({ type: 'loadError',
+      mode: mmInWorker ? 'worker' : 'main',
       error: 'Python init failed (' + (mmInWorker ? 'worker' : 'main-thread') +
         '): ' + String((err && err.stack) || (err && err.message) || err) });
   }

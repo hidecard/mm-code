@@ -1,11 +1,17 @@
-/// HTML/CSS/JS preview: learner code in a visible WebView, fully
-/// offline.
+/// HTML/CSS/JS preview: learner code in a visible WebView. The
+/// document itself is assembled offline, but learner code may use
+/// the internet (see CSP note below).
 ///
 /// The document is assembled by [buildHtmlDocument]: learner CSS inlined
 /// in a `<style>` tag, learner HTML as the body, learner JS in a
 /// `<script>` at the end of the body. A CSP meta tag blocks all network
-/// access (`default-src 'none'`; only inline style/script and data:
-/// images/fonts), and the WebView host additionally blocks navigation
+/// access to remote scripts/styles (`default-src 'none'`; only
+/// inline style/script), while `connect-src https:` (+ loopback
+/// http) and remote `img-src https:` let learner apps call real
+/// APIs and show remote images (Smith v1.3.3: axios to
+/// api.github.com died with "Network Error" under the old policy).
+/// Preview code can therefore access the internet when online.
+/// The WebView host additionally blocks navigation
 /// away from about:blank/data:/127.0.0.1. Console output and page errors
 /// are captured and posted through the `MmCode` channel as
 /// {"type":"console","level":...,"text":...} so the UI can show a
@@ -165,7 +171,7 @@ String buildHtmlDocument({
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:; font-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; connect-src https: http://127.0.0.1:* http://localhost:*; img-src data: blob: https:; font-src data: https:; media-src data: blob: https:">
 <style>
 $safeCss
 </style>

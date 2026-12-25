@@ -1,6 +1,7 @@
-/// Python runner: Pyodide 314.0.8 (CPython 3.14.2) in a classic
-/// Worker inside the hidden WebView (main-thread fallback if the
-/// worker cannot start), assets served by [LoopbackAssetServer].
+/// Python runner: Pyodide 314.0.8 (CPython 3.14.2) in a module
+/// Worker inside the hidden WebView (Pyodide 314 requires a module
+/// worker; main-thread fallback on any worker init failure),
+/// assets served by [LoopbackAssetServer].
 ///
 /// Behaviour (adapted from the M0 spike proof):
 ///  * The worker loads once and stays alive across runs; the page is
