@@ -1040,9 +1040,15 @@ class LessonChapterGroup {
       (!mm && chapterTitleEn.isNotEmpty) ? chapterTitleEn : chapterTitleMm;
 }
 
-/// Group lessons by chapter in pack/chapter order (so the Learn tab
-/// mirrors the exercise list); lessons whose chapterId matches no
-/// pack chapter are appended grouped by chapterId, never dropped.
+/// Group lessons by chapter in curriculum order: category order,
+/// then chapterId (chapter ids carry their number, e.g.
+/// "react-02-..." before "react-10-..."). Pack chapter order alone
+/// is NOT curriculum order — exercise packs only carry some
+/// chapters, so sorting by pack position would pull later
+/// chapters (react-06..09) ahead of lesson-only ones (react-02..05)
+/// and the free-30 rule would free the wrong lessons. Lessons
+/// whose chapterId matches no pack chapter are grouped by
+/// chapterId with their carried title, never dropped.
 List<LessonChapterGroup> groupLessonsByChapter(
   List<Lesson> lessons,
   List<ContentPack> packs,
@@ -1090,6 +1096,12 @@ List<LessonChapterGroup> groupLessonsByChapter(
       lessons: sorted,
     ));
   }
+  groups.sort((a, b) {
+    final ra = categoryRank(lessonCategoryId(a.lessons.first));
+    final rb = categoryRank(lessonCategoryId(b.lessons.first));
+    if (ra != rb) return ra.compareTo(rb);
+    return a.chapterId.compareTo(b.chapterId);
+  });
   return groups;
 }
 
