@@ -860,6 +860,563 @@
      "htmlForbidden": []
     }
    ]
+  },
+  {
+   "id": "vue-10-composables",
+   "titleMm": "Composables — ပြန်သုံးနိုင်သော Logic အထုပ်များ",
+   "titleEn": "vue-10-composables",
+   "exercises": [
+    {
+     "id": "vue-031",
+     "type": "predict",
+     "titleMm": "useCounter composable ရလဒ် ခန့်မှန်းရန်",
+     "titleEn": "Predict the useCounter composable",
+     "promptMm": "အောက်ပါ useCounter composable ကို preview ကြည့်ရင် ဘာပေါ်လာမလဲ ခန့်မှန်းပါ။ double က computed ဖြစ်တာကို သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict the counter and its double.",
+     "starterCode": "function useCounter(start) {\n  const count = ref(start);\n  const double = computed(() => count.value * 2);\n  const increase = () => { count.value += 1; };\n  return reactive({ count, double, increase });\n}\n\ncreateApp({\n  setup() {\n    const counter = useCounter(3);\n    return { counter };\n  },\n  template: `\n    <div>\n      <p>အရေအတွက်: {{ counter.count }}</p>\n      <p>နှစ်ဆ: {{ counter.double }}</p>\n      <button @click=\"counter.increase\">တိုးမည်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "function useCounter(start) {\n  const count = ref(start);\n  const double = computed(() => count.value * 2);\n  const increase = () => { count.value += 1; };\n  return reactive({ count, double, increase });\n}\n\ncreateApp({\n  setup() {\n    const counter = useCounter(3);\n    return { counter };\n  },\n  template: `\n    <div>\n      <p>အရေအတွက်: {{ counter.count }}</p>\n      <p>နှစ်ဆ: {{ counter.double }}</p>\n      <button @click=\"counter.increase\">တိုးမည်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "အရေအတွက်: 3\nနှစ်ဆ: 6\nတိုးမည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "useCounter(3) က count ကို 3 ကနေ စပါတယ်။",
+      "double က count ရဲ့ နှစ်ဆဖြစ်လို့ 6 ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true,
+     "htmlRequired": [
+      "useCounter(3)",
+      "counter.double"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-032",
+     "type": "fill",
+     "titleMm": "useLocalStorage သိမ်းရန် ဖြည့်ပါ",
+     "titleEn": "Fill in useLocalStorage saving",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ ဆိုင်နာမည် ပြောင်းတိုင်း localStorage မှာ JSON အဖြစ် သိမ်းရပြီး စတင်ချိန်မှာ ပြန်ဖတ်ရပါမယ်။ localStorage ကို try/catch ထဲမှာပဲ ထိရပါမယ်။",
+     "promptEn": "Fill in the blanks to save and load with useLocalStorage.",
+     "starterCode": "function useLocalStorage(key, defaultValue) {\n  let initial = defaultValue;\n  try {\n    const saved = localStorage.___(key);\n    if (saved !== null) initial = JSON.___(saved);\n  } catch (e) { /* ပုံမှန်တန်ဖိုးနဲ့ စမည် */ }\n  const value = ref(initial);\n  ___(value, (newValue) => {\n    try {\n      localStorage.___(key, JSON.___(newValue));\n    } catch (e) { /* သိမ်း၍ မရလည်း ဆက်သုံးနိုင်သည် */ }\n  });\n  return value;\n}\n\ncreateApp({\n  setup() {\n    const shopName = useLocalStorage(\"mm-shop\", \"ရွှေမိုး ဆိုင်\");\n    return { shopName };\n  },\n  template: `\n    <div>\n      <h2>{{ shopName }}</h2>\n      <p><label for=\"shop\">ဆိုင်နာမည်</label>\n        <input id=\"shop\" v-model=\"shopName\"></p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "function useLocalStorage(key, defaultValue) {\n  let initial = defaultValue;\n  try {\n    const saved = localStorage.getItem(key);\n    if (saved !== null) initial = JSON.parse(saved);\n  } catch (e) { /* ပုံမှန်တန်ဖိုးနဲ့ စမည် */ }\n  const value = ref(initial);\n  watch(value, (newValue) => {\n    try {\n      localStorage.setItem(key, JSON.stringify(newValue));\n    } catch (e) { /* သိမ်း၍ မရလည်း ဆက်သုံးနိုင်သည် */ }\n  });\n  return value;\n}\n\ncreateApp({\n  setup() {\n    const shopName = useLocalStorage(\"mm-shop\", \"ရွှေမိုး ဆိုင်\");\n    return { shopName };\n  },\n  template: `\n    <div>\n      <h2>{{ shopName }}</h2>\n      <p><label for=\"shop\">ဆိုင်နာမည်</label>\n        <input id=\"shop\" v-model=\"shopName\"></p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဖတ်တာက getItem၊ သိမ်းတာက setItem ပါ။",
+      "ပြောင်းတိုင်း သိမ်းဖို့ watch သုံးပြီး JSON ပြောင်းဖို့ parse နဲ့ stringify သုံးရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "localStorage.getItem(key)",
+      "watch(value",
+      "localStorage.setItem(key, JSON.stringify(newValue))"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-033",
+     "type": "fix",
+     "titleMm": "Debounce timer မရှင်းတာ ပြင်ရန်",
+     "titleEn": "Fix the debounce timer",
+     "promptMm": "စာရိုက်ရင် ရှာဖွေမှုက တန်ဖိုးဟောင်းနဲ့ ကြားထဲမှာ ထထပြောင်းနေပါတယ်။ timer အသစ် မစခင် အဟောင်းကို မဖျက်ထားလို့ပါ။ ပြင်ပါ။",
+     "promptEn": "The debounce fires with stale values. Fix the timer cleanup.",
+     "starterCode": "function useDebounce(source, delay) {\n  const debounced = ref(source.value);\n  let timer = null;\n  watch(source, (newValue) => {\n    timer = setTimeout(() => { debounced.value = newValue; }, delay);\n  });\n  return debounced;\n}\n\ncreateApp({\n  setup() {\n    const keyword = ref(\"\");\n    const searched = useDebounce(keyword, 400);\n    return { keyword, searched };\n  },\n  template: `\n    <div>\n      <p><label for=\"q\">ရှာရန်</label>\n        <input id=\"q\" v-model=\"keyword\"></p>\n      <p>ရိုက်နေတာ: \"{{ keyword }}\" | ရှာပြီးသား: \"{{ searched }}\"</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "function useDebounce(source, delay) {\n  const debounced = ref(source.value);\n  let timer = null;\n  watch(source, (newValue) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => { debounced.value = newValue; }, delay);\n  });\n  return debounced;\n}\n\ncreateApp({\n  setup() {\n    const keyword = ref(\"\");\n    const searched = useDebounce(keyword, 400);\n    return { keyword, searched };\n  },\n  template: `\n    <div>\n      <p><label for=\"q\">ရှာရန်</label>\n        <input id=\"q\" v-model=\"keyword\"></p>\n      <p>ရိုက်နေတာ: \"{{ keyword }}\" | ရှာပြီးသား: \"{{ searched }}\"</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "timer အသစ် မစခင် clearTimeout(timer) နဲ့ အဟောင်းကို ဖျက်ရပါတယ်။",
+      "ဒါမှ ဆက်တိုက်ရိုက်နေသရွေ့ နောက်ဆုံး timer တစ်ခုပဲ အလုပ်လုပ်ပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true,
+     "htmlRequired": [
+      "clearTimeout(timer);"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-034",
+     "type": "fill",
+     "titleMm": "usePagination slice ဖြည့်ပါ",
+     "titleEn": "Fill in pagination slicing",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ တစ်မျက်နှာ ၄ ခုစီ ပြပြီး စုစုပေါင်း စာမျက်နှာ အရေအတွက်ကို တွက်ရပါမယ်။",
+     "promptEn": "Fill in the blanks to paginate the list.",
+     "starterCode": "function usePagination(items, pageSize) {\n  const page = ref(1);\n  const totalPages = computed(() =>\n    Math.max(1, Math.___(items.value.length / pageSize)));\n  const pagedItems = computed(() => {\n    const start = (page.value - 1) * ___;\n    return items.value.___(start, start + pageSize);\n  });\n  const next = () => {\n    if (page.value < totalPages.value) page.value += 1;\n  };\n  const prev = () => {\n    if (page.value > 1) page.value -= 1;\n  };\n  return reactive({ page, totalPages, pagedItems, next, prev });\n}\n\ncreateApp({\n  setup() {\n    const drinks = ref([\n      \"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"သံပုရာရည်\", \"မန်ကျည်းရည်\",\n      \"အုန်းရည်\", \"ကြံရည်\", \"သရက်ရည်\", \"နာနတ်ရည်\",\n      \"ဖရဲရည်\", \"လိမ္မော်ရည်\",\n    ]);\n    const pager = usePagination(drinks, 4);\n    return { pager };\n  },\n  template: `\n    <div>\n      <ul>\n        <li v-for=\"name in pager.pagedItems\" :key=\"name\">{{ name }}</li>\n      </ul>\n      <p>\n        <button @click=\"pager.prev\">ရှေ့</button>\n        စာမျက်နှာ {{ pager.page }} / {{ pager.totalPages }}\n        <button @click=\"pager.next\">နောက်</button>\n      </p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "function usePagination(items, pageSize) {\n  const page = ref(1);\n  const totalPages = computed(() =>\n    Math.max(1, Math.ceil(items.value.length / pageSize)));\n  const pagedItems = computed(() => {\n    const start = (page.value - 1) * pageSize;\n    return items.value.slice(start, start + pageSize);\n  });\n  const next = () => {\n    if (page.value < totalPages.value) page.value += 1;\n  };\n  const prev = () => {\n    if (page.value > 1) page.value -= 1;\n  };\n  return reactive({ page, totalPages, pagedItems, next, prev });\n}\n\ncreateApp({\n  setup() {\n    const drinks = ref([\n      \"လက်ဖက်ရည်\", \"ကော်ဖီ\", \"သံပုရာရည်\", \"မန်ကျည်းရည်\",\n      \"အုန်းရည်\", \"ကြံရည်\", \"သရက်ရည်\", \"နာနတ်ရည်\",\n      \"ဖရဲရည်\", \"လိမ္မော်ရည်\",\n    ]);\n    const pager = usePagination(drinks, 4);\n    return { pager };\n  },\n  template: `\n    <div>\n      <ul>\n        <li v-for=\"name in pager.pagedItems\" :key=\"name\">{{ name }}</li>\n      </ul>\n      <p>\n        <button @click=\"pager.prev\">ရှေ့</button>\n        စာမျက်နှာ {{ pager.page }} / {{ pager.totalPages }}\n        <button @click=\"pager.next\">နောက်</button>\n      </p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာမျက်နှာ အရေအတွက်က Math.ceil နဲ့ အပေါ်ကို လုံးရပါတယ်။",
+      "စာရင်းဖြတ်ယူတာက slice(start, start + pageSize) ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "Math.ceil(items.value.length / pageSize)",
+      "items.value.slice(start, start + pageSize)"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-035",
+     "type": "project",
+     "titleMm": "useCart ဖြင့် ဆိုင်အသေး ဆောက်ရန်",
+     "titleEn": "Mini shop with useCart",
+     "promptMm": "useCart composable ကို ကိုယ်တိုင် ဆောက်ပါ — items၊ add၊ total၊ count ပါရပါမယ်။ ပစ္စည်း ၃ မျိုး ပြပြီး ထည့်တဲ့ ခလုတ်၊ ခြင်းတောင်း စာရင်းနဲ့ စုစုပေါင်း ပြရပါမယ်။ ရှိပြီးသား ပစ္စည်း ထပ်ထည့်ရင် qty ပဲ တိုးရပါမယ်။",
+     "promptEn": "Build a mini shop with a useCart composable.",
+     "starterCode": "function useCart() {\n  const items = ref([]);\n  // TODO: add, total, count ရေးပါ\n  return { items };\n}\n\ncreateApp({\n  setup() {\n    const products = [\n      { id: 1, name: \"လက်ဖက်ရည်\", price: 1200 },\n      { id: 2, name: \"မုန့်ဟင်းခါး\", price: 2500 },\n      { id: 3, name: \"အီကြာကွေး\", price: 800 },\n    ];\n    const cart = useCart();\n    return { products, cart };\n  },\n  template: `\n    <div>\n      <h2>မီနူး</h2>\n      <p v-for=\"p in products\" :key=\"p.id\">\n        {{ p.name }} — {{ p.price }} ကျပ်\n      </p>\n      <!-- TODO: ထည့်ခလုတ်၊ ခြင်းတောင်းစာရင်း၊ စုစုပေါင်း ထည့်ပါ -->\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "function useCart() {\n  const items = ref([]);\n  const add = (product) => {\n    const found = items.value.find((i) => i.id === product.id);\n    if (found) found.qty += 1;\n    else items.value.push({ ...product, qty: 1 });\n  };\n  const total = computed(() =>\n    items.value.reduce((sum, i) => sum + i.price * i.qty, 0));\n  const count = computed(() =>\n    items.value.reduce((sum, i) => sum + i.qty, 0));\n  return reactive({ items, add, total, count });\n}\n\ncreateApp({\n  setup() {\n    const products = [\n      { id: 1, name: \"လက်ဖက်ရည်\", price: 1200 },\n      { id: 2, name: \"မုန့်ဟင်းခါး\", price: 2500 },\n      { id: 3, name: \"အီကြာကွေး\", price: 800 },\n    ];\n    const cart = useCart();\n    return { products, cart };\n  },\n  template: `\n    <div>\n      <h2>မီနူး</h2>\n      <p v-for=\"p in products\" :key=\"p.id\">\n        {{ p.name }} — {{ p.price }} ကျပ်\n        <button @click=\"cart.add(p)\">ခြင်းထဲ ထည့်</button>\n      </p>\n      <h3>ခြင်းတောင်း ({{ cart.count }} ခု)</h3>\n      <p v-if=\"cart.items.length === 0\">ခြင်းတောင်း အလွတ် ဖြစ်နေပါသည်။</p>\n      <ul v-else>\n        <li v-for=\"i in cart.items\" :key=\"i.id\">\n          {{ i.name }} x {{ i.qty }} = {{ i.price * i.qty }} ကျပ်\n        </li>\n      </ul>\n      <p><strong>စုစုပေါင်း: {{ cart.total }} ကျပ်</strong></p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "add ထဲမှာ find နဲ့ ရှိပြီးသားလား စစ်ပြီး qty တိုးတာ ဒါမှမဟုတ် အသစ်ထည့်တာ လုပ်ရပါတယ်။",
+      "total နဲ့ count ကို computed နဲ့ reduce သုံးပြီး တွက်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true,
+     "htmlRequired": [
+      "function useCart()",
+      "cart.add(p)",
+      "cart.total"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "vue-11-sfc-patterns",
+   "titleMm": "SFC နှင့် Component ပုံစံများ အဆင့်မြင့်",
+   "titleEn": "vue-11-sfc-patterns",
+   "exercises": [
+    {
+     "id": "vue-036",
+     "type": "predict",
+     "titleMm": "Named slot fallback ခန့်မှန်းရန်",
+     "titleEn": "Predict named slot fallback",
+     "promptMm": "အောက်ပါ layout component ကို preview ကြည့်ရင် ဘာပေါ်လာမလဲ ခန့်မှန်းပါ။ footer slot ကို မိဘက မထည့်ထားတာကို သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict the layout with a missing footer slot.",
+     "starterCode": "const ShopLayout = {\n  template: `\n    <div>\n      <header><slot name=\"header\">ခေါင်းစဉ်</slot></header>\n      <main><slot>အကြောင်းအရာ</slot></main>\n      <footer><slot name=\"footer\">ကျေးဇူးတင်ပါသည်။</slot></footer>\n    </div>\n  `,\n};\n\ncreateApp({\n  components: { ShopLayout },\n  template: `\n    <div>\n      <ShopLayout>\n        <template #header>ရွှေမိုး ဆိုင်</template>\n        <p>ဒီနေ့ အထူး မီနူး ရှိပါသည်။</p>\n      </ShopLayout>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "const ShopLayout = {\n  template: `\n    <div>\n      <header><slot name=\"header\">ခေါင်းစဉ်</slot></header>\n      <main><slot>အကြောင်းအရာ</slot></main>\n      <footer><slot name=\"footer\">ကျေးဇူးတင်ပါသည်။</slot></footer>\n    </div>\n  `,\n};\n\ncreateApp({\n  components: { ShopLayout },\n  template: `\n    <div>\n      <ShopLayout>\n        <template #header>ရွှေမိုး ဆိုင်</template>\n        <p>ဒီနေ့ အထူး မီနူး ရှိပါသည်။</p>\n      </ShopLayout>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "ရွှေမိုး ဆိုင်\nဒီနေ့ အထူး မီနူး ရှိပါသည်။\nကျေးဇူးတင်ပါသည်။",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "header နဲ့ default slot က မိဘထည့်ထားတဲ့အတိုင်း ပေါ်ပါမယ်။",
+      "footer မထည့်ထားလို့ fallback စာ 'ကျေးဇူးတင်ပါသည်။' ပေါ်ပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true,
+     "htmlRequired": [
+      "#header",
+      "name=\"footer\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-037",
+     "type": "fill",
+     "titleMm": "Props နှင့် emit ဖြည့်ပါ",
+     "titleEn": "Fill in props and emit",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ MenuCard က name နဲ့ price props လက်ခံပြီး ခလုတ်နှိပ်ရင် add event ကို ပစ္စည်းအမည်နဲ့ ထုတ်ပေးရပါမယ်။ (.vue file မှာဆိုရင် defineProps/defineEmits နဲ့ ရေးရမှာ ဖြစ်ပါတယ်။)",
+     "promptEn": "Fill in the blanks for props and emit.",
+     "starterCode": "const MenuCard = {\n  props: {\n    name: { type: ___, required: true },\n    price: { type: ___, default: 0 },\n  },\n  emits: [___],\n  setup(props, { emit }) {\n    const add = () => emit(___, props.name);\n    return { add };\n  },\n  template: `\n    <div>\n      <strong>{{ name }}</strong> — {{ price }} ကျပ်\n      <button @click=\"add\">ထည့်မည်</button>\n    </div>\n  `,\n};\n\ncreateApp({\n  components: { MenuCard },\n  setup() {\n    const message = ref(\"မီနူး ရွေးပါ။\");\n    const onAdd = (name) => { message.value = name + \" ထည့်ပြီးပါပြီ။\"; };\n    return { message, onAdd };\n  },\n  template: `\n    <div>\n      <MenuCard name=\"လက်ဖက်ရည်\" :price=\"1200\" @add=\"onAdd\" />\n      <p>{{ message }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "const MenuCard = {\n  props: {\n    name: { type: String, required: true },\n    price: { type: Number, default: 0 },\n  },\n  emits: [\"add\"],\n  setup(props, { emit }) {\n    const add = () => emit(\"add\", props.name);\n    return { add };\n  },\n  template: `\n    <div>\n      <strong>{{ name }}</strong> — {{ price }} ကျပ်\n      <button @click=\"add\">ထည့်မည်</button>\n    </div>\n  `,\n};\n\ncreateApp({\n  components: { MenuCard },\n  setup() {\n    const message = ref(\"မီနူး ရွေးပါ။\");\n    const onAdd = (name) => { message.value = name + \" ထည့်ပြီးပါပြီ။\"; };\n    return { message, onAdd };\n  },\n  template: `\n    <div>\n      <MenuCard name=\"လက်ဖက်ရည်\" :price=\"1200\" @add=\"onAdd\" />\n      <p>{{ message }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "name က စာသားမို့ String၊ price က ကိန်းမို့ Number ပါ။",
+      "emit နာမည်က မိဘက နားထောင်တဲ့ @add နဲ့ တူရပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "type: String",
+      "type: Number",
+      "emits: [\"add\"]",
+      "emit(\"add\", props.name)"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-038",
+     "type": "fix",
+     "titleMm": "Fallthrough attrs ပျောက်တာ ပြင်ရန်",
+     "titleEn": "Fix fallthrough attrs",
+     "promptMm": "AppButton ကို disabled ပေးထားပေမဲ့ ခလုတ်က နှိပ်လို့ ရနေပါတယ်။ inheritAttrs: false ထားပြီး $attrs ကို ဘယ်မှာမှ မတင်ထားလို့ပါ။ ပြင်ပါ။",
+     "promptEn": "The disabled attribute is lost. Fix the attrs forwarding.",
+     "starterCode": "const AppButton = {\n  inheritAttrs: false,\n  props: { label: { type: String, required: true } },\n  template: `\n    <span style=\"display:inline-block; margin:4px;\">\n      <button style=\"padding:8px 16px; border-radius:8px;\">\n        {{ label }}\n      </button>\n    </span>\n  `,\n};\n\ncreateApp({\n  components: { AppButton },\n  setup() {\n    const message = ref(\"ခလုတ် နှိပ်ကြည့်ပါ။\");\n    return { message };\n  },\n  template: `\n    <div>\n      <AppButton label=\"ငွေသား\" @click=\"message = 'ငွေသား ရွေးလိုက်ပါပြီ။'\" />\n      <AppButton label=\"Wave Money\" disabled\n        @click=\"message = 'Wave Money ရွေးလိုက်ပါပြီ။'\" />\n      <p>{{ message }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "const AppButton = {\n  inheritAttrs: false,\n  props: { label: { type: String, required: true } },\n  template: `\n    <span style=\"display:inline-block; margin:4px;\">\n      <button v-bind=\"$attrs\"\n        style=\"padding:8px 16px; border-radius:8px;\">\n        {{ label }}\n      </button>\n    </span>\n  `,\n};\n\ncreateApp({\n  components: { AppButton },\n  setup() {\n    const message = ref(\"ခလုတ် နှိပ်ကြည့်ပါ။\");\n    return { message };\n  },\n  template: `\n    <div>\n      <AppButton label=\"ငွေသား\" @click=\"message = 'ငွေသား ရွေးလိုက်ပါပြီ။'\" />\n      <AppButton label=\"Wave Money\" disabled\n        @click=\"message = 'Wave Money ရွေးလိုက်ပါပြီ။'\" />\n      <p>{{ message }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အထဲက button ပေါ်မှာ v-bind=\"$attrs\" တင်ပေးရပါတယ်။",
+      "ဒါမှ disabled နဲ့ click listener က အထဲကခလုတ်ဆီ ရောက်ပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true,
+     "htmlRequired": [
+      "v-bind=\"$attrs\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-039",
+     "type": "fill",
+     "titleMm": "Dynamic component ဖြည့်ပါ",
+     "titleEn": "Fill in dynamic component",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ tab ခလုတ်တွေ နှိပ်ရင် component လဲပြရပြီး KeepAlive နဲ့ အခြေအနေ မပျောက်အောင် ထုပ်ထားရပါမယ်။",
+     "promptEn": "Fill in the blanks for the dynamic component tabs.",
+     "starterCode": "const OrderForm = {\n  setup() {\n    const customer = ref(\"\");\n    return { customer };\n  },\n  template: `\n    <div>\n      <p><label for=\"cust\">ဖောက်သည် အမည်</label>\n        <input id=\"cust\" v-model=\"customer\"></p>\n    </div>\n  `,\n};\nconst MenuList = {\n  template: `<p>လက်ဖက်ရည် 1200 ကျပ်၊ မုန့်ဟင်းခါး 2500 ကျပ်</p>`,\n};\n\ncreateApp({\n  components: { OrderForm, MenuList },\n  setup() {\n    const currentTab = ref(\"OrderForm\");\n    return { currentTab };\n  },\n  template: `\n    <div>\n      <p>\n        <button @click=\"currentTab = 'OrderForm'\">အော်ဒါ Form</button>\n        <button @click=\"currentTab = 'MenuList'\">မီနူး</button>\n      </p>\n      <___>\n        <component ___=\"currentTab\" />\n      </___>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "const OrderForm = {\n  setup() {\n    const customer = ref(\"\");\n    return { customer };\n  },\n  template: `\n    <div>\n      <p><label for=\"cust\">ဖောက်သည် အမည်</label>\n        <input id=\"cust\" v-model=\"customer\"></p>\n    </div>\n  `,\n};\nconst MenuList = {\n  template: `<p>လက်ဖက်ရည် 1200 ကျပ်၊ မုန့်ဟင်းခါး 2500 ကျပ်</p>`,\n};\n\ncreateApp({\n  components: { OrderForm, MenuList },\n  setup() {\n    const currentTab = ref(\"OrderForm\");\n    return { currentTab };\n  },\n  template: `\n    <div>\n      <p>\n        <button @click=\"currentTab = 'OrderForm'\">အော်ဒါ Form</button>\n        <button @click=\"currentTab = 'MenuList'\">မီနူး</button>\n      </p>\n      <KeepAlive>\n        <component :is=\"currentTab\" />\n      </KeepAlive>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "component လဲပြတာက <component :is=\"...\"> ပါ။",
+      "အခြေအနေ မပျောက်အောင် <KeepAlive> နဲ့ ထုပ်ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "<KeepAlive>",
+      "<component :is=\"currentTab\" />"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-040",
+     "type": "project",
+     "titleMm": "Layout နှင့် Modal ဆောက်ရန်",
+     "titleEn": "Layout with modal project",
+     "promptMm": "Named slot ပါတဲ့ layout component နဲ့ Teleport modal ကို ပေါင်းဆောက်ပါ။ layout မှာ header၊ default၊ footer slot ပါရပြီး modal က body သို့ Teleport လုပ်ကာ အတည်ပြုခလုတ် ပါရပါမယ်။",
+     "promptEn": "Build a layout with named slots and a Teleport modal.",
+     "starterCode": "const ShopLayout = {\n  template: `\n    <div>\n      <!-- TODO: header, default, footer slot ထည့်ပါ -->\n    </div>\n  `,\n};\n\ncreateApp({\n  components: { ShopLayout },\n  setup() {\n    const open = ref(false);\n    return { open };\n  },\n  template: `\n    <div>\n      <ShopLayout>\n        <template #header><strong>ရွှေမိုး ဆိုင်</strong></template>\n        <p>အော်ဒါ စုစုပေါင်း 4900 ကျပ်</p>\n      </ShopLayout>\n      <button @click=\"open = true\">အော်ဒါ တင်မည်</button>\n      <!-- TODO: Teleport modal ထည့်ပါ -->\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "const ShopLayout = {\n  template: `\n    <div style=\"border:1px solid #bbb; border-radius:10px;\n      padding:12px; margin:8px 0;\">\n      <header style=\"border-bottom:1px solid #ddd; padding-bottom:6px;\">\n        <slot name=\"header\">ဆိုင်ခေါင်းစဉ်</slot>\n      </header>\n      <main style=\"padding:8px 0;\">\n        <slot>အကြောင်းအရာ မရှိသေးပါ။</slot>\n      </main>\n      <footer style=\"border-top:1px solid #ddd; padding-top:6px;\">\n        <slot name=\"footer\">ကျေးဇူးတင်ပါသည်။</slot>\n      </footer>\n    </div>\n  `,\n};\n\ncreateApp({\n  components: { ShopLayout },\n  setup() {\n    const open = ref(false);\n    const message = ref(\"\");\n    const confirmOrder = () => {\n      message.value = \"အော်ဒါ အတည်ပြုပြီးပါပြီ။\";\n      open.value = false;\n    };\n    return { open, message, confirmOrder };\n  },\n  template: `\n    <div>\n      <ShopLayout>\n        <template #header><strong>ရွှေမိုး ဆိုင်</strong></template>\n        <p>အော်ဒါ စုစုပေါင်း 4900 ကျပ်</p>\n        <template #footer>ငွေသား သို့မဟုတ် KBZPay ဖြင့် ပေးနိုင်ပါသည်။</template>\n      </ShopLayout>\n      <button @click=\"open = true\">အော်ဒါ တင်မည်</button>\n      <p v-if=\"message\">{{ message }}</p>\n      <Teleport to=\"body\">\n        <div v-if=\"open\" @click.self=\"open = false\"\n          style=\"position:fixed; inset:0; background:rgba(0,0,0,0.5);\n            display:flex; align-items:center; justify-content:center;\">\n          <div role=\"dialog\" aria-modal=\"true\" aria-label=\"အတည်ပြုရန်\"\n            style=\"background:#fff; color:#111; border-radius:12px;\n              padding:20px; max-width:320px;\">\n            <h3>သေချာပါသလား။</h3>\n            <p>စုစုပေါင်း 4900 ကျပ် ကျသင့်ပါမည်။</p>\n            <button @click=\"confirmOrder\">အတည်ပြုမည်</button>\n            <button @click=\"open = false\">မလုပ်တော့ပါ</button>\n          </div>\n        </div>\n      </Teleport>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "slot တွေကို name=\"header\"၊ default၊ name=\"footer\" လို့ သတ်မှတ်ပါ။",
+      "modal ကို <Teleport to=\"body\"> နဲ့ ထုပ်ပြီး @click.self နဲ့ နောက်ခံနှိပ်ရင် ပိတ်အောင် လုပ်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true,
+     "htmlRequired": [
+      "name=\"header\"",
+      "name=\"footer\"",
+      "<Teleport to=\"body\">"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "vue-12-pinia-router-deep",
+   "titleMm": "Pinia နှင့် Router အနက်ရှိုင်း",
+   "titleEn": "vue-12-pinia-router-deep",
+   "exercises": [
+    {
+     "id": "vue-041",
+     "type": "predict",
+     "titleMm": "Store getter ရလဒ် ခန့်မှန်းရန်",
+     "titleEn": "Predict the store getter",
+     "promptMm": "အောက်ပါ store ကို preview ကြည့်ရင် ဘာပေါ်လာမလဲ ခန့်မှန်းပါ။ totalSales က getter (computed) ဖြစ်တာကို သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict the store total and order count.",
+     "starterCode": "const useSalesStore = () => {\n  const state = reactive({\n    sales: [\n      { id: 1, item: \"လက်ဖက်ရည်\", amount: 2400 },\n      { id: 2, item: \"မုန့်ဟင်းခါး\", amount: 2500 },\n      { id: 3, item: \"အီကြာကွေး\", amount: 800 },\n    ],\n  });\n  const totalSales = computed(() =>\n    state.sales.reduce((sum, s) => sum + s.amount, 0));\n  const orderCount = computed(() => state.sales.length);\n  return reactive({ state, totalSales, orderCount });\n};\n\ncreateApp({\n  setup() {\n    const store = useSalesStore();\n    return { store };\n  },\n  template: `\n    <div>\n      <p>အော်ဒါ: {{ store.orderCount }} ခု</p>\n      <p>စုစုပေါင်း: {{ store.totalSales }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "const useSalesStore = () => {\n  const state = reactive({\n    sales: [\n      { id: 1, item: \"လက်ဖက်ရည်\", amount: 2400 },\n      { id: 2, item: \"မုန့်ဟင်းခါး\", amount: 2500 },\n      { id: 3, item: \"အီကြာကွေး\", amount: 800 },\n    ],\n  });\n  const totalSales = computed(() =>\n    state.sales.reduce((sum, s) => sum + s.amount, 0));\n  const orderCount = computed(() => state.sales.length);\n  return reactive({ state, totalSales, orderCount });\n};\n\ncreateApp({\n  setup() {\n    const store = useSalesStore();\n    return { store };\n  },\n  template: `\n    <div>\n      <p>အော်ဒါ: {{ store.orderCount }} ခု</p>\n      <p>စုစုပေါင်း: {{ store.totalSales }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "အော်ဒါ: 3 ခု\nစုစုပေါင်း: 5700 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အော်ဒါ ၃ ခု ရှိပါတယ်။",
+      "2400 + 2500 + 800 = 5700 ကျပ် ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true,
+     "htmlRequired": [
+      "totalSales",
+      "orderCount"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-042",
+     "type": "fill",
+     "titleMm": "Store actions ဖြည့်ပါ",
+     "titleEn": "Fill in store actions",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ user store နဲ့ cart store သီးခြားစီ ဖြစ်ပြီး cart ရဲ့ add action နဲ့ total getter အလုပ်လုပ်ရပါမယ်။",
+     "promptEn": "Fill in the blanks for multiple stores.",
+     "starterCode": "function makeStore(factory) {\n  let instance = null;\n  return () => {\n    if (!instance) instance = reactive(factory());\n    return instance;\n  };\n}\nconst useUserStore = makeStore(() => {\n  const name = ref(\"ကိုအောင်\");\n  return { name };\n});\nconst useCartStore = makeStore(() => {\n  const items = ref([]);\n  const add = (item) => items.value.___(item);\n  const total = computed(() =>\n    items.value.___((sum, i) => sum + i.price, 0));\n  return { items, add, total };\n});\n\ncreateApp({\n  setup() {\n    const user = useUserStore();\n    const cart = useCartStore();\n    const addTea = () => cart.___({ name: \"လက်ဖက်ရည်\", price: 1200 });\n    return { user, cart, addTea };\n  },\n  template: `\n    <div>\n      <h2>{{ user.name }}</h2>\n      <p>ခြင်းတောင်း: {{ cart.items.length }} ခု —\n        စုစုပေါင်း {{ cart.total }} ကျပ်</p>\n      <button @click=\"addTea\">လက်ဖက်ရည် ထည့်မည်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "function makeStore(factory) {\n  let instance = null;\n  return () => {\n    if (!instance) instance = reactive(factory());\n    return instance;\n  };\n}\nconst useUserStore = makeStore(() => {\n  const name = ref(\"ကိုအောင်\");\n  return { name };\n});\nconst useCartStore = makeStore(() => {\n  const items = ref([]);\n  const add = (item) => items.value.push(item);\n  const total = computed(() =>\n    items.value.reduce((sum, i) => sum + i.price, 0));\n  return { items, add, total };\n});\n\ncreateApp({\n  setup() {\n    const user = useUserStore();\n    const cart = useCartStore();\n    const addTea = () => cart.add({ name: \"လက်ဖက်ရည်\", price: 1200 });\n    return { user, cart, addTea };\n  },\n  template: `\n    <div>\n      <h2>{{ user.name }}</h2>\n      <p>ခြင်းတောင်း: {{ cart.items.length }} ခု —\n        စုစုပေါင်း {{ cart.total }} ကျပ်</p>\n      <button @click=\"addTea\">လက်ဖက်ရည် ထည့်မည်</button>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စာရင်းထဲ ထည့်တာက push ပါ။",
+      "စုစုပေါင်း တွက်တာက reduce ဖြစ်ပြီး action ကို cart.add လို့ ခေါ်ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "items.value.push(item)",
+      "items.value.reduce(",
+      "cart.add("
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-043",
+     "type": "fix",
+     "titleMm": "Query page စာသားဖြစ်နေတာ ပြင်ရန်",
+     "titleEn": "Fix the query page type",
+     "promptMm": "နောက်မျက်နှာ ခလုတ် နှိပ်ရင် page က 1 ကနေ 11၊ 111 လို့ ဖြစ်သွားပါတယ်။ query က ရတဲ့ page က စာသားဖြစ်နေလို့ပါ။ ပြင်ပါ။",
+     "promptEn": "The page goes 1, 11, 111. Fix the query param type.",
+     "starterCode": "createApp({\n  setup() {\n    const url = ref(\"#/menu?cat=tea&page=1\");\n    const query = computed(() => {\n      const parts = url.value.split(\"?\");\n      return new URLSearchParams(parts[1] || \"\");\n    });\n    const cat = computed(() => query.value.get(\"cat\") || \"all\");\n    const page = computed(() => query.value.get(\"page\") || 1);\n    const nextPage = () => {\n      url.value = \"#/menu?cat=\" + cat.value + \"&page=\" + (page.value + 1);\n    };\n    return { url, cat, page, nextPage };\n  },\n  template: `\n    <div>\n      <p>URL: <code>{{ url }}</code></p>\n      <p>အမျိုးအစား: {{ cat }} | စာမျက်နှာ: {{ page }}</p>\n      <button @click=\"nextPage\">နောက်မျက်နှာ</button>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const url = ref(\"#/menu?cat=tea&page=1\");\n    const query = computed(() => {\n      const parts = url.value.split(\"?\");\n      return new URLSearchParams(parts[1] || \"\");\n    });\n    const cat = computed(() => query.value.get(\"cat\") || \"all\");\n    const page = computed(() => Number(query.value.get(\"page\") || 1));\n    const nextPage = () => {\n      url.value = \"#/menu?cat=\" + cat.value + \"&page=\" + (page.value + 1);\n    };\n    return { url, cat, page, nextPage };\n  },\n  template: `\n    <div>\n      <p>URL: <code>{{ url }}</code></p>\n      <p>အမျိုးအစား: {{ cat }} | စာမျက်နှာ: {{ page }}</p>\n      <button @click=\"nextPage\">နောက်မျက်နှာ</button>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "query က ရတာ အမြဲ စာသားဖြစ်လို့ Number(...) နဲ့ ပြောင်းရပါတယ်။",
+      "'1' + 1 က '11' ဖြစ်ပြီး 1 + 1 ကမှ 2 ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true,
+     "htmlRequired": [
+      "Number(query.value.get(\"page\")"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-044",
+     "type": "fill",
+     "titleMm": "Nested route breadcrumb ဖြည့်ပါ",
+     "titleEn": "Fill in nested route breadcrumb",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ ဘေးဘား ခလုတ်တွေ နှိပ်ရင် အလယ်အကြောင်းအရာနဲ့ breadcrumb ပြောင်းရပြီး layout က အတိုင်း ကျန်နေရပါမယ်။",
+     "promptEn": "Fill in the blanks for the nested layout.",
+     "starterCode": "createApp({\n  setup() {\n    const path = ref(\"/admin/orders\");\n    const pages = {\n      \"/admin/orders\": { title: \"အော်ဒါများ\", body: \"အော်ဒါ #101 — 4900 ကျပ်\" },\n      \"/admin/products\": { title: \"ပစ္စည်းများ\", body: \"လက်ဖက်ခြောက် — လက်ကျန် 12\" },\n      \"/admin/settings\": { title: \"ဆက်တင်\", body: \"ဆိုင်နာမည်: ရွှေမိုး ဆိုင်\" },\n    };\n    const current = computed(() => pages[___]);\n    const breadcrumb = computed(() =>\n      [\"ပင်မ\", \"စီမံခန့်ခွဲမှု\", current.value.___].___(\" / \"));\n    const nav = [\n      { path: \"/admin/orders\", label: \"အော်ဒါများ\" },\n      { path: \"/admin/products\", label: \"ပစ္စည်းများ\" },\n      { path: \"/admin/settings\", label: \"ဆက်တင်\" },\n    ];\n    return { path, current, breadcrumb, nav };\n  },\n  template: `\n    <div>\n      <header>\n        <strong>ရွှေမိုး ဆိုင် — စီမံခန့်ခွဲမှု</strong>\n        <div>{{ breadcrumb }}</div>\n      </header>\n      <nav>\n        <button v-for=\"item in nav\" :key=\"item.path\"\n          @click=\"path = ___\">{{ item.label }}</button>\n      </nav>\n      <main>\n        <h3>{{ current.title }}</h3>\n        <p>{{ current.body }}</p>\n      </main>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const path = ref(\"/admin/orders\");\n    const pages = {\n      \"/admin/orders\": { title: \"အော်ဒါများ\", body: \"အော်ဒါ #101 — 4900 ကျပ်\" },\n      \"/admin/products\": { title: \"ပစ္စည်းများ\", body: \"လက်ဖက်ခြောက် — လက်ကျန် 12\" },\n      \"/admin/settings\": { title: \"ဆက်တင်\", body: \"ဆိုင်နာမည်: ရွှေမိုး ဆိုင်\" },\n    };\n    const current = computed(() => pages[path.value]);\n    const breadcrumb = computed(() =>\n      [\"ပင်မ\", \"စီမံခန့်ခွဲမှု\", current.value.title].join(\" / \"));\n    const nav = [\n      { path: \"/admin/orders\", label: \"အော်ဒါများ\" },\n      { path: \"/admin/products\", label: \"ပစ္စည်းများ\" },\n      { path: \"/admin/settings\", label: \"ဆက်တင်\" },\n    ];\n    return { path, current, breadcrumb, nav };\n  },\n  template: `\n    <div>\n      <header>\n        <strong>ရွှေမိုး ဆိုင် — စီမံခန့်ခွဲမှု</strong>\n        <div>{{ breadcrumb }}</div>\n      </header>\n      <nav>\n        <button v-for=\"item in nav\" :key=\"item.path\"\n          @click=\"path = item.path\">{{ item.label }}</button>\n      </nav>\n      <main>\n        <h3>{{ current.title }}</h3>\n        <p>{{ current.body }}</p>\n      </main>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လက်ရှိ စာမျက်နှာက pages[path.value] ပါ — script ထဲမှာ .value လိုပါတယ်။",
+      "breadcrumb က join(' / ') နဲ့ ဆက်ပြီး ခလုတ်က path = item.path လို့ ထားရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "pages[path.value]",
+      "current.value.title",
+      "path = item.path"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-045",
+     "type": "project",
+     "titleMm": "404 နှင့် redirect ပါသော router ဆောက်ရန်",
+     "titleEn": "Router with 404 and redirect",
+     "promptMm": "စာမျက်နှာ ၃ ခု (ပင်မ၊ မီနူး၊ အကြောင်း)၊ လမ်းကြောင်းဟောင်း /old-menu ကနေ /menu သို့ redirect၊ မရှိတဲ့ လမ်းကြောင်းအတွက် 404 စာမျက်နှာ ပါတဲ့ router အသေး ဆောက်ပါ။",
+     "promptEn": "Build a mini router with 404 and redirect handling.",
+     "starterCode": "createApp({\n  setup() {\n    const routes = {\n      \"/\": { title: \"ပင်မ စာမျက်နှာ\", body: \"ရွှေမိုး ဆိုင်မှ ကြိုဆိုပါသည်။\" },\n      \"/menu\": { title: \"မီနူး\", body: \"လက်ဖက်ရည် 1200 ကျပ်။\" },\n      \"/about\": { title: \"အကြောင်း\", body: \"၂၀၂၀ ခုနှစ်ကတည်းက ဖွင့်ထားပါသည်။\" },\n    };\n    const path = ref(\"/\");\n    // TODO: redirects နဲ့ navigate function ရေးပါ\n    const page = computed(() => routes[path.value] || null);\n    return { path, page };\n  },\n  template: `\n    <div>\n      <!-- TODO: လမ်းညွှန်ခလုတ်များ၊ စာမျက်နှာ၊ 404 ထည့်ပါ -->\n      <p>လက်ရှိ လမ်းကြောင်း: {{ path }}</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const routes = {\n      \"/\": { title: \"ပင်မ စာမျက်နှာ\", body: \"ရွှေမိုး ဆိုင်မှ ကြိုဆိုပါသည်။\" },\n      \"/menu\": { title: \"မီနူး\", body: \"လက်ဖက်ရည် 1200 ကျပ်။\" },\n      \"/about\": { title: \"အကြောင်း\", body: \"၂၀၂၀ ခုနှစ်ကတည်းက ဖွင့်ထားပါသည်။\" },\n    };\n    const redirects = { \"/old-menu\": \"/menu\", \"/home\": \"/\" };\n    const path = ref(\"/\");\n    const notice = ref(\"\");\n    const navigate = (target) => {\n      if (redirects[target]) {\n        notice.value = target + \" မှ \" + redirects[target] +\n          \" သို့ လွှဲလိုက်ပါသည်။\";\n        path.value = redirects[target];\n      } else {\n        notice.value = \"\";\n        path.value = target;\n      }\n    };\n    const page = computed(() => routes[path.value] || null);\n    return { path, page, notice, navigate };\n  },\n  template: `\n    <div>\n      <nav>\n        <button @click=\"navigate('/')\">ပင်မ</button>\n        <button @click=\"navigate('/menu')\">မီနူး</button>\n        <button @click=\"navigate('/about')\">အကြောင်း</button>\n        <button @click=\"navigate('/old-menu')\">မီနူးအဟောင်း link</button>\n        <button @click=\"navigate('/xyz')\">မရှိတဲ့ စာမျက်နှာ</button>\n      </nav>\n      <p v-if=\"notice\">{{ notice }}</p>\n      <main v-if=\"page\">\n        <h2>{{ page.title }}</h2>\n        <p>{{ page.body }}</p>\n      </main>\n      <main v-else>\n        <h2>404 — စာမျက်နှာ မတွေ့ပါ</h2>\n        <p><code>{{ path }}</code> ဆိုတဲ့ စာမျက်နှာ မရှိပါ။</p>\n        <button @click=\"navigate('/')\">ပင်မသို့ ပြန်သွားမည်</button>\n      </main>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "navigate က အရင် redirects ထဲမှာ ရှိမရှိ စစ်ပြီး ရှိရင် လမ်းကြောင်းအသစ်သို့ လွှဲရပါတယ်။",
+      "page က null ဖြစ်ရင် 404 ပြပြီး ပင်မသို့ ပြန်သွားတဲ့ ခလုတ် ထည့်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true,
+     "htmlRequired": [
+      "redirects",
+      "navigate",
+      "404"
+     ],
+     "htmlForbidden": []
+    }
+   ]
+  },
+  {
+   "id": "vue-15-capstone-pos",
+   "titleMm": "Capstone POS — ဆိုင်အရောင်း စနစ် အပြည့်အစုံ",
+   "titleEn": "vue-15-capstone-pos",
+   "exercises": [
+    {
+     "id": "vue-046",
+     "type": "predict",
+     "titleMm": "POS ဘောင်ချာ စုစုပေါင်း ခန့်မှန်းရန်",
+     "titleEn": "Predict the POS receipt total",
+     "promptMm": "အောက်ပါ ဘောင်ချာကို preview ကြည့်ရင် ဘာပေါ်လာမလဲ ခန့်မှန်းပါ။ လျှော့ဈေး 10% ကို အရင်နှုတ်ပြီးမှ အခွန် 5% တွက်တာကို သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict the receipt totals with discount and tax.",
+     "starterCode": "createApp({\n  setup() {\n    const cart = ref([\n      { id: 1, name: \"လက်ဖက်ရည်\", price: 1200, qty: 2 },\n      { id: 2, name: \"မုန့်ဟင်းခါး\", price: 2500, qty: 1 },\n    ]);\n    const subtotal = computed(() =>\n      cart.value.reduce((sum, i) => sum + i.price * i.qty, 0));\n    const discount = computed(() => Math.round(subtotal.value * 0.10));\n    const tax = computed(() =>\n      Math.round((subtotal.value - discount.value) * 0.05));\n    const grandTotal = computed(() =>\n      subtotal.value - discount.value + tax.value);\n    return { subtotal, discount, tax, grandTotal };\n  },\n  template: `\n    <div>\n      <p>ပစ္စည်းစုစုပေါင်း: {{ subtotal }} ကျပ်</p>\n      <p>လျှော့ဈေး: −{{ discount }} ကျပ်</p>\n      <p>အခွန်: {{ tax }} ကျပ်</p>\n      <p>ကျသင့်ငွေ: {{ grandTotal }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const cart = ref([\n      { id: 1, name: \"လက်ဖက်ရည်\", price: 1200, qty: 2 },\n      { id: 2, name: \"မုန့်ဟင်းခါး\", price: 2500, qty: 1 },\n    ]);\n    const subtotal = computed(() =>\n      cart.value.reduce((sum, i) => sum + i.price * i.qty, 0));\n    const discount = computed(() => Math.round(subtotal.value * 0.10));\n    const tax = computed(() =>\n      Math.round((subtotal.value - discount.value) * 0.05));\n    const grandTotal = computed(() =>\n      subtotal.value - discount.value + tax.value);\n    return { subtotal, discount, tax, grandTotal };\n  },\n  template: `\n    <div>\n      <p>ပစ္စည်းစုစုပေါင်း: {{ subtotal }} ကျပ်</p>\n      <p>လျှော့ဈေး: −{{ discount }} ကျပ်</p>\n      <p>အခွန်: {{ tax }} ကျပ်</p>\n      <p>ကျသင့်ငွေ: {{ grandTotal }} ကျပ်</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "ပစ္စည်းစုစုပေါင်း: 4900 ကျပ်\nလျှော့ဈေး: −490 ကျပ်\nအခွန်: 221 ကျပ်\nကျသင့်ငွေ: 4631 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "subtotal က 2400 + 2500 = 4900 ပါ။ လျှော့ဈေး 10% က 490 ဖြစ်ပါတယ်။",
+      "အခွန်က (4900 − 490) × 5% = 220.5 ကို round လုပ်လို့ 221 ဖြစ်ပြီး ကျသင့်ငွေ 4631 ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "pro": true,
+     "htmlRequired": [
+      "subtotal",
+      "grandTotal"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-047",
+     "type": "fill",
+     "titleMm": "Stock နုတ်ရန် ဖြည့်ပါ",
+     "titleEn": "Fill in stock deduction",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ ငွေရှင်းလိုက်ရင် ခြင်းထဲက ပစ္စည်းတိုင်းအတွက် လက်ကျန် နုတ်ပြီး ခြင်းကို ရှင်းရပါမယ်။",
+     "promptEn": "Fill in the blanks to deduct stock on checkout.",
+     "starterCode": "createApp({\n  setup() {\n    const products = ref([\n      { id: 1, name: \"လက်ဖက်ခြောက်\", price: 5000, stock: 8 },\n      { id: 2, name: \"နို့ဆီ\", price: 3500, stock: 3 },\n    ]);\n    const cart = ref([\n      { id: 1, name: \"လက်ဖက်ခြောက်\", price: 5000, qty: 2 },\n      { id: 2, name: \"နို့ဆီ\", price: 3500, qty: 1 },\n    ]);\n    const message = ref(\"\");\n    const total = computed(() =>\n      cart.value.reduce((sum, i) => sum + i.price * i.qty, 0));\n    const checkout = () => {\n      cart.value.___((item) => {\n        const product = products.value.___((p) => p.id === item.id);\n        if (product) product.stock -= ___;\n      });\n      message.value = \"ရောင်းပြီးပါပြီ — \" + total.value + \" ကျပ်။\";\n      cart.value = ___;\n    };\n    return { products, cart, message, total, checkout };\n  },\n  template: `\n    <div>\n      <p v-for=\"p in products\" :key=\"p.id\">\n        {{ p.name }} — လက်ကျန် {{ p.stock }}\n      </p>\n      <p v-if=\"message\">{{ message }}</p>\n      <p><strong>စုစုပေါင်း: {{ total }} ကျပ်</strong>\n        <button @click=\"checkout\" :disabled=\"cart.length === 0\">\n          ငွေရှင်းမည်</button></p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const products = ref([\n      { id: 1, name: \"လက်ဖက်ခြောက်\", price: 5000, stock: 8 },\n      { id: 2, name: \"နို့ဆီ\", price: 3500, stock: 3 },\n    ]);\n    const cart = ref([\n      { id: 1, name: \"လက်ဖက်ခြောက်\", price: 5000, qty: 2 },\n      { id: 2, name: \"နို့ဆီ\", price: 3500, qty: 1 },\n    ]);\n    const message = ref(\"\");\n    const total = computed(() =>\n      cart.value.reduce((sum, i) => sum + i.price * i.qty, 0));\n    const checkout = () => {\n      cart.value.forEach((item) => {\n        const product = products.value.find((p) => p.id === item.id);\n        if (product) product.stock -= item.qty;\n      });\n      message.value = \"ရောင်းပြီးပါပြီ — \" + total.value + \" ကျပ်။\";\n      cart.value = [];\n    };\n    return { products, cart, message, total, checkout };\n  },\n  template: `\n    <div>\n      <p v-for=\"p in products\" :key=\"p.id\">\n        {{ p.name }} — လက်ကျန် {{ p.stock }}\n      </p>\n      <p v-if=\"message\">{{ message }}</p>\n      <p><strong>စုစုပေါင်း: {{ total }} ကျပ်</strong>\n        <button @click=\"checkout\" :disabled=\"cart.length === 0\">\n          ငွေရှင်းမည်</button></p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ခြင်းထဲက တစ်ခုချင်းစီကို forEach နဲ့ လှည့်ပြီး find နဲ့ ပစ္စည်း ရှာရပါတယ်။",
+      "stock ကနေ qty ကို -= နဲ့ နုတ်ပြီး ခြင်းကို [] နဲ့ ရှင်းရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "cart.value.forEach(",
+      "products.value.find(",
+      "product.stock -= item.qty",
+      "cart.value = []"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-048",
+     "type": "fix",
+     "titleMm": "အရေအတွက် အနုတ်ဖြစ်တာ ပြင်ရန်",
+     "titleEn": "Fix negative quantity",
+     "promptMm": "အရေအတွက် လျှော့တဲ့ ခလုတ်ကို ဆက်နှိပ်ရင် qty က အနုတ်ကိန်း ဖြစ်သွားပြီး စုစုပေါင်းပါ မှားသွားပါတယ်။ qty ၀ ရောက်ရင် ခြင်းထဲက ဖျက်အောင် ပြင်ပါ။",
+     "promptEn": "Quantity goes negative. Fix the removal at zero.",
+     "starterCode": "createApp({\n  setup() {\n    const cart = ref([\n      { id: 1, name: \"လက်ဖက်ရည်\", price: 1200, qty: 2 },\n      { id: 2, name: \"မုန့်ဟင်းခါး\", price: 2500, qty: 1 },\n    ]);\n    const changeQty = (item, delta) => {\n      item.qty += delta;\n    };\n    const total = computed(() =>\n      cart.value.reduce((sum, i) => sum + i.price * i.qty, 0));\n    return { cart, changeQty, total };\n  },\n  template: `\n    <div>\n      <ul>\n        <li v-for=\"i in cart\" :key=\"i.id\">\n          {{ i.name }} x {{ i.qty }} = {{ i.price * i.qty }} ကျပ်\n          <button @click=\"changeQty(i, -1)\">−</button>\n          <button @click=\"changeQty(i, 1)\">+</button>\n        </li>\n      </ul>\n      <p><strong>စုစုပေါင်း: {{ total }} ကျပ်</strong></p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const cart = ref([\n      { id: 1, name: \"လက်ဖက်ရည်\", price: 1200, qty: 2 },\n      { id: 2, name: \"မုန့်ဟင်းခါး\", price: 2500, qty: 1 },\n    ]);\n    const changeQty = (item, delta) => {\n      item.qty += delta;\n      if (item.qty <= 0) {\n        cart.value = cart.value.filter((i) => i.id !== item.id);\n      }\n    };\n    const total = computed(() =>\n      cart.value.reduce((sum, i) => sum + i.price * i.qty, 0));\n    return { cart, changeQty, total };\n  },\n  template: `\n    <div>\n      <ul>\n        <li v-for=\"i in cart\" :key=\"i.id\">\n          {{ i.name }} x {{ i.qty }} = {{ i.price * i.qty }} ကျပ်\n          <button @click=\"changeQty(i, -1)\">−</button>\n          <button @click=\"changeQty(i, 1)\">+</button>\n        </li>\n      </ul>\n      <p><strong>စုစုပေါင်း: {{ total }} ကျပ်</strong></p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "qty ပြင်ပြီးတိုင်း ၀ အောက် ရောက်မရောက် စစ်ရပါတယ်။",
+      "၀ ရောက်ရင် filter နဲ့ အဲဒီပစ္စည်းကို ခြင်းထဲက ဖျက်ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "pro": true,
+     "htmlRequired": [
+      "if (item.qty <= 0)",
+      "filter((i) => i.id !== item.id)"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-049",
+     "type": "fill",
+     "titleMm": "နေ့စဉ် အစီရင်ခံစာ ဖြည့်ပါ",
+     "titleEn": "Fill in the daily report",
+     "promptMm": "___ နေရာတွေကို ဖြည့်ပါ။ ဒီနေ့ စုစုပေါင်း အရောင်းနဲ့ အရောင်းရဆုံး ပစ္စည်းကို အရောင်းမှတ်တမ်းကနေ တွက်ရပါမယ်။",
+     "promptEn": "Fill in the blanks for the daily sales report.",
+     "starterCode": "createApp({\n  setup() {\n    const sales = ref([\n      { id: 1, item: \"လက်ဖက်ရည်\", qty: 2, amount: 2400 },\n      { id: 2, item: \"မုန့်ဟင်းခါး\", qty: 1, amount: 2500 },\n      { id: 3, item: \"လက်ဖက်ရည်\", qty: 3, amount: 3600 },\n      { id: 4, item: \"ရှမ်းခေါက်ဆွဲ\", qty: 2, amount: 6000 },\n    ]);\n    const totalSales = computed(() =>\n      sales.value.___((sum, s) => sum + s.amount, 0));\n    const bestSeller = computed(() => {\n      const counts = {};\n      sales.value.___((s) => {\n        counts[s.item] = (counts[s.item] || 0) + s.___;\n      });\n      let best = null;\n      Object.___(counts).forEach(([item, qty]) => {\n        if (!best || qty > best.qty) best = { item, qty };\n      });\n      return best;\n    });\n    return { sales, totalSales, bestSeller };\n  },\n  template: `\n    <div>\n      <h2>ဒီနေ့ အရောင်း အစီရင်ခံစာ</h2>\n      <p>အော်ဒါ {{ sales.length }} ခု —\n        စုစုပေါင်း <strong>{{ totalSales }} ကျပ်</strong></p>\n      <p v-if=\"bestSeller\">\n        အရောင်းရဆုံး: <strong>{{ bestSeller.item }}</strong>\n        ({{ bestSeller.qty }} ခု)</p>\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const sales = ref([\n      { id: 1, item: \"လက်ဖက်ရည်\", qty: 2, amount: 2400 },\n      { id: 2, item: \"မုန့်ဟင်းခါး\", qty: 1, amount: 2500 },\n      { id: 3, item: \"လက်ဖက်ရည်\", qty: 3, amount: 3600 },\n      { id: 4, item: \"ရှမ်းခေါက်ဆွဲ\", qty: 2, amount: 6000 },\n    ]);\n    const totalSales = computed(() =>\n      sales.value.reduce((sum, s) => sum + s.amount, 0));\n    const bestSeller = computed(() => {\n      const counts = {};\n      sales.value.forEach((s) => {\n        counts[s.item] = (counts[s.item] || 0) + s.qty;\n      });\n      let best = null;\n      Object.entries(counts).forEach(([item, qty]) => {\n        if (!best || qty > best.qty) best = { item, qty };\n      });\n      return best;\n    });\n    return { sales, totalSales, bestSeller };\n  },\n  template: `\n    <div>\n      <h2>ဒီနေ့ အရောင်း အစီရင်ခံစာ</h2>\n      <p>အော်ဒါ {{ sales.length }} ခု —\n        စုစုပေါင်း <strong>{{ totalSales }} ကျပ်</strong></p>\n      <p v-if=\"bestSeller\">\n        အရောင်းရဆုံး: <strong>{{ bestSeller.item }}</strong>\n        ({{ bestSeller.qty }} ခု)</p>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "စုစုပေါင်းက reduce နဲ့ ပေါင်းရပါတယ်။",
+      "ပစ္စည်းအလိုက် qty စုပြီး Object.entries နဲ့ အများဆုံး ရှာရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "pro": true,
+     "htmlRequired": [
+      "sales.value.reduce(",
+      "Object.entries(counts)"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vue-050",
+     "type": "project",
+     "titleMm": "POS အပြည့်အစုံ ဆောက်ရန်",
+     "titleEn": "Full POS project",
+     "promptMm": "POS အပြည့်အစုံ ဆောက်ပါ — ပစ္စည်းကွက် (stock ပါ)၊ ခြင်းတောင်း၊ လျှော့ဈေး ရွေးချယ်မှု၊ ငွေပေးချေမှု နည်းလမ်း (ငွေသား/KBZPay/Wave Money)၊ ငွေရှင်းရင် stock နုတ်ပြီး ဘောင်ချာ ပြကာ ဒီနေ့ အရောင်း စုစုပေါင်း ပြရပါမယ်။",
+     "promptEn": "Build the full POS with grid, cart, discount, payment, receipt and daily total.",
+     "starterCode": "createApp({\n  setup() {\n    const products = ref([\n      { id: 1, name: \"လက်ဖက်ရည်\", price: 1200, stock: 30 },\n      { id: 2, name: \"မုန့်ဟင်းခါး\", price: 2500, stock: 12 },\n      { id: 3, name: \"ရှမ်းခေါက်ဆွဲ\", price: 3000, stock: 10 },\n      { id: 4, name: \"အီကြာကွေး\", price: 800, stock: 25 },\n    ]);\n    const cart = ref([]);\n    // TODO: discount, payment, sales, add, totals, checkout ရေးပါ\n    return { products, cart };\n  },\n  template: `\n    <div>\n      <h2>ရွှေမိုး POS</h2>\n      <p v-for=\"p in products\" :key=\"p.id\">\n        {{ p.name }} — {{ p.price }} ကျပ် | လက်ကျန် {{ p.stock }}\n      </p>\n      <!-- TODO: ပစ္စည်းကွက်၊ ခြင်းတောင်း၊ လျှော့ဈေး၊ ငွေပေးချေမှု၊\n        ငွေရှင်းခလုတ်၊ ဘောင်ချာ၊ ဒီနေ့ စုစုပေါင်း ထည့်ပါ -->\n    </div>\n  `,\n}).mount('#app');",
+     "solutionCode": "createApp({\n  setup() {\n    const products = ref([\n      { id: 1, name: \"လက်ဖက်ရည်\", price: 1200, stock: 30 },\n      { id: 2, name: \"မုန့်ဟင်းခါး\", price: 2500, stock: 12 },\n      { id: 3, name: \"ရှမ်းခေါက်ဆွဲ\", price: 3000, stock: 10 },\n      { id: 4, name: \"အီကြာကွေး\", price: 800, stock: 25 },\n    ]);\n    const cart = ref([]);\n    const discountPercent = ref(0);\n    const payment = ref(\"cash\");\n    const sales = ref([]);\n    const lastReceipt = ref(null);\n    let nextSaleId = 1;\n    const add = (product) => {\n      const found = cart.value.find((i) => i.id === product.id);\n      const inCartQty = found ? found.qty : 0;\n      if (inCartQty >= product.stock) return;\n      if (found) found.qty += 1;\n      else cart.value.push({ ...product, qty: 1 });\n    };\n    const subtotal = computed(() =>\n      cart.value.reduce((sum, i) => sum + i.price * i.qty, 0));\n    const discountAmount = computed(() =>\n      Math.round(subtotal.value * discountPercent.value / 100));\n    const grandTotal = computed(() =>\n      subtotal.value - discountAmount.value);\n    const todayTotal = computed(() =>\n      sales.value.reduce((sum, s) => sum + s.amount, 0));\n    const paymentLabel = { cash: \"ငွေသား\", kbzpay: \"KBZPay\", wave: \"Wave Money\" };\n    const checkout = () => {\n      if (cart.value.length === 0) return;\n      cart.value.forEach((item) => {\n        const product = products.value.find((p) => p.id === item.id);\n        if (product) product.stock -= item.qty;\n      });\n      const sale = {\n        id: nextSaleId++,\n        lines: cart.value.map((i) => ({ ...i })),\n        discount: discountAmount.value,\n        amount: grandTotal.value,\n        payment: payment.value,\n      };\n      sales.value.push(sale);\n      lastReceipt.value = sale;\n      cart.value = [];\n      discountPercent.value = 0;\n    };\n    return {\n      products, cart, discountPercent, payment, sales, lastReceipt,\n      add, subtotal, discountAmount, grandTotal, todayTotal,\n      paymentLabel, checkout,\n    };\n  },\n  template: `\n    <div>\n      <h2>ရွှေမိုး POS</h2>\n      <p>ဒီနေ့ အရောင်း: {{ sales.length }} အော်ဒါ —\n        <strong>{{ todayTotal }} ကျပ်</strong></p>\n      <div style=\"display:flex; flex-wrap:wrap; gap:8px;\">\n        <button v-for=\"p in products\" :key=\"p.id\" @click=\"add(p)\"\n          :disabled=\"p.stock === 0\"\n          style=\"padding:12px; border-radius:10px; min-width:120px;\">\n          <strong>{{ p.name }}</strong><br>\n          {{ p.price }} ကျပ် | လက်ကျန် {{ p.stock }}\n        </button>\n      </div>\n      <h3>ခြင်းတောင်း</h3>\n      <p v-if=\"cart.length === 0\">ပစ္စည်း ရွေးပါ။</p>\n      <ul v-else>\n        <li v-for=\"i in cart\" :key=\"i.id\">\n          {{ i.name }} x {{ i.qty }} = {{ i.price * i.qty }} ကျပ်\n        </li>\n      </ul>\n      <p>\n        <label for=\"disc\">လျှော့ဈေး</label>\n        <select id=\"disc\" v-model.number=\"discountPercent\">\n          <option :value=\"0\">မရှိ</option>\n          <option :value=\"5\">5%</option>\n          <option :value=\"10\">10%</option>\n        </select>\n        <label for=\"pay\">ငွေပေးချေမှု</label>\n        <select id=\"pay\" v-model=\"payment\">\n          <option value=\"cash\">ငွေသား</option>\n          <option value=\"kbzpay\">KBZPay</option>\n          <option value=\"wave\">Wave Money</option>\n        </select>\n      </p>\n      <p>ပစ္စည်းစုစုပေါင်း: {{ subtotal }} ကျပ်\n        <span v-if=\"discountAmount > 0\">\n          | လျှော့ဈေး: −{{ discountAmount }} ကျပ်</span></p>\n      <p><strong>ကျသင့်ငွေ: {{ grandTotal }} ကျပ်</strong>\n        <button @click=\"checkout\" :disabled=\"cart.length === 0\">\n          ငွေရှင်းမည်</button></p>\n      <div v-if=\"lastReceipt\"\n        style=\"border:1px dashed #888; padding:12px; border-radius:8px;\">\n        <h3>နောက်ဆုံး ဘောင်ချာ #{{ lastReceipt.id }}</h3>\n        <p v-for=\"line in lastReceipt.lines\" :key=\"line.id\">\n          {{ line.name }} x {{ line.qty }} =\n          {{ line.price * line.qty }} ကျပ်</p>\n        <p v-if=\"lastReceipt.discount > 0\">\n          လျှော့ဈေး: −{{ lastReceipt.discount }} ကျပ်</p>\n        <p><strong>စုစုပေါင်း: {{ lastReceipt.amount }} ကျပ်</strong>\n          ({{ paymentLabel[lastReceipt.payment] }})</p>\n      </div>\n    </div>\n  `,\n}).mount('#app');",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "checkout မှာ stock နုတ်၊ မှတ်တမ်း ထည့်၊ ဘောင်ချာ သိမ်း၊ ခြင်းရှင်း — လေးဆင့်လုံး ပါရပါတယ်။",
+      "စုစုပေါင်းတွေကို computed နဲ့ တွက်ပြီး လျှော့ဈေးကို subtotal ကနေ နှုတ်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "pro": true,
+     "htmlRequired": [
+      "checkout",
+      "product.stock -= item.qty",
+      "grandTotal",
+      "todayTotal"
+     ],
+     "htmlForbidden": []
+    }
+   ]
   }
  ]
 }

@@ -3520,6 +3520,687 @@
      "pro": true
     }
    ]
+  },
+  {
+   "id": "sql-09-advanced",
+   "titleMm": "SQL အဆင့်မြင့်",
+   "titleEn": "sql-09-advanced",
+   "exercises": [
+    {
+     "id": "sql-161",
+     "type": "fill",
+     "titleMm": "CTE ဖြင့် ထိပ်ဆုံး ဖောက်သည်",
+     "titleEn": "",
+     "promptMm": "CTE (WITH) သုံးပြီး ဖောက်သည်တစ်ယောက်ချင်းစီ၏ စုစုပေါင်း ဝယ်ယူမှုကို တွက်ပါ။ ပြီးရင် စုစုပေါင်း အများဆုံး ဖောက်သည်တစ်ယောက်၏ အမည်နှင့် စုစုပေါင်းကို ပြပါ။ ကွက်လပ်တွင် CTE အမည်ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "WITH ____ AS (\n  SELECT customer_id, SUM(total_mmk) AS total FROM sales GROUP BY customer_id\n)\nSELECT customers.name_my, totals.total\nFROM totals JOIN customers ON customers.id = totals.customer_id\nORDER BY totals.total DESC LIMIT 1;",
+     "solutionCode": "WITH totals AS (\n  SELECT customer_id, SUM(total_mmk) AS total FROM sales GROUP BY customer_id\n)\nSELECT customers.name_my, totals.total\nFROM totals JOIN customers ON customers.id = totals.customer_id\nORDER BY totals.total DESC LIMIT 1;",
+     "expectedOutput": "name_my|total\nဒေါ်ခင်စန်း|43900",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "CTE အမည်ကို နောက်ပိုင်း FROM totals မှာ သုံးထားပါတယ်။",
+      "WITH နောက်မှာ CTE အမည် ရေးရပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-162",
+     "type": "fix",
+     "titleMm": "RANK အစီအစဉ် မှားနေခြင်း ပြင်ရန်",
+     "titleEn": "",
+     "promptMm": "Grade 12 ကျောင်းသားများကို သင်္ချာ (subject_id = 3) အမှတ် အများဆုံးကနေ RANK ပေးချင်ပါတယ်။ ဒါပေမဲ့ query က အမှတ် အနည်းဆုံးကို rank 1 ပေးနေပါတယ်။ ပြင်ပါ။ ကော်လံများမှာ အမည်၊ အမှတ်၊ rank ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "SELECT students.name_my, marks.score,\n  RANK() OVER (ORDER BY marks.score ASC) AS rnk\nFROM marks JOIN students ON students.id = marks.student_id\nWHERE marks.subject_id = 3 AND students.grade = 12\nORDER BY rnk;",
+     "solutionCode": "SELECT students.name_my, marks.score,\n  RANK() OVER (ORDER BY marks.score DESC) AS rnk\nFROM marks JOIN students ON students.id = marks.student_id\nWHERE marks.subject_id = 3 AND students.grade = 12\nORDER BY rnk;",
+     "expectedOutput": "name_my|score|rnk\nမအေးအေးမော်|98|1\nမောင်အောင်ခန့်|92|2\nမမေမြတ်နိုး|90|3\nမောင်ရဲရင့်|81|4\nမသင်းသင်း|76|5",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အမှတ် အများဆုံးက rank 1 ရရပါမယ်။",
+      "Window function ထဲက ORDER BY အစီအစဉ်ကို ကြည့်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "students",
+     "pro": true
+    },
+    {
+     "id": "sql-163",
+     "type": "project",
+     "titleMm": "အရောင်း စုစုပေါင်း အဆင့်ဆင့် တိုးလာပုံ",
+     "titleEn": "",
+     "promptMm": "အရောင်း ပထမ ၅ ကြောင်း (id အစီအစဉ်) အတွက် id၊ sale_date၊ total_mmk နှင့် အဲဒီအထိ စုစုပေါင်း တိုးလာပုံ (running total) ကို window function သုံးပြီး ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT id, sale_date, total_mmk,\n  SUM(total_mmk) OVER (ORDER BY id) AS running_total\nFROM sales ORDER BY id LIMIT 5;",
+     "expectedOutput": "id|sale_date|total_mmk|running_total\n1|2026-10-02|7000|7000\n2|2026-10-03|8500|15500\n3|2026-10-05|5000|20500\n4|2026-10-07|5600|26100\n5|2026-10-10|1500|27600",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "SUM(total_mmk) OVER (ORDER BY id) က အဆင့်ဆင့် ပေါင်းပေးပါတယ်။",
+      "LIMIT 5 က ပထမ ၅ ကြောင်းပဲ ပြပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-164",
+     "type": "predict",
+     "titleMm": "DENSE_RANK ရလဒ် ခန့်မှန်းရန်",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ query ကို run လျှင် ထွက်လာမည့် row များကို အစီအစဉ်အတိုင်း ခန့်မှန်းပါ။ ကော်လံများမှာ အမည်၊ အမှတ်၊ rank ဖြစ်သည်။ (အင်္ဂလိပ်စာ subject_id = 2၊ ထိပ်ဆုံး ၃ ယောက်)",
+     "promptEn": "",
+     "starterCode": "SELECT students.name_my, marks.score,\n  DENSE_RANK() OVER (ORDER BY marks.score DESC) AS rnk\nFROM marks JOIN students ON students.id = marks.student_id\nWHERE marks.subject_id = 2\nORDER BY rnk LIMIT 3;",
+     "solutionCode": "SELECT students.name_my, marks.score,\n  DENSE_RANK() OVER (ORDER BY marks.score DESC) AS rnk\nFROM marks JOIN students ON students.id = marks.student_id\nWHERE marks.subject_id = 2\nORDER BY rnk LIMIT 3;",
+     "expectedOutput": "name_my|score|rnk\nမအေးအေးမော်|95|1\nမမေမြတ်နိုး|88|2\nမောင်အောင်ခန့်|85|3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အင်္ဂလိပ်စာ အမှတ် အများဆုံး သုံးယောက်ကို စဉ်းစားပါ။",
+      "မအေးအေးမော်၏ အမှတ်များ မြင့်လေ့ ရှိပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "predict-output",
+     "db": "students",
+     "pro": true
+    },
+    {
+     "id": "sql-165",
+     "type": "project",
+     "titleMm": "UNION ဖြင့် သတိပေးစာရင်း",
+     "titleEn": "",
+     "promptMm": "UNION သုံးပြီး သတိပေးစာရင်း တစ်ခု ဆောက်ပါ — လက်ကျန် 10 အောက် နည်းနေသော ပစ္စည်းအမည်များကို 'လက်ကျန်နည်း' အမျိုးအစားဖြင့်၊ မဆပ်ရသေးသော အကြွေး ရှိသည့် ဖောက်သည်အမည်များကို 'အကြွေးကျန်' အမျိုးအစားဖြင့် ပြပါ။ ကော်လံများမှာ အမျိုးအစားနှင့် အမည် ဖြစ်ပြီး အမျိုးအစား၊ အမည် အစီအစဉ်အတိုင်း စီပါ။ ထပ်နေသည်များ ဖယ်ပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT 'လက်ကျန်နည်း' AS kind, name_my FROM products WHERE stock < 10\nUNION\nSELECT 'အကြွေးကျန်', customers.name_my FROM credit\nJOIN customers ON customers.id = credit.customer_id WHERE credit.paid = 0\nORDER BY kind, name_my;",
+     "expectedOutput": "kind|name_my\nလက်ကျန်နည်း|မီးခြစ် (၁ လုံး)\nလက်ကျန်နည်း|လက်ဖက်ခြောက် (၁ ထုပ်)\nလက်ကျန်နည်း|အချိုရည် (၁ ဘူး)\nအကြွေးကျန်|ကိုဇော်လင်း\nအကြွေးကျန်|ဒေါ်ခင်စန်း\nအကြွေးကျန်|ဒေါ်မေမေ\nအကြွေးကျန်|မောင်ထက်မြတ်\nအကြွေးကျန်|ဦးအောင်ကျော်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "SELECT နှစ်ခုရဲ့ ကော်လံ အရေအတွက် တူရပါမယ်။",
+      "UNION က ထပ်နေတာကို အလိုအလျောက် ဖယ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-166",
+     "type": "fix",
+     "titleMm": "Self JOIN ထပ်နေခြင်း ပြင်ရန်",
+     "titleEn": "",
+     "promptMm": "မြို့နယ်တူ ကျောင်းသား အတွဲများကို တစ်တွဲလျှင် တစ်ခါပဲ ပြချင်ပါတယ်။ လက်ရှိ query က အတွဲတိုင်းကို နှစ်ခါ ပြနေပါတယ်။ ပြင်ပါ။ ကော်လံများမှာ ပထမကျောင်းသားအမည်၊ ဒုတိယကျောင်းသားအမည်၊ မြို့နယ် ဖြစ်ပြီး ပထမအမည်၊ ဒုတိယအမည် အစီအစဉ်အတိုင်း စီပါ။ လှိုင်မြို့နယ်အတွက်သာ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT a.name_my, b.name_my, a.township\nFROM students a JOIN students b ON a.township = b.township\nWHERE a.township = 'လှိုင်' AND a.id <> b.id\nORDER BY a.name_my, b.name_my;",
+     "solutionCode": "SELECT a.name_my, b.name_my, a.township\nFROM students a JOIN students b ON a.township = b.township\nWHERE a.township = 'လှိုင်' AND a.id < b.id\nORDER BY a.name_my, b.name_my;",
+     "expectedOutput": "name_my|name_my|township\nမအေးအေးမော်|မနှင်းဝတ်ရည်|လှိုင်\nမောင်ဇင်မိုး|မနှင်းဝတ်ရည်|လှိုင်\nမောင်ဇင်မိုး|မအေးအေးမော်|လှိုင်\nမောင်အောင်ခန့်|မနှင်းဝတ်ရည်|လှိုင်\nမောင်အောင်ခန့်|မအေးအေးမော်|လှိုင်\nမောင်အောင်ခန့်|မောင်ဇင်မိုး|လှိုင်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "a.id <> b.id ဆိုရင် (1,3) ရော (3,1) ရော ပါလာပါတယ်။",
+      "အတွဲ တစ်ခုကို တစ်ခါပဲ ရဖို့ id နှိုင်းယှဉ်ပုံ ပြောင်းပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "students",
+     "pro": true
+    },
+    {
+     "id": "sql-167",
+     "type": "project",
+     "titleMm": "CTE ဖြင့် ပျမ်းမျှအထက် ကျောင်းသားများ",
+     "titleEn": "",
+     "promptMm": "CTE သုံးပြီး ကျောင်းသားတစ်ယောက်ချင်းစီ၏ ပျမ်းမျှအမှတ်ကို တွက်ပါ။ ပျမ်းမျှ 80 နှင့်အထက် ရသော ကျောင်းသားများ၏ အမည်နှင့် ပျမ်းမျှ (ဒသမ ၂ နေရာ) ကို ပျမ်းမျှ ကြီးရာမှ ငယ်ရာသို့ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "WITH avg_marks AS (\n  SELECT student_id, AVG(score) AS avg_score FROM marks GROUP BY student_id\n)\nSELECT students.name_my, ROUND(avg_marks.avg_score, 2) AS avg_score\nFROM avg_marks JOIN students ON students.id = avg_marks.student_id\nWHERE avg_marks.avg_score >= 80\nORDER BY avg_marks.avg_score DESC;",
+     "expectedOutput": "name_my|avg_score\nမအေးအေးမော်|94.0\nမမေမြတ်နိုး|86.6\nမောင်အောင်ခန့်|83.4\nမသင်းသင်း|83.0\nမစုစုလှိုင်|80.8",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် CTE ထဲမှာ ကျောင်းသားအလိုက် AVG တွက်ပါ။",
+      "ROUND(..., 2) က ဒသမ ၂ နေရာ ပြပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "students",
+     "pro": true
+    },
+    {
+     "id": "sql-168",
+     "type": "fill",
+     "titleMm": "LAG ဖြင့် ယခင်အရောင်းနှင့် နှိုင်းယှဉ်ခြင်း",
+     "titleEn": "",
+     "promptMm": "အရောင်း ပထမ ၄ ကြောင်းအတွက် id၊ total_mmk နှင့် ယခင်အရောင်း၏ total_mmk ကို ပြပါ။ ကွက်လပ်တွင် window function အမည်ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT id, total_mmk,\n  ____(total_mmk) OVER (ORDER BY id) AS prev_total\nFROM sales ORDER BY id LIMIT 4;",
+     "solutionCode": "SELECT id, total_mmk,\n  LAG(total_mmk) OVER (ORDER BY id) AS prev_total\nFROM sales ORDER BY id LIMIT 4;",
+     "expectedOutput": "id|total_mmk|prev_total\n1|7000|NULL\n2|8500|7000\n3|5000|8500\n4|5600|5000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ယခင် row ရဲ့ တန်ဖိုးကို ယူတဲ့ function ဖြစ်ပါတယ်။",
+      "ပထမ row အတွက် ယခင် မရှိလို့ NULL ထွက်ပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-169",
+     "type": "project",
+     "titleMm": "အမျိုးအစားအလိုက် ဈေးအကြီးဆုံး ပစ္စည်း",
+     "titleEn": "",
+     "promptMm": "Window function (ROW_NUMBER) သုံးပြီး အမျိုးအစားတစ်ခုချင်းစီတွင် ဈေးအကြီးဆုံး ပစ္စည်း တစ်မျိုးစီ၏ အမျိုးအစား၊ အမည်၊ ဈေးနှုန်းကို အမျိုးအစား အစီအစဉ်အတိုင်း ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "WITH ranked AS (\n  SELECT category, name_my, price_mmk,\n    ROW_NUMBER() OVER (PARTITION BY category ORDER BY price_mmk DESC) AS rn\n  FROM products\n)\nSELECT category, name_my, price_mmk FROM ranked WHERE rn = 1 ORDER BY category;",
+     "expectedOutput": "category|name_my|price_mmk\nကိုယ်ရေးသန့်ရှင်းရေး|ခေါင်းလျှော်ရည် (၁ ဘူး)|6500\nအစားအသောက်|ဆီ (၁ လီတာ)|8500\nအဖျော်ယမကာ|နို့ဆီ (၁ ဘူး)|2200\nအိမ်သုံးပစ္စည်း|ဖယောင်းတိုင် (၁ ထုပ်)|1800",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "PARTITION BY category က အမျိုးအစားအလိုက် အုပ်စု ခွဲပါတယ်။",
+      "CTE ထဲမှာ rn တွက်ပြီး အပြင်မှာ rn = 1 စစ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-170",
+     "type": "predict",
+     "titleMm": "UNION ALL အရေအတွက် ခန့်မှန်းရန်",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ query ကို run လျှင် ထွက်လာမည့် row နှစ်ခုကို ခန့်မှန်းပါ။ ကော်လံများမှာ အမျိုးအစားနှင့် အရေအတွက် ဖြစ်သည်။",
+     "promptEn": "",
+     "starterCode": "SELECT 'မဆပ်ရသေး' AS kind, COUNT(*) AS cnt FROM credit WHERE paid = 0\nUNION ALL\nSELECT 'ဆပ်ပြီး', COUNT(*) FROM credit WHERE paid = 1;",
+     "solutionCode": "SELECT 'မဆပ်ရသေး' AS kind, COUNT(*) AS cnt FROM credit WHERE paid = 0\nUNION ALL\nSELECT 'ဆပ်ပြီး', COUNT(*) FROM credit WHERE paid = 1;",
+     "expectedOutput": "kind|cnt\nမဆပ်ရသေး|5\nဆပ်ပြီး|3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "credit table မှာ row ၈ ခု ရှိပါတယ်။",
+      "paid = 1 ဖြစ်တာ ဘယ်နှစ်ခု ရှိသလဲ စဉ်းစားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "db": "shop",
+     "pro": true
+    }
+   ]
+  },
+  {
+   "id": "sql-11-mysql-basics",
+   "titleMm": "MySQL အခြေခံ",
+   "titleEn": "sql-11-mysql-basics",
+   "exercises": [
+    {
+     "id": "sql-171",
+     "type": "fill",
+     "titleMm": "AUTO_INCREMENT (Preview ပုံစံ)",
+     "titleEn": "",
+     "promptMm": "MySQL မှာ id INT PRIMARY KEY AUTO_INCREMENT လို့ ရေးပါတယ် (Mm Code preview က SQLite မို့ ဒီ syntax တိုက်ရိုက် မရပါ)။ Preview ပုံစံ INTEGER PRIMARY KEY AUTOINCREMENT နဲ့ table ဆောက်ပြီး ပစ္စည်း နှစ်မျိုး ထည့်ကာ id၊ အမည်၊ ဈေးနှုန်း ပြပါ။ ကွက်လပ်တွင် keyword ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "DROP TABLE IF EXISTS v5_ex171;\nCREATE TABLE v5_ex171 (\n  id INTEGER PRIMARY KEY ____,\n  name_my TEXT NOT NULL,\n  price_mmk INTEGER NOT NULL\n);\nINSERT INTO v5_ex171 (name_my, price_mmk) VALUES ('မုန့်ဟင်းခါး အနှစ်', 2500);\nINSERT INTO v5_ex171 (name_my, price_mmk) VALUES ('လက်ဖက် အစို', 1800);\nSELECT id, name_my, price_mmk FROM v5_ex171 ORDER BY id;",
+     "solutionCode": "DROP TABLE IF EXISTS v5_ex171;\nCREATE TABLE v5_ex171 (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name_my TEXT NOT NULL,\n  price_mmk INTEGER NOT NULL\n);\nINSERT INTO v5_ex171 (name_my, price_mmk) VALUES ('မုန့်ဟင်းခါး အနှစ်', 2500);\nINSERT INTO v5_ex171 (name_my, price_mmk) VALUES ('လက်ဖက် အစို', 1800);\nSELECT id, name_my, price_mmk FROM v5_ex171 ORDER BY id;",
+     "expectedOutput": "id|name_my|price_mmk\n1|မုန့်ဟင်းခါး အနှစ်|2500\n2|လက်ဖက် အစို|1800",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "MySQL AUTO_INCREMENT နဲ့ စာလုံးပေါင်း အနည်းငယ် ကွာပါတယ်။",
+      "SQLite မှာ AUTOINCREMENT လို့ ရေးရပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-172",
+     "type": "fix",
+     "titleMm": "SHOW TABLES ကို Preview ပုံစံ ပြောင်းရန်",
+     "titleEn": "",
+     "promptMm": "MySQL မှာ SHOW TABLES; လို့ ရေးပါတယ် (Mm Code preview က SQLite မို့ ဒီ syntax တိုက်ရိုက် မရပါ)။ Preview မှာ sqlite_master ကနေ table အမည်များကို အစီအစဉ်အတိုင်း ထုတ်ပြနိုင်အောင် ပြင်ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "SHOW TABLES;",
+     "solutionCode": "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name;",
+     "expectedOutput": "name\ncredit\ncustomers\nproducts\nsales",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sqlite_master မှာ table အချက်အလက်တွေ ရှိပါတယ်။",
+      "type = 'table' နဲ့ စစ်ထုတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-173",
+     "type": "project",
+     "titleMm": "DESCRIBE ကို Preview ပုံစံ ပြောင်းရန်",
+     "titleEn": "",
+     "promptMm": "MySQL မှာ DESCRIBE products; လို့ ရေးပါတယ် (Mm Code preview က SQLite မို့ ဒီ syntax တိုက်ရိုက် မရပါ)။ Preview မှာ products table ဆောက်ထားတဲ့ SQL စာသား (sql ကော်လံ) ကို sqlite_master ကနေ ထုတ်ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'products';",
+     "expectedOutput": "sql\nCREATE TABLE products (\n    id INTEGER PRIMARY KEY,\n    name_my TEXT NOT NULL,\n    category TEXT NOT NULL,\n    price_mmk INTEGER NOT NULL,\n    stock INTEGER NOT NULL,\n    expiry TEXT NOT NULL\n)",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sqlite_master ရဲ့ sql ကော်လံမှာ CREATE စာသား ရှိပါတယ်။",
+      "name = 'products' နဲ့ စစ်ထုတ်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-174",
+     "type": "predict",
+     "titleMm": "VARCHAR/DECIMAL Table ရလဒ် ခန့်မှန်းရန်",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ အမိန့်များကို run လျှင် နောက်ဆုံး SELECT မှာ ထွက်လာမည့် row ကို ခန့်မှန်းပါ။ (MySQL မှာလည်း VARCHAR(100)၊ DECIMAL(10,2)၊ DATETIME type များ သုံးပါတယ်)",
+     "promptEn": "",
+     "starterCode": "DROP TABLE IF EXISTS v5_ex174;\nCREATE TABLE v5_ex174 (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  customer_name VARCHAR(100) NOT NULL,\n  total_mmk DECIMAL(10,2) NOT NULL,\n  created_at DATETIME NOT NULL\n);\nINSERT INTO v5_ex174 (customer_name, total_mmk, created_at)\nVALUES ('ဒေါ်မေမေ', 17500.50, '2026-12-25 09:30:00');\nSELECT id, customer_name, total_mmk, created_at FROM v5_ex174;",
+     "solutionCode": "DROP TABLE IF EXISTS v5_ex174;\nCREATE TABLE v5_ex174 (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  customer_name VARCHAR(100) NOT NULL,\n  total_mmk DECIMAL(10,2) NOT NULL,\n  created_at DATETIME NOT NULL\n);\nINSERT INTO v5_ex174 (customer_name, total_mmk, created_at)\nVALUES ('ဒေါ်မေမေ', 17500.50, '2026-12-25 09:30:00');\nSELECT id, customer_name, total_mmk, created_at FROM v5_ex174;",
+     "expectedOutput": "id|customer_name|total_mmk|created_at\n1|ဒေါ်မေမေ|17500.5|2026-12-25 09:30:00",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "17500.50 ကို ဒသမ တန်ဖိုးအဖြစ် ဘယ်လို ပြမလဲ စဉ်းစားပါ။",
+      "id က အလိုအလျောက် 1 ရပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-175",
+     "type": "fill",
+     "titleMm": "utf8mb4 နှင့် စာလုံးအရှည်",
+     "titleEn": "",
+     "promptMm": "MySQL database ကို utf8mb4 charset နဲ့ ဆောက်မှ မြန်မာစာ မှန်မှန်သိမ်းနိုင်ပါတယ်။ MySQL မှာ CHAR_LENGTH('ဆန်') က စာလုံး အရေအတွက် ပေးပြီး preview (SQLite) မှာတော့ length() က အတူတူ ပေးပါတယ်။ 'ဆန်' ၏ စာလုံး အရေအတွက်ကို ပြပါ။ ကွက်လပ်တွင် function အမည်ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT 'ဆန်' AS word, ____('ဆန်') AS char_count;",
+     "solutionCode": "SELECT 'ဆန်' AS word, length('ဆန်') AS char_count;",
+     "expectedOutput": "word|char_count\nဆန်|3",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Preview မှာ စာလုံး အရေအတွက် ပေးတဲ့ function ဖြစ်ပါတယ်။",
+      "MySQL CHAR_LENGTH နဲ့ သဘောတရား တူပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-176",
+     "type": "fix",
+     "titleMm": "ENGINE=InnoDB ကို Preview ပုံစံ ပြောင်းရန်",
+     "titleEn": "",
+     "promptMm": "MySQL မှာ CREATE TABLE ... ENGINE=InnoDB လို့ ရေးပါတယ် (Mm Code preview က SQLite မို့ ဒီ syntax တိုက်ရိုက် မရပါ)။ Preview မှာ run လို့ရအောင် ပြင်ပြီး ပစ္စည်း တစ်မျိုး ထည့်ကာ id၊ အမည် ပြပါ။",
+     "promptEn": "",
+     "starterCode": "DROP TABLE IF EXISTS v5_ex176;\nCREATE TABLE v5_ex176 (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name_my TEXT NOT NULL\n) ENGINE=InnoDB;\nINSERT INTO v5_ex176 (name_my) VALUES ('ဆန် (၁ ပြည်)');\nSELECT id, name_my FROM v5_ex176;",
+     "solutionCode": "DROP TABLE IF EXISTS v5_ex176;\nCREATE TABLE v5_ex176 (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  name_my TEXT NOT NULL\n);\nINSERT INTO v5_ex176 (name_my) VALUES ('ဆန် (၁ ပြည်)');\nSELECT id, name_my FROM v5_ex176;",
+     "expectedOutput": "id|name_my\n1|ဆန် (၁ ပြည်)",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "SQLite မှာ engine ရွေးစရာ မရှိပါဘူး။",
+      "ENGINE=... အပိုင်းကို ဖယ်လိုက်ပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-177",
+     "type": "project",
+     "titleMm": "ENUM ကို Preview ပုံစံ ဆောက်ရန်",
+     "titleEn": "",
+     "promptMm": "MySQL မှာ status ENUM('မဆပ်ရသေး','ဆပ်ပြီး') လို့ ရေးပါတယ် (Mm Code preview က SQLite မို့ ဒီ syntax တိုက်ရိုက် မရပါ)။ Preview ပုံစံ TEXT + CHECK နဲ့ အကြွေး table ဆောက်ပါ — id (အလိုအလျောက် တိုး)၊ customer_name၊ amount_mmk၊ status (DEFAULT 'မဆပ်ရသေး'၊ တန်ဖိုး နှစ်မျိုးပဲ လက်ခံ)။ ဒေါ်မေမေ 15000 (status မထည့်) နှင့် မသီတာ 12000 'ဆပ်ပြီး' ထည့်ပြီး id အစီအစဉ်အတိုင်း အကုန် ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "DROP TABLE IF EXISTS v5_ex177;\nCREATE TABLE v5_ex177 (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  customer_name TEXT NOT NULL,\n  amount_mmk INTEGER NOT NULL,\n  status TEXT NOT NULL DEFAULT 'မဆပ်ရသေး' CHECK (status IN ('မဆပ်ရသေး', 'ဆပ်ပြီး'))\n);\nINSERT INTO v5_ex177 (customer_name, amount_mmk) VALUES ('ဒေါ်မေမေ', 15000);\nINSERT INTO v5_ex177 (customer_name, amount_mmk, status) VALUES ('မသီတာ', 12000, 'ဆပ်ပြီး');\nSELECT id, customer_name, amount_mmk, status FROM v5_ex177 ORDER BY id;",
+     "expectedOutput": "id|customer_name|amount_mmk|status\n1|ဒေါ်မေမေ|15000|မဆပ်ရသေး\n2|မသီတာ|12000|ဆပ်ပြီး",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "CHECK (status IN (...)) နဲ့ တန်ဖိုး ကန့်သတ်ပါ။",
+      "DEFAULT 'မဆပ်ရသေး' ထည့်ထားပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-178",
+     "type": "fill",
+     "titleMm": "USE/DESCRIBE အစား Table ဖွဲ့စည်းပုံ ကြည့်ခြင်း",
+     "titleEn": "",
+     "promptMm": "MySQL မှာ USE shop_db; နဲ့ database ရွေးပြီး DESCRIBE customers; နဲ့ ဖွဲ့စည်းပုံ ကြည့်ပါတယ် (Mm Code preview က SQLite မို့ ဒီ syntax တိုက်ရိုက် မရပါ)။ Preview မှာ customers table ၏ CREATE စာသားကို ထုတ်ပြပါ။ ကွက်လပ်တွင် table အမည်ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = '____';",
+     "solutionCode": "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'customers';",
+     "expectedOutput": "sql\nCREATE TABLE customers (\n    id INTEGER PRIMARY KEY,\n    name_my TEXT NOT NULL,\n    phone TEXT NOT NULL,\n    township TEXT NOT NULL\n)",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "DESCRIBE customers; မှာ ကြည့်ချင်တဲ့ table ဖြစ်ပါတယ်။",
+      "name ကော်လံနဲ့ စစ်ထုတ်နေပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-179",
+     "type": "project",
+     "titleMm": "DATETIME ကော်လံပါ Table ဆောက်ရန်",
+     "titleEn": "",
+     "promptMm": "MySQL မှာ created_at DATETIME လို့ ရေးပါတယ်။ Preview မှာလည်း DATETIME type အမည် လက်ခံပါတယ်။ v5_ex179 table ဆောက်ပါ — id (အလိုအလျောက် တိုး)၊ customer_name VARCHAR(100)၊ total_mmk DECIMAL(10,2)၊ created_at DATETIME DEFAULT '2026-12-25 09:00:00'။ ဦးအောင်ကျော် 8500.50 ကို created_at မထည့်ဘဲ ထည့်ပြီး အကုန် ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "DROP TABLE IF EXISTS v5_ex179;\nCREATE TABLE v5_ex179 (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  customer_name VARCHAR(100) NOT NULL,\n  total_mmk DECIMAL(10,2) NOT NULL,\n  created_at DATETIME NOT NULL DEFAULT '2026-12-25 09:00:00'\n);\nINSERT INTO v5_ex179 (customer_name, total_mmk) VALUES ('ဦးအောင်ကျော်', 8500.50);\nSELECT id, customer_name, total_mmk, created_at FROM v5_ex179;",
+     "expectedOutput": "id|customer_name|total_mmk|created_at\n1|ဦးအောင်ကျော်|8500.5|2026-12-25 09:00:00",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "created_at မှာ DEFAULT တန်ဖိုး ထည့်ထားပါ။",
+      "8500.50 က ဒသမ တန်ဖိုးအဖြစ် ထွက်လာပါမယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-180",
+     "type": "predict",
+     "titleMm": "AUTO_INCREMENT နံပါတ် ကျော်ခြင်း ခန့်မှန်းရန်",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ အမိန့်များကို run လျှင် နောက်ဆုံး SELECT မှာ ထွက်လာမည့် row များကို ခန့်မှန်းပါ။ (MySQL AUTO_INCREMENT မှာလည်း ဖျက်လိုက်တဲ့ နံပါတ်ကို ပြန်မသုံးပါဘူး)",
+     "promptEn": "",
+     "starterCode": "DROP TABLE IF EXISTS v5_ex180;\nCREATE TABLE v5_ex180 (id INTEGER PRIMARY KEY AUTOINCREMENT, name_my TEXT NOT NULL);\nINSERT INTO v5_ex180 (name_my) VALUES ('ဆန်'), ('ဆီ'), ('သကြား');\nDELETE FROM v5_ex180 WHERE id = 2;\nINSERT INTO v5_ex180 (name_my) VALUES ('ကြက်ဥ');\nSELECT id, name_my FROM v5_ex180 ORDER BY id;",
+     "solutionCode": "DROP TABLE IF EXISTS v5_ex180;\nCREATE TABLE v5_ex180 (id INTEGER PRIMARY KEY AUTOINCREMENT, name_my TEXT NOT NULL);\nINSERT INTO v5_ex180 (name_my) VALUES ('ဆန်'), ('ဆီ'), ('သကြား');\nDELETE FROM v5_ex180 WHERE id = 2;\nINSERT INTO v5_ex180 (name_my) VALUES ('ကြက်ဥ');\nSELECT id, name_my FROM v5_ex180 ORDER BY id;",
+     "expectedOutput": "id|name_my\n1|ဆန်\n3|သကြား\n4|ကြက်ဥ",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ဖျက်လိုက်တဲ့ id 2 ကို ပြန်သုံးမလား စဉ်းစားပါ။",
+      "ကြက်ဥက နောက်ဆုံး ထည့်တာ ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "db": "shop",
+     "pro": true
+    }
+   ]
+  },
+  {
+   "id": "sql-13-indexes-performance",
+   "titleMm": "Index နှင့် Performance",
+   "titleEn": "sql-13-indexes-performance",
+   "exercises": [
+    {
+     "id": "sql-181",
+     "type": "fill",
+     "titleMm": "Index ဆောက်ပြီး စစ်ဆေးခြင်း",
+     "titleEn": "",
+     "promptMm": "sales.customer_id မှာ idx_v5_sales_customer အမည်ဖြင့် index ဆောက်ပါ။ ပြီးရင် sqlite_master ကနေ အဲဒီ index ၏ အမည်နှင့် table အမည်ကို ပြပါ။ ကွက်လပ်တွင် keyword ကို ဖြည့်ပါ။ (MySQL မှာလည်း CREATE INDEX ပုံစံ အတူတူပါပဲ)",
+     "promptEn": "",
+     "starterCode": "CREATE ____ IF NOT EXISTS idx_v5_sales_customer ON sales(customer_id);\nSELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND name = 'idx_v5_sales_customer';",
+     "solutionCode": "CREATE INDEX IF NOT EXISTS idx_v5_sales_customer ON sales(customer_id);\nSELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND name = 'idx_v5_sales_customer';",
+     "expectedOutput": "name|tbl_name\nidx_v5_sales_customer|sales",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Index ဆောက်တဲ့ keyword ဖြစ်ပါတယ်။",
+      "CREATE INDEX လို့ ရေးရပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-182",
+     "type": "fix",
+     "titleMm": "SELECT * နှင့် ရှေ့ % LIKE ပြင်ရန်",
+     "titleEn": "",
+     "promptMm": "ဒီ query က SELECT * သုံးပြီး LIKE '%ဆ%' လို့ ရှေ့မှာ % ပါလို့ နှေးပါတယ်။ လိုတဲ့ ကော်လံ (name_my, price_mmk) ပဲ ရွေးပြီး 'ဆ' နဲ့ စတဲ့ ပစ္စည်းများကို အမည်အစီအစဉ်အတိုင်း ပြနိုင်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT * FROM products WHERE name_my LIKE '%ဆ%';",
+     "solutionCode": "SELECT name_my, price_mmk FROM products WHERE name_my LIKE 'ဆ%' ORDER BY name_my;",
+     "expectedOutput": "name_my|price_mmk\nဆန် (၁ ပြည်)|3500\nဆပ်ပြာ (၁ တုံး)|1000\nဆီ (၁ လီတာ)|8500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အစစာလုံး သိရင် LIKE 'ဆ%' လို့ ရေးနိုင်ပါတယ်။",
+      "ကော်လံ နှစ်ခုပဲ ရွေးရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-183",
+     "type": "project",
+     "titleMm": "Composite Index နှင့် Query",
+     "titleEn": "",
+     "promptMm": "products(category, price_mmk) မှာ idx_v5_products_cat_price အမည်ဖြင့် composite index ဆောက်ပါ။ ပြီးရင် 'အစားအသောက်' အမျိုးအစား ပစ္စည်းများ၏ အမည်နှင့် ဈေးနှုန်းကို ဈေးနှုန်း ငယ်ရာမှ ကြီးရာသို့ ပြပါ။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "CREATE INDEX IF NOT EXISTS idx_v5_products_cat_price ON products(category, price_mmk);\nSELECT name_my, price_mmk FROM products WHERE category = 'အစားအသောက်' ORDER BY price_mmk;",
+     "expectedOutput": "name_my|price_mmk\nကြက်ဥ (၁၀ လုံး)|2800\nသကြား (၁ ပိဿာ)|3200\nဆန် (၁ ပြည်)|3500\nငါးသေတ္တာ (၁ ဘူး)|4200\nဆီ (၁ လီတာ)|8500",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အရင် စစ်တဲ့ ကော်လံ category ကို ရှေ့မှာ ထားပါ။",
+      "CREATE INDEX ... ON products(category, price_mmk) ပုံစံ ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "project",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-184",
+     "type": "predict",
+     "titleMm": "Covering Index Query ရလဒ် ခန့်မှန်းရန်",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ အမိန့်များကို run လျှင် နောက်ဆုံး SELECT မှာ ထွက်လာမည့် row များကို အစီအစဉ်အတိုင်း ခန့်မှန်းပါ။ (Index ထဲမှာ query လိုတဲ့ ကော်လံအားလုံး ပါလို့ covering index ဖြစ်ပါတယ်)",
+     "promptEn": "",
+     "starterCode": "CREATE INDEX IF NOT EXISTS idx_v5_cover184 ON products(category, name_my, price_mmk);\nSELECT name_my, price_mmk FROM products WHERE category = 'အိမ်သုံးပစ္စည်း' ORDER BY price_mmk;",
+     "solutionCode": "CREATE INDEX IF NOT EXISTS idx_v5_cover184 ON products(category, name_my, price_mmk);\nSELECT name_my, price_mmk FROM products WHERE category = 'အိမ်သုံးပစ္စည်း' ORDER BY price_mmk;",
+     "expectedOutput": "name_my|price_mmk\nမီးခြစ် (၁ လုံး)|300\nတစ်ရှူး (၁ ထုပ်)|800\nဖယောင်းတိုင် (၁ ထုပ်)|1800",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အိမ်သုံးပစ္စည်း အမျိုးအစားမှာ ၃ မျိုး ရှိပါတယ်။",
+      "ဈေးနှုန်း ငယ်ရာကနေ စီထားပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-185",
+     "type": "fill",
+     "titleMm": "Selectivity တိုင်းတာခြင်း",
+     "titleEn": "",
+     "promptMm": "products.category ၏ မတူညီသော တန်ဖိုး အရေအတွက်နှင့် ပစ္စည်း စုစုပေါင်းကို ပြပါ။ ကွက်လပ်တွင် keyword ကို ဖြည့်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT COUNT(____ category) AS distinct_categories, COUNT(*) AS total_products FROM products;",
+     "solutionCode": "SELECT COUNT(DISTINCT category) AS distinct_categories, COUNT(*) AS total_products FROM products;",
+     "expectedOutput": "distinct_categories|total_products\n4|15",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ထပ်နေတာကို ဖယ်ပြီး ရေတွက်တဲ့ keyword ဖြစ်ပါတယ်။",
+      "COUNT(DISTINCT ...) ပုံစံ ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-186",
+     "type": "fix",
+     "titleMm": "ကော်လံပေါ် Function တင်ထားခြင်း ပြင်ရန်",
+     "titleEn": "",
+     "promptMm": "ဒီ query က SELECT * သုံးပြီး substr(sale_date, 1, 7) လို့ ကော်လံပေါ် function တင်ထားလို့ index မသုံးနိုင်ပါဘူး။ 2026-11 လအတွင်း အရောင်းများ၏ id၊ sale_date၊ total_mmk ကို id အစီအစဉ်အတိုင်း ပြနိုင်အောင် အကွာအဝေး (range) ပုံစံ ပြင်ရေးပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT * FROM sales WHERE substr(sale_date, 1, 7) = '2026-11' ORDER BY id;",
+     "solutionCode": "SELECT id, sale_date, total_mmk FROM sales WHERE sale_date >= '2026-11-01' AND sale_date < '2026-12-01' ORDER BY id;",
+     "expectedOutput": "id|sale_date|total_mmk\n11|2026-11-01|17000\n12|2026-11-03|8000\n13|2026-11-05|10000\n14|2026-11-08|9600\n15|2026-11-10|6500\n16|2026-11-12|10500\n17|2026-11-15|3000\n18|2026-11-18|7000",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "sale_date ကို တိုက်ရိုက် နှိုင်းယှဉ်ပါ။",
+      "2026-11-01 မှ 2026-12-01 မတိုင်ခင် အထိ ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-187",
+     "type": "project",
+     "titleMm": "Cardinality တိုင်းတာခြင်း",
+     "titleEn": "",
+     "promptMm": "customers.township ၏ မတူညီသော တန်ဖိုး အရေအတွက်နှင့် ဖောက်သည် စုစုပေါင်းကို ပြပါ။ ကော်လံအမည်များမှာ distinct_townships နှင့် total_customers ဖြစ်ရပါမယ်။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT COUNT(DISTINCT township) AS distinct_townships, COUNT(*) AS total_customers FROM customers;",
+     "expectedOutput": "distinct_townships|total_customers\n6|8",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "COUNT(DISTINCT township) က မတူညီတဲ့ မြို့နယ် အရေအတွက် ပေးပါတယ်။",
+      "AS နဲ့ ကော်လံအမည် ပေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-188",
+     "type": "predict",
+     "titleMm": "Unique Index စစ်ဆေးမှု ခန့်မှန်းရန်",
+     "titleEn": "",
+     "promptMm": "အောက်ပါ အမိန့်များကို run လျှင် နောက်ဆုံး SELECT မှာ ထွက်လာမည့် row ကို ခန့်မှန်းပါ။ (ဖုန်းနံပါတ်လို မထပ်သင့်တဲ့ ကော်လံမှာ UNIQUE index ဆောက်တာ ဖြစ်ပါတယ်)",
+     "promptEn": "",
+     "starterCode": "CREATE UNIQUE INDEX IF NOT EXISTS idx_v5_customers_phone ON customers(phone);\nSELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND name = 'idx_v5_customers_phone';",
+     "solutionCode": "CREATE UNIQUE INDEX IF NOT EXISTS idx_v5_customers_phone ON customers(phone);\nSELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND name = 'idx_v5_customers_phone';",
+     "expectedOutput": "name|tbl_name\nidx_v5_customers_phone|customers",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Index အမည်ကို query ထဲမှာပဲ ပေးထားပါတယ်။",
+      "tbl_name က index ဆောက်ထားတဲ့ table ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-189",
+     "type": "project",
+     "titleMm": "FULLTEXT အစား Preview ရှာဖွေမှု",
+     "titleEn": "",
+     "promptMm": "MySQL မှာ စာသားရှာဖို့ FULLTEXT index + MATCH ... AGAINST သုံးပါတယ် (Mm Code preview က SQLite မို့ ဒီ syntax တိုက်ရိုက် မရပါ)။ Preview မှာ LIKE သုံးပြီး အမည်တွင် 'ဆီ' ပါသော ပစ္စည်းများ၏ အမည်နှင့် ဈေးနှုန်းကို id အစီအစဉ်အတိုင်း ပြပါ။ လိုတဲ့ ကော်လံပဲ ရွေးပါ (SELECT * မသုံးပါနဲ့)။",
+     "promptEn": "",
+     "starterCode": "-- ဒီနေရာတွင် SQL query ကို ကိုယ်တိုင်ရေးပါ\n",
+     "solutionCode": "SELECT name_my, price_mmk FROM products WHERE name_my LIKE '%ဆီ%' ORDER BY id;",
+     "expectedOutput": "name_my|price_mmk\nဆီ (၁ လီတာ)|8500\nနို့ဆီ (၁ ဘူး)|2200",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အလယ်က စာလုံး ရှာဖို့ LIKE '%ဆီ%' သုံးပါ။",
+      "ကော်လံ နှစ်ခုပဲ ရွေးရေးပါ။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 2,
+     "contentType": "project",
+     "db": "shop",
+     "pro": true
+    },
+    {
+     "id": "sql-190",
+     "type": "fix",
+     "titleMm": "မလိုသော ကော်လံများ ပြင်ရန်",
+     "titleEn": "",
+     "promptMm": "လှိုင်မြို့နယ် ဖောက်သည်များ၏ အရောင်းများကို ပြချင်ပါတယ်။ ဒီ query က SELECT * သုံးထားလို့ မလိုတဲ့ ကော်လံတွေ အများကြီး ပါလာပါတယ်။ ဖောက်သည်အမည်၊ အရောင်း id၊ စုစုပေါင်း (total_mmk) သုံးခုပဲ အရောင်း id အစီအစဉ်အတိုင်း ပြနိုင်အောင် ပြင်ပါ။",
+     "promptEn": "",
+     "starterCode": "SELECT * FROM sales JOIN customers ON customers.id = sales.customer_id WHERE customers.township = 'လှိုင်' ORDER BY sales.id;",
+     "solutionCode": "SELECT customers.name_my, sales.id, sales.total_mmk FROM sales JOIN customers ON customers.id = sales.customer_id WHERE customers.township = 'လှိုင်' ORDER BY sales.id;",
+     "expectedOutput": "name_my|id|total_mmk\nဒေါ်မေမေ|1|7000\nဒေါ်မေမေ|3|5000\nမသီတာ|4|5600\nမသီတာ|10|8400\nဒေါ်မေမေ|11|17000\nမသီတာ|17|3000\nဒေါ်မေမေ|19|8400",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "လိုတဲ့ ကော်လံ သုံးခုပဲ ရွေးရေးပါ။",
+      "table အမည်ပါ တွဲရေးရင် ရှင်းပါတယ်။"
+     ],
+     "lessonUrl": "https://www.atuthin.com/mysql",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "db": "shop",
+     "pro": true
+    }
+   ]
   }
  ]
 }

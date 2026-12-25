@@ -869,6 +869,568 @@
      "pro": true
     }
    ]
+  },
+  {
+   "id": "react-10-data-patterns",
+   "titleMm": "Data Pattern များ — Cache၊ Mutation နှင့် Realtime",
+   "titleEn": "react-10-data-patterns",
+   "exercises": [
+    {
+     "id": "react-031",
+     "type": "predict",
+     "titleMm": "Cache stale ဖြစ်လား ခန့်မှန်းပါ",
+     "titleEn": "Predict cache stale state",
+     "promptMm": "အောက်ပါ code ကို preview ကြည့်ရင် ဘာတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ cache အသက်က stale time ထက် ကျော်နေလား သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict whether this cache is fresh or stale and what renders.",
+     "starterCode": "function App() {\n  const cache = { fetchedAt: 0, items: [\"ဆန်\", \"ဆီ\"] };\n  const now = 12000;\n  const staleTime = 10000;\n  const age = now - cache.fetchedAt;\n  const fresh = age < staleTime;\n  return (\n    <div>\n      <h1>Cache အခြေအနေ</h1>\n      <p>အသက်: {age / 1000} စက္ကန့်</p>\n      <p>{fresh ? \"fresh — cache က ပြမည်\" : \"stale — server က ပြန်ယူမည်\"}</p>\n      <p>ပစ္စည်း {cache.items.length} မျိုး</p>\n    </div>\n  );\n}",
+     "solutionCode": "function App() {\n  const cache = { fetchedAt: 0, items: [\"ဆန်\", \"ဆီ\"] };\n  const now = 12000;\n  const staleTime = 10000;\n  const age = now - cache.fetchedAt;\n  const fresh = age < staleTime;\n  return (\n    <div>\n      <h1>Cache အခြေအနေ</h1>\n      <p>အသက်: {age / 1000} စက္ကန့်</p>\n      <p>{fresh ? \"fresh — cache က ပြမည်\" : \"stale — server က ပြန်ယူမည်\"}</p>\n      <p>ပစ္စည်း {cache.items.length} မျိုး</p>\n    </div>\n  );\n}",
+     "expectedOutput": "Cache အခြေအနေ\nအသက်: 12 စက္ကန့်\nstale — server က ပြန်ယူမည်\nပစ္စည်း 2 မျိုး",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အသက် = 12000 − 0 = 12000ms = ၁၂ စက္ကန့်ပါ။",
+      "၁၂ စက္ကန့်က stale time ၁၀ စက္ကန့်ထက် ကျော်နေလို့ stale ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "age < staleTime",
+      "cache.items.length"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-032",
+     "type": "fill",
+     "titleMm": "Load more အပိုင်းခွဲပုံ ဖြည့်ပါ",
+     "titleEn": "Fill in load-more paging",
+     "promptMm": "____ နေရာတွေမှာ ဖြည့်ပြီး 'ထပ်ပြမည်' နှိပ်တိုင်း နောက် ၃ ခု ထပ်ပေါ်အောင် လုပ်ပါ။ ပြထားတဲ့ အရေအတွက်က စုစုပေါင်းနဲ့ တူသွားရင် ခလုတ် ပျောက်ရပါမယ်။",
+     "promptEn": "Fill the blanks so load-more appends the next page and hides at the end.",
+     "starterCode": "const ALL = [\"ဆန်\", \"ဆီ\", \"သကြား\", \"ဆား\", \"ငရုတ်သီး\", \"ကြက်သွန်\", \"အာလူး\"];\nconst PAGE_SIZE = 3;\n\nfunction App() {\n  const [count, setCount] = useState(PAGE_SIZE);\n  const visible = ALL.____(0, count);\n  const hasMore = count ____ ALL.length;\n  return (\n    <div>\n      <h1>ပစ္စည်းစာရင်း</h1>\n      <ul>\n        {visible.map((name) => (\n          <li key={name}>{name}</li>\n        ))}\n      </ul>\n      <p>ပြထားသည် {visible.length} / {ALL.length}</p>\n      {hasMore ? (\n        <button onClick={() => setCount(count + ____)}>ထပ်ပြမည်</button>\n      ) : (\n        <p>အားလုံး ပြပြီးပါပြီ။</p>\n      )}\n    </div>\n  );\n}",
+     "solutionCode": "const ALL = [\"ဆန်\", \"ဆီ\", \"သကြား\", \"ဆား\", \"ငရုတ်သီး\", \"ကြက်သွန်\", \"အာလူး\"];\nconst PAGE_SIZE = 3;\n\nfunction App() {\n  const [count, setCount] = useState(PAGE_SIZE);\n  const visible = ALL.slice(0, count);\n  const hasMore = count < ALL.length;\n  return (\n    <div>\n      <h1>ပစ္စည်းစာရင်း</h1>\n      <ul>\n        {visible.map((name) => (\n          <li key={name}>{name}</li>\n        ))}\n      </ul>\n      <p>ပြထားသည် {visible.length} / {ALL.length}</p>\n      {hasMore ? (\n        <button onClick={() => setCount(count + PAGE_SIZE)}>ထပ်ပြမည်</button>\n      ) : (\n        <p>အားလုံး ပြပြီးပါပြီ။</p>\n      )}\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "array အပိုင်းဖြတ်ဖို့ slice(0, count) သုံးပါတယ်။",
+      "hasMore က ပြထားတဲ့ အရေအတွက်က စုစုပေါင်းထက် ငယ်နေသေးမှ true ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "ALL.slice(0, count)",
+      "count < ALL.length",
+      "count + PAGE_SIZE"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-033",
+     "type": "fix",
+     "titleMm": "Polling cleanup မပါတာ ပြင်ပါ",
+     "titleEn": "Fix missing polling cleanup",
+     "promptMm": "ဒီ code မှာ polling interval ကို cleanup မလုပ်ထားလို့ component ပျောက်သွားလည်း ဆက်လည်နေပါမယ်။ useEffect က cleanup function ပြန်ပေးပြီး interval ကို ရပ်အောင် ပြင်ပါ။",
+     "promptEn": "Fix the polling effect so it clears its interval on cleanup.",
+     "starterCode": "function App() {\n  const [ticks, setTicks] = useState(0);\n\n  useEffect(() => {\n    setInterval(() => {\n      setTicks((n) => n + 1);\n    }, 2000);\n  }, []);\n\n  return (\n    <div>\n      <h1>အော်ဒါ စောင့်ကြည့်ခြင်း</h1>\n      <p>ပြန်စစ်တဲ့ အကြိမ်ရေ: {ticks}</p>\n      <p>၂ စက္ကန့်တိုင်း အော်ဒါ အသစ် စစ်နေပါသည်။</p>\n    </div>\n  );\n}",
+     "solutionCode": "function App() {\n  const [ticks, setTicks] = useState(0);\n\n  useEffect(() => {\n    const id = setInterval(() => {\n      setTicks((n) => n + 1);\n    }, 2000);\n    return () => clearInterval(id);\n  }, []);\n\n  return (\n    <div>\n      <h1>အော်ဒါ စောင့်ကြည့်ခြင်း</h1>\n      <p>ပြန်စစ်တဲ့ အကြိမ်ရေ: {ticks}</p>\n      <p>၂ စက္ကန့်တိုင်း အော်ဒါ အသစ် စစ်နေပါသည်။</p>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "setInterval ရဲ့ id ကို variable ထဲ သိမ်းထားပါ။",
+      "useEffect က return () => clearInterval(id) ပြန်ပေးရပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "const id = setInterval",
+      "return () => clearInterval(id)"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-034",
+     "type": "project",
+     "titleMm": "Mutation ပြီးရင် Invalidate လုပ်တဲ့ စာရင်း",
+     "titleEn": "Mutation with invalidate list",
+     "promptMm": "လက်ကျန်စာရင်း ဆောက်ပါ — (၁) server data ကို တုပထားပြီး စာရင်း ပြရပါမယ်၊ (၂) 'ရောင်းမည်' နှိပ်ရင် mutation အဖြစ် server လက်ကျန် လျော့ရပါမယ်၊ (၃) mutation ပြီးတာနဲ့ invalidate လုပ်ပြီး စာရင်း အသစ် ပြန်ယူပြရပါမယ်၊ (၄) ရောင်းနေစဉ် ခလုတ် ပိတ်ထားရပါမယ်။",
+     "promptEn": "Build a stock list where selling runs a mutation then invalidates and refetches.",
+     "starterCode": "let serverStock = [\n  { id: 1, name: \"ကော်ဖီမစ်\", qty: 6 },\n  { id: 2, name: \"နို့ဆီ\", qty: 4 },\n];\n\nfunction App() {\n  // TODO: items, pendingId state ဆောက်ပြီး ပထမ စာရင်း ယူပါ\n  // TODO: sell function — server ပြောင်း၊ ပြီးရင် invalidate လုပ်ပြီး ပြန်ယူပါ\n  return (\n    <div>\n      <h1>လက်ကျန်စာရင်း</h1>\n      <p>TODO: စာရင်းနဲ့ ရောင်းခလုတ်တွေ ထည့်ပါ</p>\n    </div>\n  );\n}",
+     "solutionCode": "let serverStock = [\n  { id: 1, name: \"ကော်ဖီမစ်\", qty: 6 },\n  { id: 2, name: \"နို့ဆီ\", qty: 4 },\n];\n\nfunction App() {\n  const [items, setItems] = useState([]);\n  const [pendingId, setPendingId] = useState(null);\n\n  function fetchList() {\n    setTimeout(() => {\n      setItems(serverStock.map((p) => ({ id: p.id, name: p.name, qty: p.qty })));\n    }, 300);\n  }\n\n  useEffect(() => {\n    fetchList();\n  }, []);\n\n  function sell(product) {\n    setPendingId(product.id);\n    setTimeout(() => {\n      serverStock = serverStock.map((p) =>\n        p.id === product.id ? { id: p.id, name: p.name, qty: p.qty - 1 } : p\n      );\n      setPendingId(null);\n      fetchList();\n    }, 600);\n  }\n\n  return (\n    <div>\n      <h1>လက်ကျန်စာရင်း</h1>\n      <ul>\n        {items.map((p) => (\n          <li key={p.id}>\n            {p.name} — လက်ကျန် {p.qty}{\" \"}\n            <button disabled={pendingId === p.id || p.qty === 0} onClick={() => sell(p)}>\n              {pendingId === p.id ? \"ရောင်းနေသည်...\" : \"ရောင်းမည်\"}\n            </button>\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "server data နဲ့ screen data ကို ခွဲထားပြီး fetchList က ကူးယူပြပါ။",
+      "mutation ပြီးတာနဲ့ fetchList() ကို ပြန်ခေါ်တာက invalidate ပါပဲ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "fetchList",
+      "setPendingId",
+      "serverStock = serverStock.map"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-035",
+     "type": "predict",
+     "titleMm": "Load more အပိုင်းအရေအတွက် ခန့်မှန်းပါ",
+     "titleEn": "Predict load-more page count",
+     "promptMm": "အောက်ပါ code ကို preview ကြည့်ရင် ဘာတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ Math.ceil က အပိုင်းအရေအတွက်ကို ဘယ်လို တွက်လဲ သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict the page count and load-more status this renders.",
+     "starterCode": "function App() {\n  const total = 23;\n  const pageSize = 5;\n  const shown = pageSize;\n  const pages = Math.ceil(total / pageSize);\n  const hasMore = shown < total;\n  return (\n    <div>\n      <h1>ပစ္စည်းစာရင်း</h1>\n      <p>ပြထားသည် {shown} / {total} ခု</p>\n      <p>စုစုပေါင်း {pages} ပိုင်း</p>\n      <p>{hasMore ? \"ထပ်ပြရန် ရှိသေးသည်\" : \"အားလုံး ပြပြီးပါပြီ\"}</p>\n    </div>\n  );\n}",
+     "solutionCode": "function App() {\n  const total = 23;\n  const pageSize = 5;\n  const shown = pageSize;\n  const pages = Math.ceil(total / pageSize);\n  const hasMore = shown < total;\n  return (\n    <div>\n      <h1>ပစ္စည်းစာရင်း</h1>\n      <p>ပြထားသည် {shown} / {total} ခု</p>\n      <p>စုစုပေါင်း {pages} ပိုင်း</p>\n      <p>{hasMore ? \"ထပ်ပြရန် ရှိသေးသည်\" : \"အားလုံး ပြပြီးပါပြီ\"}</p>\n    </div>\n  );\n}",
+     "expectedOutput": "ပစ္စည်းစာရင်း\nပြထားသည် 5 / 23 ခု\nစုစုပေါင်း 5 ပိုင်း\nထပ်ပြရန် ရှိသေးသည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "23 / 5 = 4.6 ကို Math.ceil လုပ်ရင် ၅ ပိုင်း ရပါတယ်။",
+      "ပြထားတဲ့ ၅ ခုက စုစုပေါင်း ၂၃ ထက် ငယ်လို့ ထပ်ပြရန် ရှိသေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "Math.ceil(total / pageSize)",
+      "shown < total"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    }
+   ]
+  },
+  {
+   "id": "react-11-ui-patterns",
+   "titleMm": "UI Pattern များ — Component ဒီဇိုင်း အဆင့်မြင့်",
+   "titleEn": "react-11-ui-patterns",
+   "exercises": [
+    {
+     "id": "react-036",
+     "type": "fill",
+     "titleMm": "Controlled Rating ဖြည့်ပါ",
+     "titleEn": "Fill in controlled rating",
+     "promptMm": "____ နေရာတွေမှာ ဖြည့်ပြီး ကြယ်နှိပ်ရင် အမှတ် ပြောင်းအောင် လုပ်ပါ။ RatingStars က ကိုယ်ပိုင် state မထားဘဲ value နဲ့ onChange ပဲ သုံးရပါမယ်။",
+     "promptEn": "Fill the blanks for a controlled star rating using value and onChange.",
+     "starterCode": "function RatingStars(props) {\n  const stars = [1, 2, 3, 4, 5];\n  return (\n    <span>\n      {stars.map((n) => (\n        <button\n          key={n}\n          onClick={() => props.____(n)}\n          style={{ fontSize: \"22px\", color: n <= props.____ ? \"#f59e0b\" : \"#bbb\" }}\n        >\n          ★\n        </button>\n      ))}\n    </span>\n  );\n}\n\nfunction App() {\n  const [rating, setRating] = useState(0);\n  return (\n    <div>\n      <h1>ဆိုင်ကို အမှတ်ပေးပါ</h1>\n      <RatingStars value={____} onChange={____} />\n      <p>သင် {rating} လုံး ပေးထားပါသည်</p>\n    </div>\n  );\n}",
+     "solutionCode": "function RatingStars(props) {\n  const stars = [1, 2, 3, 4, 5];\n  return (\n    <span>\n      {stars.map((n) => (\n        <button\n          key={n}\n          onClick={() => props.onChange(n)}\n          style={{ fontSize: \"22px\", color: n <= props.value ? \"#f59e0b\" : \"#bbb\" }}\n        >\n          ★\n        </button>\n      ))}\n    </span>\n  );\n}\n\nfunction App() {\n  const [rating, setRating] = useState(0);\n  return (\n    <div>\n      <h1>ဆိုင်ကို အမှတ်ပေးပါ</h1>\n      <RatingStars value={rating} onChange={setRating} />\n      <p>သင် {rating} လုံး ပေးထားပါသည်</p>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "component က value ကို ပြပြီး ပြောင်းချင်ရင် onChange ကို ခေါ်ပါတယ်။",
+      "App က rating state ကို ပိုင်ပြီး value နဲ့ onChange ပို့ပေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "props.onChange(n)",
+      "props.value",
+      "value={rating}",
+      "onChange={setRating}"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-037",
+     "type": "fix",
+     "titleMm": "Render props children မခေါ်မိတာ ပြင်ပါ",
+     "titleEn": "Fix render prop not called",
+     "promptMm": "ဒီ code မှာ ProductData က children function ကို မခေါ်ဘဲ ဒီအတိုင်း ပြန်ပေးထားလို့ ဘာမှ မပေါ်ပါဘူး။ loading နဲ့ items ပို့ပြီး children ကို function အဖြစ် ခေါ်အောင် ပြင်ပါ။",
+     "promptEn": "Fix ProductData so it calls children as a function with loading and items.",
+     "starterCode": "const PRODUCTS = [\n  { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n  { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n];\n\nfunction ProductData(props) {\n  const [loading, setLoading] = useState(true);\n  const [items, setItems] = useState([]);\n\n  useEffect(() => {\n    const t = setTimeout(() => {\n      setItems(PRODUCTS);\n      setLoading(false);\n    }, 500);\n    return () => clearTimeout(t);\n  }, []);\n\n  return props.children;\n}\n\nfunction App() {\n  return (\n    <div>\n      <h1>မီနူး</h1>\n      <ProductData>\n        {({ loading, items }) => {\n          if (loading) return <p>ယူနေသည်...</p>;\n          return (\n            <ul>\n              {items.map((p) => (\n                <li key={p.id}>\n                  {p.name} — {p.price} ကျပ်\n                </li>\n              ))}\n            </ul>\n          );\n        }}\n      </ProductData>\n    </div>\n  );\n}",
+     "solutionCode": "const PRODUCTS = [\n  { id: 1, name: \"လက်ဖက်ရည်\", price: 1000 },\n  { id: 2, name: \"ကော်ဖီ\", price: 1500 },\n];\n\nfunction ProductData(props) {\n  const [loading, setLoading] = useState(true);\n  const [items, setItems] = useState([]);\n\n  useEffect(() => {\n    const t = setTimeout(() => {\n      setItems(PRODUCTS);\n      setLoading(false);\n    }, 500);\n    return () => clearTimeout(t);\n  }, []);\n\n  return props.children({ loading: loading, items: items });\n}\n\nfunction App() {\n  return (\n    <div>\n      <h1>မီနူး</h1>\n      <ProductData>\n        {({ loading, items }) => {\n          if (loading) return <p>ယူနေသည်...</p>;\n          return (\n            <ul>\n              {items.map((p) => (\n                <li key={p.id}>\n                  {p.name} — {p.price} ကျပ်\n                </li>\n              ))}\n            </ul>\n          );\n        }}\n      </ProductData>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "children က JSX မဟုတ်ဘဲ function ပါ — ခေါ်ပေးရပါမယ်။",
+      "props.children({ loading: loading, items: items }) လို့ ပို့ပေးပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "props.children({ loading: loading, items: items })"
+     ],
+     "htmlForbidden": [
+      "return props.children;"
+     ],
+     "pro": true
+    },
+    {
+     "id": "react-038",
+     "type": "project",
+     "titleMm": "Compound Accordion ဆောက်ပါ",
+     "titleEn": "Build a compound accordion",
+     "promptMm": "Compound component ပုံစံနဲ့ Accordion ဆောက်ပါ — (၁) Accordion က ဖွင့်ထားတဲ့ အပိုင်းကို context နဲ့ မျှဝေရပါမယ်၊ (၂) AccordionItem က ခေါင်းစဉ် နှိပ်ရင် ဖွင့်/ပိတ် ပြောင်းရပါမယ်၊ (၃) တစ်ချိန်မှာ အပိုင်းတစ်ပိုင်းပဲ ဖွင့်ထားရပါမယ်၊ (၄) မေးခွန်း ၃ ခုနဲ့ ပြရပါမယ်။",
+     "promptEn": "Build a compound accordion sharing open state through context.",
+     "starterCode": "const AccordionContext = createContext(null);\n\nfunction Accordion(props) {\n  // TODO: openId state ဆောက်ပြီး context နဲ့ မျှဝေပါ\n  return <div>{props.children}</div>;\n}\n\nfunction AccordionItem(props) {\n  // TODO: context ဖတ်ပြီး ခေါင်းစဉ် နှိပ်ရင် ဖွင့်/ပိတ် လုပ်ပါ\n  return (\n    <div>\n      <button>{props.title}</button>\n    </div>\n  );\n}\n\nfunction App() {\n  return (\n    <div>\n      <h1>မေးလေ့ရှိသော မေးခွန်းများ</h1>\n      <Accordion>\n        <AccordionItem id=\"q1\" title=\"ပို့ဆောင်ခ ဘယ်လောက်လဲ\">\n          <p>TODO: အဖြေ ထည့်ပါ</p>\n        </AccordionItem>\n      </Accordion>\n    </div>\n  );\n}",
+     "solutionCode": "const AccordionContext = createContext(null);\n\nfunction Accordion(props) {\n  const [openId, setOpenId] = useState(null);\n  return (\n    <AccordionContext.Provider value={{ openId: openId, setOpenId: setOpenId }}>\n      <div>{props.children}</div>\n    </AccordionContext.Provider>\n  );\n}\n\nfunction AccordionItem(props) {\n  const ctx = useContext(AccordionContext);\n  const open = ctx.openId === props.id;\n  return (\n    <div style={{ border: \"1px solid #e5e7eb\", marginBottom: \"8px\" }}>\n      <button\n        style={{ width: \"100%\", textAlign: \"left\", padding: \"10px\" }}\n        onClick={() => ctx.setOpenId(open ? null : props.id)}\n      >\n        {open ? \"▾ \" : \"▸ \"}\n        {props.title}\n      </button>\n      {open ? <div style={{ padding: \"10px\" }}>{props.children}</div> : null}\n    </div>\n  );\n}\n\nfunction App() {\n  return (\n    <div>\n      <h1>မေးလေ့ရှိသော မေးခွန်းများ</h1>\n      <Accordion>\n        <AccordionItem id=\"q1\" title=\"ပို့ဆောင်ခ ဘယ်လောက်လဲ\">\n          <p>မြို့တွင်း ပို့ဆောင်ခ ၁၅၀၀ ကျပ် ဖြစ်ပါသည်။</p>\n        </AccordionItem>\n        <AccordionItem id=\"q2\" title=\"ငွေချေနည်း ဘာတွေရှိလဲ\">\n          <p>ပစ္စည်းရောက်မှ ငွေချေခြင်းနဲ့ ငွေလွှဲခြင်း နှစ်မျိုး ရပါသည်။</p>\n        </AccordionItem>\n        <AccordionItem id=\"q3\" title=\"ပြန်လဲလို့ ရပါသလား\">\n          <p>၇ ရက်အတွင်း မသုံးရသေးရင် ပြန်လဲလို့ ရပါသည်။</p>\n        </AccordionItem>\n      </Accordion>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Accordion က openId ကို context နဲ့ မျှပေးပြီး item တွေက useContext နဲ့ ဖတ်ပါ။",
+      "ဖွင့်ထားတဲ့ item ကို ထပ်နှိပ်ရင် null ထားပြီး ပိတ်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "AccordionContext.Provider",
+      "useContext(AccordionContext)",
+      "ctx.setOpenId"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-039",
+     "type": "predict",
+     "titleMm": "Compound Tabs ပထမ ပေါ်မယ့်အရာ ခန့်မှန်းပါ",
+     "titleEn": "Predict compound tabs initial panel",
+     "promptMm": "အောက်ပါ code ကို preview ကြည့်ရင် ဘာတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ defaultTab က ဘယ် panel ကို ပြမလဲ သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict which tab panel renders first.",
+     "starterCode": "const TabsContext = createContext(null);\n\nfunction Tabs(props) {\n  const [active, setActive] = useState(props.defaultTab);\n  return (\n    <TabsContext.Provider value={{ active: active, setActive: setActive }}>\n      <div>{props.children}</div>\n    </TabsContext.Provider>\n  );\n}\n\nfunction TabPanel(props) {\n  const ctx = useContext(TabsContext);\n  if (ctx.active !== props.name) return null;\n  return <div>{props.children}</div>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <h1>ဆိုင် အချက်အလက်</h1>\n      <Tabs defaultTab=\"hours\">\n        <TabPanel name=\"menu\">\n          <p>မီနူး အကြောင်းအရာ</p>\n        </TabPanel>\n        <TabPanel name=\"hours\">\n          <p>မနက် ၇ နာရီမှ ည ၉ နာရီအထိ ဖွင့်ပါသည်။</p>\n        </TabPanel>\n      </Tabs>\n    </div>\n  );\n}",
+     "solutionCode": "const TabsContext = createContext(null);\n\nfunction Tabs(props) {\n  const [active, setActive] = useState(props.defaultTab);\n  return (\n    <TabsContext.Provider value={{ active: active, setActive: setActive }}>\n      <div>{props.children}</div>\n    </TabsContext.Provider>\n  );\n}\n\nfunction TabPanel(props) {\n  const ctx = useContext(TabsContext);\n  if (ctx.active !== props.name) return null;\n  return <div>{props.children}</div>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <h1>ဆိုင် အချက်အလက်</h1>\n      <Tabs defaultTab=\"hours\">\n        <TabPanel name=\"menu\">\n          <p>မီနူး အကြောင်းအရာ</p>\n        </TabPanel>\n        <TabPanel name=\"hours\">\n          <p>မနက် ၇ နာရီမှ ည ၉ နာရီအထိ ဖွင့်ပါသည်။</p>\n        </TabPanel>\n      </Tabs>\n    </div>\n  );\n}",
+     "expectedOutput": "ဆိုင် အချက်အလက်\nမနက် ၇ နာရီမှ ည ၉ နာရီအထိ ဖွင့်ပါသည်။",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "defaultTab က hours မို့ hours panel ပဲ ပေါ်ပါတယ်။",
+      "menu panel က active နဲ့ မတူလို့ null ပြန်ပေးပြီး မပေါ်ပါဘူး။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "defaultTab",
+      "ctx.active !== props.name"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-040",
+     "type": "project",
+     "titleMm": "အစဉ်ပြောင်းစာရင်း ဆောက်ပါ",
+     "titleEn": "Build a reorderable list",
+     "promptMm": "လုပ်စရာစာရင်း အစဉ်ပြောင်းနိုင်အောင် ဆောက်ပါ — (၁) အရာ ၄ ခု စာရင်း ပြရပါမယ်၊ (၂) အပေါ်/အောက် ခလုတ်နဲ့ နေရာလဲနိုင်ရပါမယ်၊ (၃) ပထမဆုံးရဲ့ အပေါ်ခလုတ်နဲ့ နောက်ဆုံးရဲ့ အောက်ခလုတ် ပိတ်ထားရပါမယ်၊ (၄) key ကို id နဲ့ ထားရပါမယ်။",
+     "promptEn": "Build a reorderable todo list with up/down buttons.",
+     "starterCode": "function App() {\n  const [items, setItems] = useState([\n    { id: 1, name: \"ပစ္စည်း မှာရန်\" },\n    { id: 2, name: \"စျေးနှုန်း ပြင်ရန်\" },\n    { id: 3, name: \"ဆိုင်ရှင်းရန်\" },\n    { id: 4, name: \"စာရင်း စစ်ရန်\" },\n  ]);\n\n  // TODO: move(index, direction) function ရေးပါ\n\n  return (\n    <div>\n      <h1>ယနေ့ လုပ်စရာများ</h1>\n      <ol>\n        {items.map((item, index) => (\n          <li key={item.id}>{item.name}</li>\n        ))}\n      </ol>\n      <p>TODO: အပေါ်/အောက် ခလုတ်တွေ ထည့်ပါ</p>\n    </div>\n  );\n}",
+     "solutionCode": "function App() {\n  const [items, setItems] = useState([\n    { id: 1, name: \"ပစ္စည်း မှာရန်\" },\n    { id: 2, name: \"စျေးနှုန်း ပြင်ရန်\" },\n    { id: 3, name: \"ဆိုင်ရှင်းရန်\" },\n    { id: 4, name: \"စာရင်း စစ်ရန်\" },\n  ]);\n\n  function move(index, direction) {\n    const target = index + direction;\n    if (target < 0 || target >= items.length) return;\n    const next = [...items];\n    const temp = next[index];\n    next[index] = next[target];\n    next[target] = temp;\n    setItems(next);\n  }\n\n  return (\n    <div>\n      <h1>ယနေ့ လုပ်စရာများ</h1>\n      <ol>\n        {items.map((item, index) => (\n          <li key={item.id}>\n            {item.name}{\" \"}\n            <button disabled={index === 0} onClick={() => move(index, -1)}>\n              ↑\n            </button>{\" \"}\n            <button\n              disabled={index === items.length - 1}\n              onClick={() => move(index, 1)}\n            >\n              ↓\n            </button>\n          </li>\n        ))}\n      </ol>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "array ကို ကူးယူပြီး နှစ်ခု နေရာလဲပါ — မူရင်းကို တိုက်ရိုက် မပြင်ပါနဲ့။",
+      "အစွန်းတွေမှာ ခလုတ် disabled လုပ်ထားပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "function move(index, direction)",
+      "disabled={index === 0}",
+      "key={item.id}"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    }
+   ]
+  },
+  {
+   "id": "react-13-state-machines",
+   "titleMm": "State Machine များ — အခြေအနေ စနစ်တကျ စီမံခြင်း",
+   "titleEn": "react-13-state-machines",
+   "exercises": [
+    {
+     "id": "react-041",
+     "type": "predict",
+     "titleMm": "State machine အစအခြေအနေ ခန့်မှန်းပါ",
+     "titleEn": "Predict state machine initial render",
+     "promptMm": "အောက်ပါ code ကို preview ကြည့်ရင် ပထမဆုံး ဘာတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ အစအခြေအနေ placed နဲ့ နောက်ခလုတ် စာသားကို သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict the initial order status and next button label.",
+     "starterCode": "const STATUS_LABEL = {\n  placed: \"အော်ဒါ လက်ခံပြီး\",\n  paid: \"ငွေချေပြီး\",\n  shipped: \"ပို့ဆောင်နေသည်\",\n};\n\nfunction orderReducer(state, action) {\n  switch (action.type) {\n    case \"PAY\":\n      return state === \"placed\" ? \"paid\" : state;\n    case \"SHIP\":\n      return state === \"paid\" ? \"shipped\" : state;\n    default:\n      return state;\n  }\n}\n\nfunction App() {\n  const [status, dispatch] = React.useReducer(orderReducer, \"placed\");\n  const nextLabel =\n    status === \"placed\" ? \"ငွေချေမည်\" : status === \"paid\" ? \"ပို့ဆောင်မည်\" : \"ပြီးပါပြီ\";\n  return (\n    <div>\n      <h1>အော်ဒါ အခြေအနေ</h1>\n      <p>လက်ရှိ: {STATUS_LABEL[status]}</p>\n      <button>{nextLabel}</button>\n    </div>\n  );\n}",
+     "solutionCode": "const STATUS_LABEL = {\n  placed: \"အော်ဒါ လက်ခံပြီး\",\n  paid: \"ငွေချေပြီး\",\n  shipped: \"ပို့ဆောင်နေသည်\",\n};\n\nfunction orderReducer(state, action) {\n  switch (action.type) {\n    case \"PAY\":\n      return state === \"placed\" ? \"paid\" : state;\n    case \"SHIP\":\n      return state === \"paid\" ? \"shipped\" : state;\n    default:\n      return state;\n  }\n}\n\nfunction App() {\n  const [status, dispatch] = React.useReducer(orderReducer, \"placed\");\n  const nextLabel =\n    status === \"placed\" ? \"ငွေချေမည်\" : status === \"paid\" ? \"ပို့ဆောင်မည်\" : \"ပြီးပါပြီ\";\n  return (\n    <div>\n      <h1>အော်ဒါ အခြေအနေ</h1>\n      <p>လက်ရှိ: {STATUS_LABEL[status]}</p>\n      <button>{nextLabel}</button>\n    </div>\n  );\n}",
+     "expectedOutput": "အော်ဒါ အခြေအနေ\nလက်ရှိ: အော်ဒါ လက်ခံပြီး\nငွေချေမည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အစအခြေအနေက placed မို့ 'အော်ဒါ လက်ခံပြီး' ပေါ်ပါတယ်။",
+      "placed ကနေ နောက်တစ်ဆင့်က ငွေချေတာ မို့ ခလုတ်က 'ငွေချေမည်' ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "React.useReducer(orderReducer",
+      "STATUS_LABEL[status]"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-042",
+     "type": "fill",
+     "titleMm": "Wizard အဆင့်ပြောင်းပုံ ဖြည့်ပါ",
+     "titleEn": "Fill in wizard step transitions",
+     "promptMm": "____ နေရာတွေမှာ ဖြည့်ပြီး နောက်အဆင့်/နောက်ပြန် ခလုတ်တွေ အလုပ်လုပ်အောင် လုပ်ပါ။ အဆင့် ၀ အောက် မဆင်းဘဲ ၂ အထက် မကျော်ရပါဘူး။",
+     "promptEn": "Fill the blanks for wizard next/back step transitions with bounds.",
+     "starterCode": "function wizardReducer(state, action) {\n  switch (action.type) {\n    case \"NEXT\":\n      return { step: Math.____(state.step + 1, 2) };\n    case \"BACK\":\n      return { step: Math.____(state.step - 1, 0) };\n    default:\n      return state;\n  }\n}\n\nconst STEP_NAMES = [\"ခြင်းတောင်း\", \"လိပ်စာ\", \"ငွေချေခြင်း\"];\n\nfunction App() {\n  const [state, dispatch] = React.useReducer(wizardReducer, { step: 0 });\n  return (\n    <div>\n      <h1>ငွေရှင်းခြင်း</h1>\n      <p>\n        အဆင့် {state.step + 1} / 3 — {STEP_NAMES[state.step]}\n      </p>\n      <button\n        disabled={state.step === 0}\n        onClick={() => dispatch({ type: \"____\" })}\n      >\n        နောက်ပြန်\n      </button>{\" \"}\n      <button\n        disabled={state.step === 2}\n        onClick={() => dispatch({ type: \"____\" })}\n      >\n        နောက်အဆင့်\n      </button>\n    </div>\n  );\n}",
+     "solutionCode": "function wizardReducer(state, action) {\n  switch (action.type) {\n    case \"NEXT\":\n      return { step: Math.min(state.step + 1, 2) };\n    case \"BACK\":\n      return { step: Math.max(state.step - 1, 0) };\n    default:\n      return state;\n  }\n}\n\nconst STEP_NAMES = [\"ခြင်းတောင်း\", \"လိပ်စာ\", \"ငွေချေခြင်း\"];\n\nfunction App() {\n  const [state, dispatch] = React.useReducer(wizardReducer, { step: 0 });\n  return (\n    <div>\n      <h1>ငွေရှင်းခြင်း</h1>\n      <p>\n        အဆင့် {state.step + 1} / 3 — {STEP_NAMES[state.step]}\n      </p>\n      <button\n        disabled={state.step === 0}\n        onClick={() => dispatch({ type: \"BACK\" })}\n      >\n        နောက်ပြန်\n      </button>{\" \"}\n      <button\n        disabled={state.step === 2}\n        onClick={() => dispatch({ type: \"NEXT\" })}\n      >\n        နောက်အဆင့်\n      </button>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အထက် မကျော်အောင် Math.min၊ အောက် မဆင်းအောင် Math.max သုံးပါတယ်။",
+      "dispatch action type က reducer ရဲ့ case အမည်နဲ့ တူရပါမယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "Math.min(state.step + 1, 2)",
+      "Math.max(state.step - 1, 0)",
+      "type: \"NEXT\"",
+      "type: \"BACK\""
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-043",
+     "type": "fix",
+     "titleMm": "Cart stock limit ကျော်တာ ပြင်ပါ",
+     "titleEn": "Fix cart exceeding stock limit",
+     "promptMm": "ဒီ code မှာ အရေအတွက် တိုးတဲ့အခါ လက်ကျန် (stock) ထက် ကျော်သွားနိုင်ပါတယ်။ reducer ထဲမှာ qty က stock ထက် ငယ်မှ တိုးပေးအောင် ပြင်ပါ။",
+     "promptEn": "Fix the cart reducer so quantity never exceeds stock.",
+     "starterCode": "function cartReducer(items, action) {\n  switch (action.type) {\n    case \"INCREASE\":\n      return items.map((item) =>\n        item.id === action.id ? { ...item, qty: item.qty + 1 } : item\n      );\n    case \"DECREASE\":\n      return items.map((item) =>\n        item.id === action.id && item.qty > 1\n          ? { ...item, qty: item.qty - 1 }\n          : item\n      );\n    default:\n      return items;\n  }\n}\n\nfunction App() {\n  const [items, dispatch] = React.useReducer(cartReducer, [\n    { id: 1, name: \"ကော်ဖီမစ်\", qty: 1, stock: 3 },\n    { id: 2, name: \"နို့ဆီ\", qty: 1, stock: 2 },\n  ]);\n  return (\n    <div>\n      <h1>ခြင်းတောင်း</h1>\n      <ul>\n        {items.map((item) => (\n          <li key={item.id}>\n            {item.name} x {item.qty} (လက်ကျန် {item.stock}){\" \"}\n            <button onClick={() => dispatch({ type: \"DECREASE\", id: item.id })}>-</button>{\" \"}\n            <button onClick={() => dispatch({ type: \"INCREASE\", id: item.id })}>+</button>\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}",
+     "solutionCode": "function cartReducer(items, action) {\n  switch (action.type) {\n    case \"INCREASE\":\n      return items.map((item) =>\n        item.id === action.id && item.qty < item.stock\n          ? { ...item, qty: item.qty + 1 }\n          : item\n      );\n    case \"DECREASE\":\n      return items.map((item) =>\n        item.id === action.id && item.qty > 1\n          ? { ...item, qty: item.qty - 1 }\n          : item\n      );\n    default:\n      return items;\n  }\n}\n\nfunction App() {\n  const [items, dispatch] = React.useReducer(cartReducer, [\n    { id: 1, name: \"ကော်ဖီမစ်\", qty: 1, stock: 3 },\n    { id: 2, name: \"နို့ဆီ\", qty: 1, stock: 2 },\n  ]);\n  return (\n    <div>\n      <h1>ခြင်းတောင်း</h1>\n      <ul>\n        {items.map((item) => (\n          <li key={item.id}>\n            {item.name} x {item.qty} (လက်ကျန် {item.stock}){\" \"}\n            <button onClick={() => dispatch({ type: \"DECREASE\", id: item.id })}>-</button>{\" \"}\n            <button onClick={() => dispatch({ type: \"INCREASE\", id: item.id })}>+</button>\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "INCREASE မှာ item.qty < item.stock ဆိုတဲ့ စစ်ချက် ထည့်ပါ။",
+      "စည်းမျဉ်းကို reducer မှာ စစ်ထားရင် ဘယ်နေရာက နှိပ်နှိပ် မကျော်ပါဘူး။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "item.qty < item.stock"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-044",
+     "type": "project",
+     "titleMm": "Async submit အခြေအနေများ ဆောက်ပါ",
+     "titleEn": "Build async submit states",
+     "promptMm": "Form ပို့တဲ့ အခြေအနေစက် ဆောက်ပါ — (၁) idle / submitting / success / error အခြေအနေ လေးမျိုး status တစ်ခုတည်းနဲ့ စီမံရပါမယ်၊ (၂) ပို့နေစဉ် ခလုတ် ပိတ်ထားရပါမယ်၊ (၃) အမှားဖြစ်ရင် ပြန်ကြိုးစားခလုတ် ပြရပါမယ်၊ (၄) server ကို setTimeout နဲ့ တုပပြီး အမှား ဖြစ်စေတဲ့ ရွေးချယ်ချက် ထည့်ရပါမယ်။",
+     "promptEn": "Build an async form submit state machine with retry.",
+     "starterCode": "function App() {\n  // TODO: status state (idle/submitting/success/error) ဆောက်ပါ\n  // TODO: submit function — setTimeout နဲ့ တုပပြီး success/error ပြောင်းပါ\n  return (\n    <div>\n      <h1>ဆက်သွယ်ရန် Form</h1>\n      <p>TODO: input၊ အမှားရွေးချယ်ချက်၊ ပို့ခလုတ် ထည့်ပါ</p>\n    </div>\n  );\n}",
+     "solutionCode": "function submitReducer(state, action) {\n  switch (action.type) {\n    case \"SUBMIT\":\n      return state.status === \"submitting\" ? state : { status: \"submitting\", error: \"\" };\n    case \"SUCCESS\":\n      return { status: \"success\", error: \"\" };\n    case \"ERROR\":\n      return { status: \"error\", error: action.message };\n    case \"RESET\":\n      return { status: \"idle\", error: \"\" };\n    default:\n      return state;\n  }\n}\n\nfunction App() {\n  const [state, dispatch] = React.useReducer(submitReducer, { status: \"idle\", error: \"\" });\n  const [message, setMessage] = useState(\"\");\n  const [forceError, setForceError] = useState(false);\n  const submitting = state.status === \"submitting\";\n\n  function submit() {\n    dispatch({ type: \"SUBMIT\" });\n    setTimeout(() => {\n      if (forceError) {\n        dispatch({ type: \"ERROR\", message: \"server ချိတ်ဆက်မှု မရပါ။\" });\n      } else {\n        dispatch({ type: \"SUCCESS\" });\n      }\n    }, 900);\n  }\n\n  return (\n    <div>\n      <h1>ဆက်သွယ်ရန် Form</h1>\n      {state.status === \"success\" ? (\n        <div>\n          <p>မက်ဆေ့ချ် ပို့ပြီးပါပြီ။ ကျေးဇူးတင်ပါသည်။</p>\n          <button\n            onClick={() => {\n              setMessage(\"\");\n              dispatch({ type: \"RESET\" });\n            }}\n          >\n            နောက်တစ်ခု ပို့မည်\n          </button>\n        </div>\n      ) : (\n        <div>\n          <p>\n            <label htmlFor=\"ct-msg\">မက်ဆေ့ချ်</label>{\" \"}\n            <input\n              id=\"ct-msg\"\n              value={message}\n              disabled={submitting}\n              onChange={(e) => setMessage(e.target.value)}\n            />\n          </p>\n          <p>\n            <label>\n              <input\n                type=\"checkbox\"\n                checked={forceError}\n                onChange={(e) => setForceError(e.target.checked)}\n              />{\" \"}\n              server အမှား ဖြစ်စေ (စမ်းသပ်ရန်)\n            </label>\n          </p>\n          {state.status === \"error\" ? <p>အမှား: {state.error}</p> : null}\n          <button disabled={submitting || message.trim() === \"\"} onClick={submit}>\n            {submitting ? \"ပို့နေသည်...\" : state.status === \"error\" ? \"ပြန်ကြိုးစားမည်\" : \"ပို့မည်\"}\n          </button>\n        </div>\n      )}\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "status စာသား တစ်ခုတည်း ထားပြီး reducer နဲ့ ကူးပြောင်းမှု ထိန်းပါ။",
+      "submitting အခြေအနေမှာ ခလုတ် disabled လုပ်ထားပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "React.useReducer",
+      "\"submitting\"",
+      "\"error\"",
+      "disabled={submitting"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-045",
+     "type": "fill",
+     "titleMm": "Optimistic sync status ဖြည့်ပါ",
+     "titleEn": "Fill in optimistic sync status",
+     "promptMm": "____ နေရာတွေမှာ ဖြည့်ပြီး ပစ္စည်း ထည့်လိုက်ရင် pending၊ server အဖြေ ရရင် synced ဖြစ်အောင် လုပ်ပါ။",
+     "promptEn": "Fill the blanks for optimistic cart sync status transitions.",
+     "starterCode": "function App() {\n  const [items, setItems] = useState([]);\n  const nextIdRef = useRef(1);\n\n  function addItem(name, price) {\n    const id = nextIdRef.current;\n    nextIdRef.current += 1;\n    setItems((list) => [\n      ...list,\n      { id: id, name: name, price: price, syncStatus: \"____\" },\n    ]);\n    setTimeout(() => {\n      setItems((list) =>\n        list.map((item) =>\n          item.id === ____ ? { ...item, syncStatus: \"____\" } : item\n        )\n      );\n    }, 1000);\n  }\n\n  return (\n    <div>\n      <h1>ခြင်းတောင်း Sync</h1>\n      <button onClick={() => addItem(\"ကော်ဖီ\", 1500)}>ကော်ဖီ ထည့်မည်</button>\n      <ul>\n        {items.map((item) => (\n          <li key={item.id}>\n            {item.name} — {item.price} ကျပ် [{item.syncStatus}]\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}",
+     "solutionCode": "function App() {\n  const [items, setItems] = useState([]);\n  const nextIdRef = useRef(1);\n\n  function addItem(name, price) {\n    const id = nextIdRef.current;\n    nextIdRef.current += 1;\n    setItems((list) => [\n      ...list,\n      { id: id, name: name, price: price, syncStatus: \"pending\" },\n    ]);\n    setTimeout(() => {\n      setItems((list) =>\n        list.map((item) =>\n          item.id === id ? { ...item, syncStatus: \"synced\" } : item\n        )\n      );\n    }, 1000);\n  }\n\n  return (\n    <div>\n      <h1>ခြင်းတောင်း Sync</h1>\n      <button onClick={() => addItem(\"ကော်ဖီ\", 1500)}>ကော်ဖီ ထည့်မည်</button>\n      <ul>\n        {items.map((item) => (\n          <li key={item.id}>\n            {item.name} — {item.price} ကျပ် [{item.syncStatus}]\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ထည့်လိုက်တာနဲ့ syncStatus က pending ဖြစ်ရပါမယ်။",
+      "server အဖြေ ရရင် id တူတဲ့ item ကိုပဲ synced ပြောင်းပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "syncStatus: \"pending\"",
+      "syncStatus: \"synced\"",
+      "item.id === id"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    }
+   ]
+  },
+  {
+   "id": "react-15-capstone-pos",
+   "titleMm": "အဆုံးသတ် Project — POS ဆိုင် စနစ်",
+   "titleEn": "react-15-capstone-pos",
+   "exercises": [
+    {
+     "id": "react-046",
+     "type": "predict",
+     "titleMm": "ပြေစာ စုစုပေါင်း ခန့်မှန်းပါ",
+     "titleEn": "Predict receipt grand total",
+     "promptMm": "အောက်ပါ code ကို preview ကြည့်ရင် ဘာတွေ ပေါ်လာမလဲ ခန့်မှန်းပါ။ discount အရင် နှုတ်ပြီးမှ အခွန် တွက်တာ သတိပြုပါ။ code ကို မပြင်ဘဲ run ကြည့်ပြီး တိုက်စစ်ပါ။",
+     "promptEn": "Predict the receipt subtotal, discount, tax, and grand total.",
+     "starterCode": "function App() {\n  const items = [\n    { name: \"ကော်ဖီ\", price: 1500, qty: 2 },\n    { name: \"မုန့်ဟင်းခါး\", price: 2000, qty: 1 },\n  ];\n  const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);\n  const discount = Math.round((subtotal * 10) / 100);\n  const tax = Math.round(((subtotal - discount) * 5) / 100);\n  const grandTotal = subtotal - discount + tax;\n  return (\n    <div>\n      <h1>ပြေစာ</h1>\n      <p>ပစ္စည်းစုစုပေါင်း: {subtotal} ကျပ်</p>\n      <p>လျှော့စျေး ၁၀%: -{discount} ကျပ်</p>\n      <p>အခွန် ၅%: +{tax} ကျပ်</p>\n      <p>ပေးရမည့် စုစုပေါင်း: {grandTotal} ကျပ်</p>\n    </div>\n  );\n}",
+     "solutionCode": "function App() {\n  const items = [\n    { name: \"ကော်ဖီ\", price: 1500, qty: 2 },\n    { name: \"မုန့်ဟင်းခါး\", price: 2000, qty: 1 },\n  ];\n  const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);\n  const discount = Math.round((subtotal * 10) / 100);\n  const tax = Math.round(((subtotal - discount) * 5) / 100);\n  const grandTotal = subtotal - discount + tax;\n  return (\n    <div>\n      <h1>ပြေစာ</h1>\n      <p>ပစ္စည်းစုစုပေါင်း: {subtotal} ကျပ်</p>\n      <p>လျှော့စျေး ၁၀%: -{discount} ကျပ်</p>\n      <p>အခွန် ၅%: +{tax} ကျပ်</p>\n      <p>ပေးရမည့် စုစုပေါင်း: {grandTotal} ကျပ်</p>\n    </div>\n  );\n}",
+     "expectedOutput": "ပြေစာ\nပစ္စည်းစုစုပေါင်း: 5000 ကျပ်\nလျှော့စျေး ၁၀%: -500 ကျပ်\nအခွန် ၅%: +225 ကျပ်\nပေးရမည့် စုစုပေါင်း: 4725 ကျပ်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "subtotal = 1500x2 + 2000 = 5000 ကျပ်ပါ။",
+      "discount 500 နှုတ်ရင် 4500၊ အခွန် ၅% က 225၊ စုစုပေါင်း 4725 ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "subtotal - discount + tax",
+      "Math.round"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-047",
+     "type": "fill",
+     "titleMm": "အမ်းငွေ တွက်ချက်ပုံ ဖြည့်ပါ",
+     "titleEn": "Fill in change calculation",
+     "promptMm": "____ နေရာတွေမှာ ဖြည့်ပြီး ဖောက်သည် ပေးငွေကနေ အမ်းငွေ တွက်ပြအောင် လုပ်ပါ။ ငွေ မလောက်ရင် လိုတဲ့ ပမာဏ ပြရပါမယ်။",
+     "promptEn": "Fill the blanks to calculate change from cash given.",
+     "starterCode": "function App() {\n  const grandTotal = 4725;\n  const [cashText, setCashText] = useState(\"\");\n  const cash = ____(cashText) || 0;\n  const change = cash ____ grandTotal;\n  return (\n    <div>\n      <h1>ငွေရှင်းခြင်း</h1>\n      <p>ပေးရမည့် စုစုပေါင်း: {grandTotal} ကျပ်</p>\n      <p>\n        <label htmlFor=\"ch-cash\">ဖောက်သည် ပေးငွေ</label>{\" \"}\n        <input\n          id=\"ch-cash\"\n          type=\"number\"\n          value={cashText}\n          onChange={(e) => setCashText(e.target.____)}\n          placeholder=\"ဥပမာ 10000\"\n        />\n      </p>\n      {cashText === \"\" ? null : change >= 0 ? (\n        <p>အမ်းငွေ: {change} ကျပ်</p>\n      ) : (\n        <p>ငွေ မလောက်သေးပါ — {-change} ကျပ် လိုပါသေးသည်။</p>\n      )}\n    </div>\n  );\n}",
+     "solutionCode": "function App() {\n  const grandTotal = 4725;\n  const [cashText, setCashText] = useState(\"\");\n  const cash = Number(cashText) || 0;\n  const change = cash - grandTotal;\n  return (\n    <div>\n      <h1>ငွေရှင်းခြင်း</h1>\n      <p>ပေးရမည့် စုစုပေါင်း: {grandTotal} ကျပ်</p>\n      <p>\n        <label htmlFor=\"ch-cash\">ဖောက်သည် ပေးငွေ</label>{\" \"}\n        <input\n          id=\"ch-cash\"\n          type=\"number\"\n          value={cashText}\n          onChange={(e) => setCashText(e.target.value)}\n          placeholder=\"ဥပမာ 10000\"\n        />\n      </p>\n      {cashText === \"\" ? null : change >= 0 ? (\n        <p>အမ်းငွေ: {change} ကျပ်</p>\n      ) : (\n        <p>ငွေ မလောက်သေးပါ — {-change} ကျပ် လိုပါသေးသည်။</p>\n      )}\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "input တန်ဖိုးက စာသားမို့ Number() နဲ့ ဂဏန်း ပြောင်းရပါမယ်။",
+      "အမ်းငွေ = ပေးငွေ − ပေးရမည့် စုစုပေါင်းပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "Number(cashText)",
+      "cash - grandTotal",
+      "e.target.value"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-048",
+     "type": "fix",
+     "titleMm": "Checkout မှာ လက်ကျန် မနှုတ်မိတာ ပြင်ပါ",
+     "titleEn": "Fix checkout not deducting stock",
+     "promptMm": "ဒီ code မှာ checkout လုပ်ရင် cart ပဲ ရှင်းသွားပြီး လက်ကျန် မလျော့ပါဘူး။ cart ထဲက အရေအတွက်အတိုင်း product stock ကို နှုတ်အောင် ပြင်ပါ။ မူရင်း object ကို တိုက်ရိုက် မပြင်ပါနဲ့။",
+     "promptEn": "Fix checkout so it deducts sold quantities from stock immutably.",
+     "starterCode": "function App() {\n  const [products, setProducts] = useState([\n    { id: 1, name: \"လက်ဖက်ရည်\", price: 1000, stock: 5 },\n    { id: 2, name: \"ကော်ဖီ\", price: 1500, stock: 3 },\n  ]);\n  const [cart, setCart] = useState([\n    { id: 1, name: \"လက်ဖက်ရည်\", price: 1000, qty: 2 },\n  ]);\n  const [message, setMessage] = useState(\"\");\n\n  function checkout() {\n    setMessage(\"ရောင်းပြီးပါပြီ။\");\n    setCart([]);\n  }\n\n  return (\n    <div>\n      <h1>POS</h1>\n      {message ? <p>{message}</p> : null}\n      <ul>\n        {products.map((p) => (\n          <li key={p.id}>\n            {p.name} — လက်ကျန် {p.stock}\n          </li>\n        ))}\n      </ul>\n      <p>cart ထဲမှာ ပစ္စည်း {cart.length} မျိုး ရှိပါသည်။</p>\n      <button disabled={cart.length === 0} onClick={checkout}>\n        ငွေရှင်းမည် (Checkout)\n      </button>\n    </div>\n  );\n}",
+     "solutionCode": "function App() {\n  const [products, setProducts] = useState([\n    { id: 1, name: \"လက်ဖက်ရည်\", price: 1000, stock: 5 },\n    { id: 2, name: \"ကော်ဖီ\", price: 1500, stock: 3 },\n  ]);\n  const [cart, setCart] = useState([\n    { id: 1, name: \"လက်ဖက်ရည်\", price: 1000, qty: 2 },\n  ]);\n  const [message, setMessage] = useState(\"\");\n\n  function checkout() {\n    setProducts((list) =>\n      list.map((product) => {\n        const sold = cart.find((item) => item.id === product.id);\n        return sold ? { ...product, stock: product.stock - sold.qty } : product;\n      })\n    );\n    setMessage(\"ရောင်းပြီးပါပြီ — လက်ကျန် နှုတ်ပြီးပါပြီ။\");\n    setCart([]);\n  }\n\n  return (\n    <div>\n      <h1>POS</h1>\n      {message ? <p>{message}</p> : null}\n      <ul>\n        {products.map((p) => (\n          <li key={p.id}>\n            {p.name} — လက်ကျန် {p.stock}\n          </li>\n        ))}\n      </ul>\n      <p>cart ထဲမှာ ပစ္စည်း {cart.length} မျိုး ရှိပါသည်။</p>\n      <button disabled={cart.length === 0} onClick={checkout}>\n        ငွေရှင်းမည် (Checkout)\n      </button>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "products ကို map လုပ်ပြီး cart ထဲ ပါတဲ့ ပစ္စည်းရဲ့ stock ကို qty အတိုင်း နှုတ်ပါ။",
+      "{ ...product, stock: product.stock - sold.qty } လို့ အသစ် ဆောက်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "stock: product.stock - sold.qty",
+      "cart.find"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-049",
+     "type": "project",
+     "titleMm": "POS Grid၊ Cart၊ Checkout ဆောက်ပါ",
+     "titleEn": "Build POS grid, cart, checkout",
+     "promptMm": "POS အခြေခံ ဆောက်ပါ — (၁) ပစ္စည်း grid ပြပြီး နှိပ်ရင် cart ထဲ ဝင်ရပါမယ်၊ (၂) ရှိပြီးသား ပစ္စည်းဆို အရေအတွက် တိုးရပါမယ်၊ (၃) လက်ကျန် ၀ ဆိုရင် ခလုတ် ပိတ်ထားရပါမယ်၊ (၄) checkout လုပ်ရင် လက်ကျန် နှုတ်ပြီး cart ရှင်းရပါမယ်၊ (၅) စုစုပေါင်း ပြရပါမယ်။",
+     "promptEn": "Build a POS with product grid, cart, stock-aware checkout.",
+     "starterCode": "const PRODUCTS = [\n  { id: 1, name: \"လက်ဖက်ရည်\", price: 1000, stock: 6 },\n  { id: 2, name: \"ကော်ဖီ\", price: 1500, stock: 3 },\n  { id: 3, name: \"ပေါက်စီ\", price: 800, stock: 0 },\n];\n\nfunction App() {\n  // TODO: products, cart state ဆောက်ပါ\n  // TODO: addToCart နဲ့ checkout function ရေးပါ\n  return (\n    <div>\n      <h1>POS</h1>\n      <p>TODO: ပစ္စည်း grid၊ cart၊ checkout ခလုတ် ထည့်ပါ</p>\n    </div>\n  );\n}",
+     "solutionCode": "function App() {\n  const [products, setProducts] = useState([\n    { id: 1, name: \"လက်ဖက်ရည်\", price: 1000, stock: 6 },\n    { id: 2, name: \"ကော်ဖီ\", price: 1500, stock: 3 },\n    { id: 3, name: \"ပေါက်စီ\", price: 800, stock: 0 },\n  ]);\n  const [cart, setCart] = useState([]);\n  const [message, setMessage] = useState(\"\");\n\n  function addToCart(product) {\n    setCart((list) => {\n      const existing = list.find((item) => item.id === product.id);\n      const currentQty = existing ? existing.qty : 0;\n      if (currentQty >= product.stock) return list;\n      if (existing) {\n        return list.map((item) =>\n          item.id === product.id ? { ...item, qty: item.qty + 1 } : item\n        );\n      }\n      return [...list, { id: product.id, name: product.name, price: product.price, qty: 1 }];\n    });\n  }\n\n  function checkout() {\n    setProducts((list) =>\n      list.map((product) => {\n        const sold = cart.find((item) => item.id === product.id);\n        return sold ? { ...product, stock: product.stock - sold.qty } : product;\n      })\n    );\n    setMessage(\"ရောင်းပြီးပါပြီ — လက်ကျန် နှုတ်ပြီးပါပြီ။\");\n    setCart([]);\n  }\n\n  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);\n\n  return (\n    <div>\n      <h1>POS</h1>\n      {message ? <p>{message}</p> : null}\n      <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"8px\" }}>\n        {products.map((p) => (\n          <button\n            key={p.id}\n            disabled={p.stock === 0}\n            onClick={() => addToCart(p)}\n            style={{ padding: \"12px\", minWidth: \"130px\" }}\n          >\n            {p.name} — {p.price} ကျပ်\n            <br />\n            {p.stock === 0 ? \"ကုန်သွားပါပြီ\" : \"လက်ကျန်: \" + p.stock}\n          </button>\n        ))}\n      </div>\n      <h2>Cart</h2>\n      {cart.length === 0 ? <p>cart အလွတ် ဖြစ်ပါသည်။</p> : null}\n      <ul>\n        {cart.map((item) => (\n          <li key={item.id}>\n            {item.name} x {item.qty} — {item.price * item.qty} ကျပ်\n          </li>\n        ))}\n      </ul>\n      <p>စုစုပေါင်း: {total} ကျပ်</p>\n      <button disabled={cart.length === 0} onClick={checkout}>\n        ငွေရှင်းမည် (Checkout)\n      </button>\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "addToCart မှာ ရှိပြီးသားလား စစ်ပြီး အရေအတွက်ပဲ တိုးပါ။",
+      "checkout မှာ လက်ကျန် နှုတ်ပြီး cart ကို ရှင်းပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 4,
+     "contentType": "project",
+     "htmlRequired": [
+      "addToCart",
+      "stock: product.stock - sold.qty",
+      "disabled={p.stock === 0}"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "react-050",
+     "type": "project",
+     "titleMm": "နေ့စဉ် ရောင်းအား အစီရင်ခံစာ ဆောက်ပါ",
+     "titleEn": "Build daily sales report",
+     "promptMm": "ရောင်းချမှု မှတ်တမ်းကနေ အစီရင်ခံစာ ဆောက်ပါ — (၁) စုစုပေါင်း ဝင်ငွေနဲ့ ရောင်းချမှု အကြိမ်ရေ ပြရပါမယ်၊ (၂) ပစ္စည်းအလိုက် အရေအတွက်နဲ့ ငွေပမာဏ စုစည်းပြရပါမယ်၊ (၃) ငွေပမာဏ အများဆုံးကနေ စီပြရပါမယ်၊ (၄) bar chart နဲ့ ပြရပါမယ်။",
+     "promptEn": "Build a daily sales report with per-product totals and bars.",
+     "starterCode": "const SALES = [\n  { id: 1, name: \"လက်ဖက်ရည်\", qty: 3, amount: 3000 },\n  { id: 2, name: \"ကော်ဖီ\", qty: 2, amount: 3000 },\n  { id: 3, name: \"လက်ဖက်ရည်\", qty: 2, amount: 2000 },\n  { id: 4, name: \"မုန့်ဟင်းခါး\", qty: 1, amount: 2000 },\n];\n\nfunction App() {\n  // TODO: ပစ္စည်းအလိုက် စုစည်းပြီး စီပါ\n  // TODO: စုစုပေါင်း ဝင်ငွေ တွက်ပြီး bar chart ပြပါ\n  return (\n    <div>\n      <h1>နေ့စဉ် ရောင်းအား အစီရင်ခံစာ</h1>\n      <p>TODO: အကျဉ်းချုပ်နဲ့ ပစ္စည်းအလိုက် bar တွေ ထည့်ပါ</p>\n    </div>\n  );\n}",
+     "solutionCode": "const SALES = [\n  { id: 1, name: \"လက်ဖက်ရည်\", qty: 3, amount: 3000 },\n  { id: 2, name: \"ကော်ဖီ\", qty: 2, amount: 3000 },\n  { id: 3, name: \"လက်ဖက်ရည်\", qty: 2, amount: 2000 },\n  { id: 4, name: \"မုန့်ဟင်းခါး\", qty: 1, amount: 2000 },\n];\n\nfunction summarize(sales) {\n  const byName = {};\n  sales.forEach((sale) => {\n    if (!byName[sale.name]) byName[sale.name] = { name: sale.name, qty: 0, amount: 0 };\n    byName[sale.name].qty += sale.qty;\n    byName[sale.name].amount += sale.amount;\n  });\n  return Object.values(byName).sort((a, b) => b.amount - a.amount);\n}\n\nfunction App() {\n  const summary = summarize(SALES);\n  const totalRevenue = SALES.reduce((sum, s) => sum + s.amount, 0);\n  const maxAmount = summary.length > 0 ? summary[0].amount : 1;\n  return (\n    <div>\n      <h1>နေ့စဉ် ရောင်းအား အစီရင်ခံစာ</h1>\n      <p>စုစုပေါင်း ဝင်ငွေ: {totalRevenue} ကျပ်</p>\n      <p>ရောင်းချမှု အကြိမ်ရေ: {SALES.length} ကြိမ်</p>\n      <h2>ပစ္စည်းအလိုက် ရောင်းအား</h2>\n      {summary.map((row) => (\n        <div key={row.name} style={{ marginBottom: \"10px\" }}>\n          <div>\n            {row.name} — {row.qty} ခု၊ {row.amount} ကျပ်\n          </div>\n          <div\n            style={{\n              width: Math.round((row.amount / maxAmount) * 100) + \"%\",\n              height: \"16px\",\n              background: \"#ea580c\",\n              borderRadius: \"4px\",\n            }}\n          ></div>\n        </div>\n      ))}\n    </div>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "မှတ်တမ်းတွေကို အမည်အလိုက် object ထဲ စုစည်းပါ။",
+      "bar အကျယ်ကို အများဆုံးပမာဏနဲ့ နှိုင်းတဲ့ ရာခိုင်နှုန်းနဲ့ တွက်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "summarize",
+      "Object.values(byName)",
+      "totalRevenue"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    }
+   ]
   }
  ]
 }
