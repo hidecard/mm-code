@@ -75,6 +75,9 @@ const List<String> kTerminalCommands = [
   'clear',
   'pip',
   'npm',
+  'npx',
+  'yarn',
+  'pnpm',
   'git',
   'python',
   'node',
@@ -94,9 +97,16 @@ Mm Code Terminal — real shell မဟုတ်ပါ၊ app feature တွေ�
   clear                     terminal ရှင်းမယ်
   pip install <pkg>         Python package install (internet လို)
   pip list                  install ထားတဲ့ pip package တွေ
+  npm create vite@latest <name> [-- --template react|vue|vanilla|react-ts|vue-ts]
+                            Vite project အသစ် ဆောက်ပြီး editor ဖွင့်မယ်
+                            (yarn/pnpm create vite, npx create-vite လည်း ရတယ်)
+  npm install               package.json ထဲက dependency တွေ download
+                            (react/vue က bundled, vite က computer အတွက်)
   npm install <pkg>         npm package download (internet လို)
   npm list                  install ထားတဲ့ npm package တွေ
   npm uninstall <pkg>       npm package ဖြုတ်မယ်
+  npm run dev               in-app Preview ဖွင့်မယ် (dev server မဟုတ်ပါ)
+  npm run build             dist/index.html single-file bundle ထုတ်မယ်
   git status                GitHub repo နဲ့ ကွာခြားချက်
   git commit -m "message"   commit message မှတ်မယ်
   git push                  GitHub ကို တင်မယ် (API commit)
