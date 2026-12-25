@@ -2010,11 +2010,11 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
                 child: Text(
                   _page == EditorLanguage.react
                       ? s.tr(
-                          'React 18 (bundled, offline) — JSX ရေးပြီး Preview နှိပ်ပါ။ Vite project ဆိုရင် src/App.jsx ကို ဒီ pipeline နဲ့ပဲ ပြပါတယ် (dev server ဖုန်းမှာ မရပါ)။',
-                          'React 18 (bundled, offline) — write JSX, tap Preview. Vite projects preview src/App.jsx here (no dev server on phone).')
+                          'React 18 (bundled) — JSX ရေးပြီး Preview နှိပ်ပါ။ Preview code က internet သုံးလို့ရပါတယ် (API ခေါ်တာ၊ ပုံအဝေးက တင်တာ)။ Vite project ဆိုရင် src/App.jsx ကို ဒီ pipeline နဲ့ပဲ ပြပါတယ် (dev server ဖုန်းမှာ မရပါ)။',
+                          'React 18 (bundled) — write JSX, tap Preview. Preview code can use the internet (API calls, remote images). Vite projects preview src/App.jsx here (no dev server on phone).')
                       : s.tr(
-                          'Vue 3 (bundled, offline) — createApp သို့မဟုတ် SFC ရေးပြီး Preview နှိပ်ပါ။',
-                          'Vue 3 (bundled, offline) — write createApp or an SFC, tap Preview.'),
+                          'Vue 3 (bundled) — createApp သို့မဟုတ် SFC ရေးပြီး Preview နှိပ်ပါ။ Preview code က internet သုံးလို့ရပါတယ် (API ခေါ်တာ၊ ပုံအဝေးက တင်တာ)။',
+                          'Vue 3 (bundled) — write createApp or an SFC, tap Preview. Preview code can use the internet (API calls, remote images).'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color:
                             Theme.of(context).colorScheme.onSurfaceVariant,
