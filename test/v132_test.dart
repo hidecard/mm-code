@@ -19,10 +19,13 @@ void main() {
       expect(scriptTail, contains('mmEnsureWorker();'));
     });
 
-    test('worker uses dynamic import with stage + loadError', () {
-      expect(kPythonWorkerJs, contains("await import('../pyodide/pyodide.mjs')"));
-      expect(kPythonWorkerJs, contains("mmPostStage('worker-started')"));
-      expect(kPythonWorkerJs, contains("mmPostStage('pyodide-importing')"));
+    test('worker loads pyodide with stage + loadError', () {
+      // v1.3.3: classic worker via importScripts (was dynamic
+      // module import in v1.3.2; see v133_test.dart).
+      expect(kPythonWorkerJs,
+          contains("importScripts('../pyodide/pyodide.js')"));
+      expect(kPythonWorkerJs, contains("mmPostStage('worker-started'"));
+      expect(kPythonWorkerJs, contains("mmPostStage('pyodide-importing'"));
       expect(kPythonWorkerJs, contains("mmPostStage('pyodide-loading'"));
       expect(kPythonWorkerJs, contains("type: 'loadError'"));
       // No static import (would block stage messages / hide errors).
