@@ -18,12 +18,15 @@ void main() {
           isNot(contains(0))); // no NUL bytes from truncation
     });
 
-    test('classic worker, no module worker / top-level await import', () {
-      expect(kPythonRunnerHtml, contains("new Worker('pyworker.js')"));
-      expect(kPythonRunnerHtml, isNot(contains("type: 'module'")));
+    test('module worker (Pyodide 314 requires it; v1.3.4)', () {
+      // v1.3.3 classic worker died on Smith's phone: "Classic web
+      // workers are not supported" from pyodide.js. UTF-8 fix above
+      // was the real v1.3.2 root cause; module worker is back.
+      expect(kPythonRunnerHtml,
+          contains("new Worker('pyworker.js', { type: 'module' })"));
       expect(kPythonWorkerJs,
-          contains("importScripts('../pyodide/pyodide.js')"));
-      expect(kPythonWorkerJs, isNot(contains('pyodide.mjs')));
+          contains("await import('../pyodide/pyodide.mjs')"));
+      expect(kPythonWorkerJs, isNot(contains('importScripts')));
       expect(kPythonWorkerJs, contains("mmPostStage('worker-started'"));
     });
 
@@ -49,7 +52,6 @@ void main() {
     test('worker script is environment-agnostic (worker or page)', () {
       expect(kPythonWorkerJs, contains('WorkerGlobalScope'));
       expect(kPythonWorkerJs, contains('window.__mmMainSelf'));
-      expect(kPythonWorkerJs, contains('mmLoadScriptTag'));
       // SAB only in worker mode (Atomics.wait forbidden on main).
       expect(kPythonWorkerJs, contains('const sabAvailable = mmInWorker &&'));
       expect(kPythonWorkerJs, contains("mode: mmInWorker ? 'worker' : 'main'"));

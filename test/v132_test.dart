@@ -20,10 +20,10 @@ void main() {
     });
 
     test('worker loads pyodide with stage + loadError', () {
-      // v1.3.3: classic worker via importScripts (was dynamic
-      // module import in v1.3.2; see v133_test.dart).
+      // v1.3.4: module worker, dynamic pyodide.mjs import
+      // (Pyodide 314 rejects classic workers; see v134_test.dart).
       expect(kPythonWorkerJs,
-          contains("importScripts('../pyodide/pyodide.js')"));
+          contains("await import('../pyodide/pyodide.mjs')"));
       expect(kPythonWorkerJs, contains("mmPostStage('worker-started'"));
       expect(kPythonWorkerJs, contains("mmPostStage('pyodide-importing'"));
       expect(kPythonWorkerJs, contains("mmPostStage('pyodide-loading'"));
