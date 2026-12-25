@@ -16,13 +16,18 @@
 ///  * `pyodide/<file>`     — one of the bundled Pyodide 314.0.8 assets,
 ///    read from the Flutter asset bundle.
 ///
-/// Every response carries COOP/COEP/CORP headers so the page is
-/// cross-origin isolated, which enables SharedArrayBuffer (interactive
-/// input + interrupt buffer) if the WebView allows it. http://127.0.0.1
-/// is a secure context. Whether Android WebView grants SAB under this
-/// setup is phone-unverified (spike gate item).
+/// Every response carries COOP + COEP `credentialless` + CORP headers
+/// so the page is cross-origin isolated, which enables
+/// SharedArrayBuffer (interactive input + interrupt buffer) if the
+/// WebView allows it. `credentialless` (not `require-corp`) so pip /
+/// micropip can still fetch wheels from the Pyodide CDN / PyPI
+/// without CORP headers; if a WebView does not understand
+/// `credentialless`, isolation/SAB is lost and input falls back to
+/// queued collect-and-re-run — Python still runs. http://127.0.0.1
+/// is a secure context.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -42,6 +47,15 @@ const Map<String, String> _kPyodideFiles = {
   'pyodide-lock.json': 'application/json; charset=utf-8',
   'LICENSE-MPL-2.0.txt': 'text/plain; charset=utf-8',
 };
+
+/// UTF-8 bytes for a runner page/script body.
+///
+/// Regression guard (Smith phone v1.3.2): bodies were sent as Dart
+/// `.codeUnits`, which truncates UTF-16 code units to bytes. The
+/// Burmese text in `pyworker.js` became NUL/control bytes, the
+/// worker script failed to parse, and the page only saw a
+/// messageless worker error at worker-starting. Always UTF-8.
+List<int> encodeRunnerBody(String body) => utf8.encode(body);
 
 class LoopbackAssetServer {
   HttpServer? _server;
@@ -97,7 +111,7 @@ class LoopbackAssetServer {
     try {
       if (request.method != 'GET') {
         await _send(request, HttpStatus.methodNotAllowed, 'text/plain',
-            'Method not allowed'.codeUnits);
+            encodeRunnerBody('Method not allowed'));
         return;
       }
 
@@ -112,13 +126,13 @@ class LoopbackAssetServer {
       switch (route) {
         case 'runner/python.html':
           await _send(request, HttpStatus.ok, 'text/html; charset=utf-8',
-              kPythonRunnerHtml.codeUnits);
+              encodeRunnerBody(kPythonRunnerHtml));
         case 'runner/js.html':
           await _send(request, HttpStatus.ok, 'text/html; charset=utf-8',
-              kJsRunnerHtml.codeUnits);
+              encodeRunnerBody(kJsRunnerHtml));
         case 'runner/pyworker.js':
           await _send(request, HttpStatus.ok,
-              'text/javascript; charset=utf-8', kPythonWorkerJs.codeUnits);
+              'text/javascript; charset=utf-8', encodeRunnerBody(kPythonWorkerJs));
         default:
           if (route.startsWith('pyodide/')) {
             final file = route.substring('pyodide/'.length);
@@ -151,7 +165,7 @@ class LoopbackAssetServer {
         request,
         HttpStatus.notFound,
         'text/plain; charset=utf-8',
-        'Not found'.codeUnits,
+        encodeRunnerBody('Not found'),
       );
 
   Future<void> _send(
@@ -170,9 +184,10 @@ class LoopbackAssetServer {
     response.statusCode = status;
     response.headers.contentType = ContentType.parse(contentType);
     response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
-    // Cross-origin isolation for SharedArrayBuffer (see library doc).
+    // Cross-origin isolation for SharedArrayBuffer (see library
+    // doc). COEP credentialless keeps pip CDN fetches working.
     response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
-    response.headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
+    response.headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
     response.headers.set('Cross-Origin-Resource-Policy', 'same-origin');
     response.headers.contentLength = body.length;
     if (body is Uint8List) {

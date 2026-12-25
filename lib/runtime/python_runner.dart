@@ -1,5 +1,6 @@
-/// Python runner: Pyodide 314.0.8 (CPython 3.14.2) in a module Worker
-/// inside the hidden WebView, assets served by [LoopbackAssetServer].
+/// Python runner: Pyodide 314.0.8 (CPython 3.14.2) in a classic
+/// Worker inside the hidden WebView (main-thread fallback if the
+/// worker cannot start), assets served by [LoopbackAssetServer].
 ///
 /// Behaviour (adapted from the M0 spike proof):
 ///  * The worker loads once and stays alive across runs; the page is
@@ -76,6 +77,7 @@ class PythonRunner implements CodeRunner {
   int? _lastLoadMs;
   bool? _sabAvailable;
   bool? _crossOriginIsolated;
+  String? _runtimeMode; // 'worker' | 'main' (fallback)
   String? _pythonVersion;
   Completer<void>? _readyCompleter;
 
@@ -100,6 +102,9 @@ class PythonRunner implements CodeRunner {
 
   /// Whether the runner page is cross-origin isolated, once known.
   bool? get crossOriginIsolated => _crossOriginIsolated;
+
+  /// 'worker' or 'main' (main-thread fallback), once known.
+  String? get runtimeMode => _runtimeMode;
 
   StreamController<RunEvent>? _controller;
   String _code = '';
@@ -178,6 +183,7 @@ class PythonRunner implements CodeRunner {
         'loadMs': _lastLoadMs,
         'sabAvailable': _sabAvailable,
         'crossOriginIsolated': _crossOriginIsolated,
+        'mode': _runtimeMode,
         'pythonVersion': _pythonVersion,
         'stages': List<String>.of(loadStages),
         'lastStage': lastLoadStage,
@@ -196,7 +202,7 @@ class PythonRunner implements CodeRunner {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final assets = manifest.listAssets();
     const required = [
-      'assets/pyodide/pyodide.mjs',
+      'assets/pyodide/pyodide.js',
       'assets/pyodide/pyodide.asm.mjs',
       'assets/pyodide/pyodide.asm.wasm',
       'assets/pyodide/python_stdlib.zip',
@@ -325,6 +331,12 @@ class PythonRunner implements CodeRunner {
       _restoreStarted = false;
       _lastLoadMs = null;
       _readyCompleter = null;
+      // Reload the runner page on next run: in main-thread
+      // fallback mode a wedged (infinite-loop) page cannot even
+      // process mmTerminate, but navigation interrupts it. In
+      // worker mode the worker is dead anyway, so this costs the
+      // same Pyodide reload either way.
+      _pageLoaded = false;
       _finishStopOrTimeout();
     });
   }
@@ -361,6 +373,7 @@ class PythonRunner implements CodeRunner {
       _lastLoadMs = (decoded['loadMs'] as num?)?.toInt();
       _sabAvailable = decoded['sab'] == true;
       _crossOriginIsolated = decoded['crossOriginIsolated'] == true;
+      _runtimeMode = '${decoded['mode'] ?? 'worker'}';
       _pythonVersion = '${decoded['pythonVersion'] ?? ''}';
       final completer = _readyCompleter;
       if (completer != null && !completer.isCompleted) completer.complete();
@@ -369,7 +382,7 @@ class PythonRunner implements CodeRunner {
         _emit(RunEvent(
           RunEventKind.info,
           'Python အဆင်သင့်ဖြစ်ပါပြီ (Python $_pythonVersion ready, '
-          'loaded in ${_lastLoadMs}ms)\n',
+          '$_runtimeMode mode, loaded in ${_lastLoadMs}ms)\n',
         ));
       }
       return;
@@ -507,6 +520,7 @@ class PythonRunner implements CodeRunner {
       _restoreStarted = false;
       _lastLoadMs = null;
       _readyCompleter = null;
+      _pageLoaded = false; // see escalate path: navigation unwedges
       _emit(const RunEvent(
         RunEventKind.stderr,
         '\nOutput များလွန်းသဖြင့် ရပ်လိုက်ပါသည် '
