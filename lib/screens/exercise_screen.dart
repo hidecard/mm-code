@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
 import '../domain/editor_ops.dart';
+import '../domain/extensions.dart';
 import '../domain/exercise_check.dart';
 import '../models/models.dart';
 import '../runtime/framework_preview.dart';
@@ -159,6 +160,10 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
       case EditorCommand.replace:
       case EditorCommand.goToLine:
       case EditorCommand.foldToggle:
+      case EditorCommand.commandPalette:
+      case EditorCommand.quickOpen:
+      case EditorCommand.searchFiles:
+      case EditorCommand.formatDocument:
         return;
     }
     _controller.markProgrammaticEdit();
@@ -661,7 +666,11 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
             child: CodeEditor(
               controller: _controller,
               fontSize: state.editorSettings.fontSize,
-              settings: state.editorSettings,
+              settings: state.effectiveSettings,
+              enableSnippets: snippetsEnabled(
+                  state.disabledExtensions, ex.language.editorLanguage),
+              enableHighlight: languageSupportEnabled(
+                  state.disabledExtensions, ex.language.editorLanguage),
               onCommand: _onEditorCommand,
               readOnly: _isPredict,
             ),
@@ -965,7 +974,10 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
               child: CodeEditor(
                 controller: _solutionController,
                 fontSize: state.editorSettings.fontSize,
-                settings: state.editorSettings,
+                settings: state.effectiveSettings,
+                enableHighlight: languageSupportEnabled(
+                    state.disabledExtensions,
+                    ex.language.editorLanguage),
                 readOnly: true,
               ),
             ),

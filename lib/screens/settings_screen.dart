@@ -5,9 +5,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
 import '../domain/editor_settings.dart';
+import '../domain/extensions.dart';
 import '../domain/licence.dart';
 import '../widgets/common.dart';
 import 'diagnostics_screen.dart';
+import 'extensions_screen.dart';
 import 'github_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -188,14 +190,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   runSpacing: 8,
                   children: [
                     for (final theme in EditorThemeId.values)
-                      ChoiceChip(
-                        label: Text(_themeLabel(theme)),
-                        selected:
-                            state.editorSettings.theme == theme,
-                        onSelected: (_) => state.setEditorSettings(
-                          state.editorSettings.copyWith(theme: theme),
+                      if (themeExtensionEnabled(
+                          state.disabledExtensions, theme))
+                        ChoiceChip(
+                          label: Text(_themeLabel(theme)),
+                          selected:
+                              state.effectiveSettings.theme == theme,
+                          onSelected: (_) => state.setEditorSettings(
+                            state.editorSettings.copyWith(theme: theme),
+                          ),
                         ),
-                      ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -245,6 +249,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: state.editorSettings.showLineNumbers,
             onChanged: (v) => state.setEditorSettings(
               state.editorSettings.copyWith(showLineNumbers: v),
+            ),
+          ),
+          ListTile(
+            title: const Text('Minimap'),
+            subtitle: Text(s.tr(
+              'Code အကျဉ်းချုပ် ညာဘက်မှာ ပြမယ် — Auto ဆို screen ကျယ်မှ ပြမယ်',
+              'Code overview on the right — Auto shows it on wide screens',
+            )),
+            trailing: SegmentedButton<bool?>(
+              segments: const [
+                ButtonSegment(value: null, label: Text('Auto')),
+                ButtonSegment(value: true, label: Text('On')),
+                ButtonSegment(value: false, label: Text('Off')),
+              ],
+              selected: {state.editorSettings.showMinimap},
+              onSelectionChanged: (selection) =>
+                  state.setEditorSettings(
+                selection.first == null
+                    ? state.editorSettings
+                        .copyWith(clearShowMinimap: true)
+                    : state.editorSettings
+                        .copyWith(showMinimap: selection.first),
+              ),
             ),
           ),
           ListTile(
@@ -452,6 +479,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(s.restore),
             onTap: _restore,
           ),
+          SectionHeader(text: 'Extensions'),
+          ListTile(
+            leading: const Icon(Icons.extension_outlined),
+            title: const Text('Extensions'),
+            subtitle: Text(s.tr(
+              'Theme / snippet / language support ဖွင့်-ပိတ် (built-in သာ)',
+              'Enable/disable themes, snippets, language support (built-in only)',
+            )),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ExtensionsScreen(),
+                ),
+              );
+            },
+          ),
           SectionHeader(text: 'GitHub'),
           ListTile(
             leading: const Icon(Icons.code_outlined),
@@ -486,7 +530,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${s.appName} • ${s.version} 1.3.0'),
+                Text('${s.appName} • ${s.version} 1.4.0'),
                 const SizedBox(height: 8),
                 Text(s.offlineNote),
                 const SizedBox(height: 8),

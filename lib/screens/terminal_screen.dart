@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:io' show GZipCodec;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app.dart';
 import '../data/github_service.dart';
@@ -87,6 +88,13 @@ class _TerminalScreenState extends State<TerminalScreen> {
   bool _busy = false;
   String? _pendingCommitMessage;
 
+  /// While non-null, _print captures into this list instead of
+  /// the screen (output redirect `> file`).
+  List<String>? _capture;
+
+  /// ArrowUp/Down history browsing position (-1 = not browsing).
+  int _historyIndex = -1;
+
   /// Project created by `npm create vite` in this terminal
   /// session. While set, file/npm commands operate on it (so
   /// `cd mm` -> `npm install` -> `npm run dev` works after
@@ -119,7 +127,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
   Future<void> _replaceFiles(Map<String, String> files) async {
     final ctx = _context;
     if (ctx == null) {
-      await _replaceFiles(files);
+      await host.replaceFiles(files);
       return;
     }
     final updated = ctx.copyWith(files: files, updatedAt: DateTime.now());
@@ -149,6 +157,11 @@ class _TerminalScreenState extends State<TerminalScreen> {
   }
 
   void _print(String text, {bool error = false}) {
+    final capture = _capture;
+    if (capture != null && !error) {
+      capture.addAll(text.split('\n'));
+      return;
+    }
     if (!mounted) return;
     setState(() {
       for (final part in text.split('\n')) {
@@ -174,8 +187,11 @@ class _TerminalScreenState extends State<TerminalScreen> {
       _lines.add(_Line('\$ $line', isCommand: true));
       _busy = true;
     });
+    _historyIndex = -1;
     try {
-      await _execute(line);
+      for (final part in splitCommandChain(line)) {
+        await _executeWithRedirect(part);
+      }
     } catch (e) {
       _print('$e', error: true);
     } finally {
@@ -186,6 +202,15 @@ class _TerminalScreenState extends State<TerminalScreen> {
   Future<void> _execute(String line) async {
     final command = parseTerminalCommand(line);
     if (command == null) return;
+    // --version for every tool (Smith screenshot: git/node
+    // --version errored). Honest in-app runtime labels.
+    if (isVersionArg(command.args)) {
+      final version = toolVersionText(command.name);
+      if (version != null) {
+        _print(version);
+        return;
+      }
+    }
     final files = _files;
     switch (command.name) {
       case 'help':
@@ -233,6 +258,36 @@ class _TerminalScreenState extends State<TerminalScreen> {
         } else {
           _print(content);
         }
+      case 'mkdir':
+      case 'touch':
+      case 'rm':
+      case 'mv':
+      case 'cp':
+      case 'tree':
+      case 'head':
+      case 'tail':
+      case 'grep':
+      case 'wc':
+      case 'date':
+      case 'whoami':
+      case 'history':
+      case 'env':
+        await _shell(command);
+      case 'vite':
+        if (command.args.isNotEmpty &&
+            (command.args.first == 'dev' ||
+                command.args.first == 'preview')) {
+          await _npmDev();
+        } else if (command.args.isNotEmpty &&
+            command.args.first == 'build') {
+          await _npmBuild();
+        } else {
+          _print(
+            'vite --version / vite dev / vite build '
+            '(in-app preview/build)',
+            error: true,
+          );
+        }
       case 'pip':
         await _pip(command);
       case 'npm':
@@ -259,6 +314,241 @@ class _TerminalScreenState extends State<TerminalScreen> {
         lines.forEach(_print);
       default:
         _print(unknownCommandText(command.name), error: true);
+    }
+  }
+
+
+  /// One command, honouring a trailing `> file` / `>> file`
+  /// redirect for output-producing commands (echo/cat/ls/tree/
+  /// grep/head/tail/wc/help/version/date/whoami/history/pwd).
+  Future<void> _executeWithRedirect(String line) async {
+    final redirect = parseRedirect(line);
+    if (redirect.target == null) {
+      await _execute(line);
+      return;
+    }
+    final command = parseTerminalCommand(redirect.command);
+    const redirectable = {
+      'echo', 'cat', 'ls', 'tree', 'grep', 'head', 'tail', 'wc',
+      'help', 'date', 'whoami', 'history', 'pwd', 'env',
+      'git', 'node', 'npm', 'python', 'python3', 'pip', 'vite',
+    };
+    if (command == null || !redirectable.contains(command.name)) {
+      _print(
+        '> redirect ကို echo/cat/ls/grep စတဲ့ output command '
+        'တွေမှာပဲ ရပါတယ်',
+        error: true,
+      );
+      return;
+    }
+    final capture = <String>[];
+    _capture = capture;
+    try {
+      await _execute(redirect.command);
+    } finally {
+      _capture = null;
+    }
+    final target = resolveTerminalPath(_cwd, redirect.target!);
+    final output = capture.join('\n');
+    final content = redirect.append && _files.containsKey(target)
+        ? '${_files[target]}\n$output\n'
+        : '$output\n';
+    await _writeFiles({target: content});
+    _print('✓ $target ထဲ ရေးပြီးပါပြီ (${capture.length} lines)');
+  }
+
+  /// mkdir/touch/rm/mv/cp/tree/head/tail/grep/wc/date/whoami/
+  /// history/env — file commands over the project files map.
+  Future<void> _shell(TerminalCommand command) async {
+    final files = _files;
+    String argPath(int i) =>
+        resolveTerminalPath(_cwd, command.args[i]);
+    switch (command.name) {
+      case 'date':
+        _print(DateTime.now().toString().split('.').first);
+      case 'whoami':
+        _print('learner (Mm Code)');
+      case 'env':
+        _print('HOME=/$_name');
+        _print('PWD=/$_name${_cwd.isEmpty ? '' : '/$_cwd'}');
+        _print('SHELL=mm-code-terminal (not a real shell)');
+        _print('PYTHON=3.14.2 (Pyodide)');
+      case 'history':
+        for (var i = 0; i < _history.length; i++) {
+          _print('${i + 1}  ${_history[i]}');
+        }
+      case 'tree':
+        final dir = command.args.isEmpty ? _cwd : argPath(0);
+        if (!terminalIsDir(files, dir)) {
+          _print('tree: folder မတွေ့ပါ: ${command.args.first}',
+              error: true);
+          return;
+        }
+        terminalTree(files, dir).forEach(_print);
+      case 'mkdir':
+        if (command.args.isEmpty) {
+          _print('mkdir <folder>', error: true);
+          return;
+        }
+        final dir = argPath(command.args.first == '-p' ? 1 : 0);
+        if (terminalIsDir(files, dir) && dir.isNotEmpty) {
+          _print('mkdir: $dir ရှိပြီးသားပါ', error: true);
+          return;
+        }
+        await _writeFiles({'$dir/.keep': ''});
+        _print('✓ folder ဆောက်ပြီးပါပြီ: $dir');
+      case 'touch':
+        if (command.args.isEmpty) {
+          _print('touch <file>', error: true);
+          return;
+        }
+        for (var i = 0; i < command.args.length; i++) {
+          final path = argPath(i);
+          if (files.containsKey(path)) {
+            _print('$path ရှိပြီးသား (မပြောင်းပါ)');
+          } else {
+            await _writeFiles({path: ''});
+            _print('✓ file ဆောက်ပြီးပါပြီ: $path');
+          }
+        }
+      case 'rm':
+        final recursive =
+            command.args.contains('-r') || command.args.contains('-rf');
+        final targets =
+            command.args.where((a) => !a.startsWith('-')).toList();
+        if (targets.isEmpty) {
+          _print('rm <file> / rm -r <folder>', error: true);
+          return;
+        }
+        for (final target in targets) {
+          final path = resolveTerminalPath(_cwd, target);
+          if (files.containsKey(path)) {
+            await _writeFiles({}, deletes: [path]);
+            _print('✓ ဖျက်ပြီးပါပြီ: $path');
+          } else if (terminalIsDir(files, path) && path.isNotEmpty) {
+            if (!recursive) {
+              _print('rm: $path က folder ပါ — rm -r $target သုံးပါ',
+                  error: true);
+              continue;
+            }
+            final deletes = files.keys
+                .where((f) => f.startsWith('$path/'))
+                .toList();
+            await _writeFiles({}, deletes: deletes);
+            _print('✓ folder ဖျက်ပြီးပါပြီ: $path (${deletes.length} files)');
+          } else {
+            _print('rm: မတွေ့ပါ: $path', error: true);
+          }
+        }
+      case 'mv':
+      case 'cp':
+        if (command.args.length < 2) {
+          _print('${command.name} <from> <to>', error: true);
+          return;
+        }
+        final from = argPath(0);
+        var to = argPath(1);
+        if (terminalIsDir(files, to) && to.isNotEmpty) {
+          to = '$to/${from.split('/').last}';
+        }
+        if (files.containsKey(from)) {
+          await _writeFiles(
+            {to: files[from]!},
+            deletes: command.name == 'mv' ? [from] : const [],
+          );
+          _print('✓ $from → $to');
+        } else if (terminalIsDir(files, from) && from.isNotEmpty) {
+          final updates = <String, String>{};
+          final deletes = <String>[];
+          for (final entry in files.entries) {
+            if (entry.key.startsWith('$from/')) {
+              updates['$to/${entry.key.substring(from.length + 1)}'] =
+                  entry.value;
+              deletes.add(entry.key);
+            }
+          }
+          await _writeFiles(
+            updates,
+            deletes: command.name == 'mv' ? deletes : const [],
+          );
+          _print('✓ $from/ → $to/ (${updates.length} files)');
+        } else {
+          _print('${command.name}: မတွေ့ပါ: $from', error: true);
+        }
+      case 'head':
+      case 'tail':
+        var count = 10;
+        final rest = <String>[];
+        for (var i = 0; i < command.args.length; i++) {
+          final a = command.args[i];
+          if (a == '-n' && i + 1 < command.args.length) {
+            count = int.tryParse(command.args[++i]) ?? count;
+          } else if (a.startsWith('-') && int.tryParse(a.substring(1)) != null) {
+            count = int.parse(a.substring(1));
+          } else {
+            rest.add(a);
+          }
+        }
+        if (rest.isEmpty) {
+          _print('${command.name} [-n N] <file>', error: true);
+          return;
+        }
+        final path = resolveTerminalPath(_cwd, rest.first);
+        final content = files[path];
+        if (content == null) {
+          _print('${command.name}: file မတွေ့ပါ: $path', error: true);
+          return;
+        }
+        final lines = content.split('\n');
+        final slice = command.name == 'head'
+            ? lines.take(count)
+            : lines.skip((lines.length - count).clamp(0, lines.length));
+        slice.forEach(_print);
+      case 'grep':
+        var caseSensitive = true;
+        final rest = <String>[];
+        for (final a in command.args) {
+          if (a == '-i') {
+            caseSensitive = false;
+          } else {
+            rest.add(a);
+          }
+        }
+        if (rest.isEmpty) {
+          _print('grep [-i] <text> [file...]', error: true);
+          return;
+        }
+        final paths = [
+          for (final p in rest.skip(1)) resolveTerminalPath(_cwd, p),
+        ];
+        final hits = terminalGrep(
+          files,
+          rest.first,
+          caseSensitive: caseSensitive,
+          paths: paths,
+        );
+        if (hits.isEmpty) {
+          _print('(မတွေ့ပါ)');
+        } else {
+          hits.forEach(_print);
+        }
+      case 'wc':
+        final targets =
+            command.args.where((a) => !a.startsWith('-')).toList();
+        if (targets.isEmpty) {
+          _print('wc <file>', error: true);
+          return;
+        }
+        for (final target in targets) {
+          final path = resolveTerminalPath(_cwd, target);
+          final content = files[path];
+          if (content == null) {
+            _print('wc: file မတွေ့ပါ: $path', error: true);
+            continue;
+          }
+          final wc = terminalWc(content);
+          _print('${wc.lines} ${wc.words} ${wc.chars} $path');
+        }
     }
   }
 
@@ -906,7 +1196,42 @@ class _TerminalScreenState extends State<TerminalScreen> {
                     ),
                   ),
                   Expanded(
-                    child: TextField(
+                    child: Focus(
+                      onKeyEvent: (node, event) {
+                        if (event is! KeyDownEvent) {
+                          return KeyEventResult.ignored;
+                        }
+                        if (event.logicalKey ==
+                                LogicalKeyboardKey.arrowUp &&
+                            _history.isNotEmpty) {
+                          _historyIndex = _historyIndex < 0
+                              ? _history.length - 1
+                              : (_historyIndex - 1)
+                                  .clamp(0, _history.length - 1);
+                          _input.text = _history[_historyIndex];
+                          _input.selection = TextSelection.collapsed(
+                              offset: _input.text.length);
+                          return KeyEventResult.handled;
+                        }
+                        if (event.logicalKey ==
+                            LogicalKeyboardKey.arrowDown) {
+                          if (_historyIndex >= 0) {
+                            _historyIndex++;
+                            _input.text =
+                                _historyIndex >= _history.length
+                                    ? ''
+                                    : _history[_historyIndex];
+                            if (_historyIndex >= _history.length) {
+                              _historyIndex = -1;
+                            }
+                            _input.selection = TextSelection.collapsed(
+                                offset: _input.text.length);
+                          }
+                          return KeyEventResult.handled;
+                        }
+                        return KeyEventResult.ignored;
+                      },
+                      child: TextField(
                       controller: _input,
                       autofocus: true,
                       enabled: !_busy,
@@ -918,6 +1243,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
                       ),
                       textInputAction: TextInputAction.send,
                       onSubmitted: _submit,
+                      ),
                     ),
                   ),
                   IconButton(

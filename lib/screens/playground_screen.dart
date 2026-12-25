@@ -11,9 +11,11 @@ import 'package:share_plus/share_plus.dart';
 
 import '../app.dart';
 import '../domain/editor_ops.dart';
+import '../domain/extensions.dart';
 import '../domain/file_tree.dart';
 import '../domain/project_assets.dart';
 import '../domain/tab_logic.dart';
+import '../domain/vscode_features.dart';
 import '../domain/zip_writer.dart';
 import '../models/models.dart';
 import '../data/framework_starters.dart';
@@ -30,11 +32,18 @@ import '../runtime/sql_runner.dart';
 import '../runtime/sql_sample.dart';
 import '../runtime/vite_preview.dart';
 import '../runtime/webview_host.dart';
+import '../state/app_state.dart';
 import '../widgets/code_editor.dart';
 import '../widgets/common.dart';
 import '../widgets/console_view.dart';
 import '../widgets/symbol_row.dart';
+import '../widgets/vscode_panels.dart';
+import 'extensions_screen.dart';
+import 'git_panel_screen.dart';
+import 'github_screen.dart';
+import 'learn_screen.dart';
 import 'run_result_screen.dart';
+import 'settings_screen.dart';
 import 'packages_screen.dart';
 import 'terminal_screen.dart';
 
@@ -290,6 +299,12 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
   // the active document.
   final List<_OpenFile> _openFiles = [];
   int _activeFileIndex = -1;
+
+  /// Split editor (v1.4.0): tab id shown in the second pane, or
+  /// null when not split. Wide screens split right, phones stack.
+  /// Focusing the second pane swaps it with the active tab, so
+  /// Run/save/symbol-row always act on the focused document.
+  String? _splitTabId;
 
   /// Starter pages currently open as tabs (v1.3.0: starter tabs are
   /// closable like any other tab; reopen via the + menu/explorer).
@@ -631,6 +646,56 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
       _activeIsStarter = false;
       _page = _openFiles[index].language;
     }
+  }
+
+  /// Controller/language/label for any tab id (split pane).
+  (CodeEditingController, EditorLanguage, String)? _tabDocument(
+      String tabId) {
+    if (isStarterTabId(tabId)) {
+      final name = tabId.substring('starter:'.length);
+      for (final lang in EditorLanguage.values) {
+        if (lang.name == name) {
+          return (_controllerFor(lang), lang, lang.fileName);
+        }
+      }
+      return null;
+    }
+    for (final f in _openFiles) {
+      if (fileTabId(f.projectId, f.fileName) == tabId) {
+        return (f.controller, f.language, f.fileName);
+      }
+    }
+    return null;
+  }
+
+  void _toggleSplit() {
+    setState(() {
+      if (_splitTabId != null) {
+        _splitTabId = null;
+      } else {
+        _splitTabId = _activeTabId;
+      }
+    });
+  }
+
+  /// Focus moved to the split pane: swap panes so the focused
+  /// document becomes the active tab (Run/save/status follow).
+  void _activateSplitPane() {
+    final split = _splitTabId;
+    final active = _activeTabId;
+    if (split == null || active == null || split == active) return;
+    if (_tabDocument(split) == null) return;
+    setState(() {
+      _splitTabId = active;
+      _applyActiveTabId(split);
+    });
+  }
+
+  Future<void> _openGitPanel() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => GitPanelScreen(host: this)),
+    );
+    if (mounted) setState(() {});
   }
 
   bool get _activeDirty {
@@ -995,6 +1060,388 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
     } catch (_) {
       // Terminal state is best-effort; commands still work.
     }
+  }
+
+
+  // ---- VS Code features (v1.4.0) ------------------------------------
+  // Command Palette / Quick Open, workspace Search, Outline +
+  // breadcrumbs, Problems, Format. Logic: domain/vscode_features.
+
+  /// All files search/problems/palette see: project files in
+  /// project mode; every starter page + terminal extra files in
+  /// playground mode.
+  Map<String, String> get _searchFiles {
+    if (_activeFile != null || _isProjectMode) return _currentFiles;
+    return {
+      'main.py': _pyController.text,
+      'main.js': _jsController.text,
+      'index.html': _htmlController.text,
+      'style.css': _cssController.text,
+      'script.js': _webJsController.text,
+      'query.sql': _sqlController.text,
+      'App.jsx': _reactController.text,
+      'App.vue': _vueController.text,
+      ..._extraFiles,
+    };
+  }
+
+  String get _currentPath =>
+      _activeFile?.fileName ?? _page.fileName;
+
+  List<CodeProblem>? _problemsCache;
+  int _problemsCacheKey = 0;
+
+  List<CodeProblem> get _problems {
+    final files = _searchFiles;
+    var key = files.length;
+    for (final e in files.entries) {
+      key = Object.hash(key, e.key, e.value.length, e.value.hashCode);
+    }
+    if (_problemsCache == null || key != _problemsCacheKey) {
+      _problemsCacheKey = key;
+      _problemsCache = checkProjectProblems(files);
+    }
+    return _problemsCache!;
+  }
+
+  void _jumpToLine(int line, {int column = 1}) {
+    final text = _controller.text;
+    final start = offsetOfLine(text, line);
+    final lineEnd = text.indexOf('\n', start);
+    final end = lineEnd < 0 ? text.length : lineEnd;
+    final cursor = (start + column - 1).clamp(start, end).toInt();
+    _controller.selection = TextSelection(
+      baseOffset: start,
+      extentOffset: end == start ? cursor : end,
+    );
+  }
+
+  /// Open [path] (from Search/Problems/palette) at [line].
+  void _openFileAtLine(String path, int line, {int column = 1}) {
+    // Already-open tab?
+    final openIndex = _openFiles.indexWhere((f) => f.fileName == path);
+    if (openIndex >= 0) {
+      if (openIndex != _activeFileIndex) _activateFile(openIndex);
+      _jumpToLine(line, column: column);
+      return;
+    }
+    // Project file not open yet: open it as a tab.
+    if (_isProjectMode && _projectFilesSnapshot.containsKey(path)) {
+      final project = Project(
+        id: _projectId,
+        name: _projectName ?? 'project',
+        language: _projectLanguage ?? _page.codeLanguage,
+        files: Map<String, String>.from(_projectFilesSnapshot),
+        updatedAt: DateTime.now(),
+      );
+      _openProjectFile(project, path);
+      _jumpToLine(line, column: column);
+      return;
+    }
+    // Starter page file.
+    for (final lang in EditorLanguage.values) {
+      if (lang.fileName == path) {
+        _switchPage(lang);
+        _jumpToLine(line, column: column);
+        return;
+      }
+    }
+    // Terminal extra file (vendor/, package.json in playground):
+    // show it read-only-ish via snackbar path + open explorer.
+    final s = AppScope.of(context).s;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(s.tr(
+        '$path ကို editor tab အဖြစ် မဖွင့်နိုင်ပါ (terminal file)',
+        '$path cannot open as an editor tab (terminal file)',
+      )),
+    ));
+  }
+
+  void _formatDocument() {
+    if (!_hasActiveTab) return;
+    final state = AppScope.of(context);
+    final formatted = formatCode(
+      _currentPath,
+      _controller.text,
+      tabSize: state.editorSettings.tabSize,
+    );
+    if (formatted == _controller.text) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(state.s.tr(
+          'Format လုပ်ပြီးသားပါ (basic format)',
+          'Already formatted (basic format)',
+        )),
+      ));
+      return;
+    }
+    final cursor = _controller.selection.isValid
+        ? _controller.selection.start
+        : 0;
+    final pos = lineColAt(_controller.text, cursor);
+    _controller.markProgrammaticEdit();
+    _controller.value = TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(
+        offset: offsetOfLine(formatted, pos.line)
+            .clamp(0, formatted.length)
+            .toInt(),
+      ),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(state.s.tr(
+        'Format လုပ်ပြီးပါပြီ (basic format — undo နဲ့ ပြန်ဖျက်လို့ရပါတယ်)',
+        'Formatted (basic format — undo to revert)',
+      )),
+    ));
+  }
+
+  Future<void> _cycleTheme() async {
+    final state = AppScope.of(context);
+    final themes = EditorThemeId.values;
+    final next =
+        themes[(themes.indexOf(state.editorSettings.theme) + 1) %
+            themes.length];
+    await state.setEditorSettings(
+      state.editorSettings.copyWith(theme: next),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('Editor theme: ${next.label}'),
+    ));
+  }
+
+  Future<void> _openSearchPanel() {
+    return showSearchPanel(
+      context,
+      files: _searchFiles,
+      onOpen: (path, line, column) =>
+          _openFileAtLine(path, line, column: column),
+    );
+  }
+
+  Future<void> _openOutlinePanel() {
+    return showOutlinePanel(
+      context,
+      path: _currentPath,
+      text: _controller.text,
+      onJump: (line) => _jumpToLine(line),
+    );
+  }
+
+  Future<void> _openProblemsPanel() {
+    return showProblemsPanel(
+      context,
+      problems: _problems,
+      onJump: (p) => _openFileAtLine(p.path, p.line, column: p.column),
+    );
+  }
+
+  /// Command Palette (Ctrl+Shift+P) or Quick Open files (Ctrl+P).
+  Future<void> _openCommandPalette({bool filesOnly = false}) async {
+    final s = AppScope.of(context).s;
+    final fileItems = [
+      for (final path in (_searchFiles.keys.toList()..sort()))
+        if (!path.endsWith('/.keep'))
+          PaletteItem(
+            id: 'open:$path',
+            title: path.split('/').last,
+            subtitle: path,
+            keywords: 'open file $path',
+          ),
+    ];
+    final commandItems = <PaletteItem>[
+      PaletteItem(
+          id: 'run',
+          title: s.tr('Run / Preview', 'Run / Preview'),
+          keywords: 'run preview execute'),
+      PaletteItem(
+          id: 'terminal',
+          title: s.tr('Terminal ဖွင့်မယ်', 'Open Terminal'),
+          keywords: 'terminal shell npm git pip'),
+      PaletteItem(
+          id: 'search',
+          title: s.tr('File တွေထဲ ရှာမယ် (Search)', 'Search in Files'),
+          subtitle: 'Ctrl+Shift+F',
+          keywords: 'search grep find in files'),
+      PaletteItem(
+          id: 'outline',
+          title: s.tr('Outline (symbol တွေ)', 'Outline'),
+          keywords: 'outline symbols functions classes'),
+      PaletteItem(
+          id: 'problems',
+          title: s.tr('Problems (syntax check)', 'Problems'),
+          subtitle: '${_problems.length} problems',
+          keywords: 'problems errors warnings diagnostics'),
+      PaletteItem(
+          id: 'format',
+          title: s.tr('Format Document', 'Format Document'),
+          subtitle: 'Shift+Alt+F',
+          keywords: 'format prettier indent'),
+      PaletteItem(
+          id: 'find',
+          title: s.tr('Find (ဒီ file ထဲ)', 'Find in File'),
+          subtitle: 'Ctrl+F',
+          keywords: 'find search'),
+      PaletteItem(
+          id: 'replace',
+          title: s.tr('Replace', 'Replace'),
+          subtitle: 'Ctrl+H',
+          keywords: 'replace find'),
+      PaletteItem(
+          id: 'goToLine',
+          title: s.tr('Go to Line', 'Go to Line'),
+          subtitle: 'Ctrl+G',
+          keywords: 'goto line jump'),
+      PaletteItem(
+          id: 'explorer',
+          title: s.tr('File Explorer', 'File Explorer'),
+          keywords: 'explorer files folders'),
+      PaletteItem(
+          id: 'newFile',
+          title: s.tr('File အသစ် / Project အသစ်', 'New File / Project'),
+          keywords: 'new file project create'),
+      PaletteItem(
+          id: 'save',
+          title: s.tr('Save', 'Save'),
+          subtitle: 'Ctrl+S',
+          keywords: 'save'),
+      PaletteItem(
+          id: 'theme',
+          title: s.tr('Editor Theme ပြောင်းမယ်', 'Change Editor Theme'),
+          keywords: 'theme color dark light tokyo monokai'),
+      PaletteItem(
+          id: 'git',
+          title: s.tr('GitHub ချိတ်မယ် / Git', 'GitHub / Git'),
+          keywords: 'git github clone push pull'),
+      PaletteItem(
+          id: 'settings',
+          title: s.tr('Settings', 'Settings'),
+          keywords: 'settings preferences'),
+      PaletteItem(
+          id: 'lessons',
+          title: s.tr('Lessons (သင်ခန်းစာတွေ)', 'Lessons'),
+          keywords: 'lessons learn exercises'),
+      PaletteItem(
+          id: 'packages',
+          title: s.tr('Python Packages (pip)', 'Python Packages (pip)'),
+          keywords: 'pip packages python install'),
+    ];
+    final chosen = await showCommandPalette(
+      context,
+      items: filesOnly ? fileItems : [...commandItems, ...fileItems],
+      hint: filesOnly
+          ? s.tr('File နာမည် ရိုက်ပါ (Quick Open)', 'Type a file name')
+          : s.tr('Command ရိုက်ပါ (Ctrl+Shift+P)', 'Type a command'),
+    );
+    if (chosen == null || !mounted) return;
+    if (chosen.startsWith('open:')) {
+      _openFileAtLine(chosen.substring(5), 1);
+      return;
+    }
+    switch (chosen) {
+      case 'run':
+        if (_hasActiveTab) _run();
+      case 'terminal':
+        await _openTerminal();
+      case 'search':
+        await _openSearchPanel();
+      case 'outline':
+        await _openOutlinePanel();
+      case 'problems':
+        await _openProblemsPanel();
+      case 'format':
+        _formatDocument();
+      case 'find':
+        _openFind(replace: false);
+      case 'replace':
+        _openFind(replace: true);
+      case 'goToLine':
+        await _goToLineDialog();
+      case 'explorer':
+        _openExplorer();
+      case 'newFile':
+        await _newFile();
+      case 'save':
+        await _saveProject();
+      case 'theme':
+        await _cycleTheme();
+      case 'git':
+        await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const GithubScreen()),
+        );
+      case 'settings':
+        await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const SettingsScreen()),
+        );
+      case 'lessons':
+        await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const LearnScreen()),
+        );
+      case 'packages':
+        _openPackages();
+    }
+  }
+
+  /// Breadcrumb bar: project > folder > file > symbol (tap =
+  /// outline). VS Code-style, under the tab bar.
+  Widget _buildBreadcrumbs(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final cursor = _controller.selection.isValid
+        ? _controller.selection.start
+        : 0;
+    final line = lineColAt(_controller.text, cursor).line;
+    final symbol =
+        symbolAtLine(outlineSymbols(_currentPath, _controller.text), line);
+    final segments = breadcrumbsFor(_currentPath, symbol: symbol?.name);
+    final projectName = _activeFile?.projectName ?? _projectName;
+    return InkWell(
+      onTap: _openOutlinePanel,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              if (projectName != null) ...[
+                Icon(Icons.folder_outlined,
+                    size: 14, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 4),
+                Text(projectName,
+                    style: TextStyle(
+                        fontSize: 12, color: scheme.onSurfaceVariant)),
+                Text('  ›  ',
+                    style: TextStyle(
+                        fontSize: 12, color: scheme.onSurfaceVariant)),
+              ],
+              for (var i = 0; i < segments.length; i++) ...[
+                if (i > 0)
+                  Text('  ›  ',
+                      style: TextStyle(
+                          fontSize: 12, color: scheme.onSurfaceVariant)),
+                Text(
+                  segments[i],
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFamily: i == segments.length - 1 &&
+                            symbol != null
+                        ? null
+                        : 'monospace',
+                    fontWeight: i == segments.length - 1
+                        ? FontWeight.w600
+                        : FontWeight.w400,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(width: 6),
+              Icon(Icons.account_tree_outlined,
+                  size: 14, color: scheme.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _openTerminal() async {
@@ -1944,6 +2391,134 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
         .showSnackBar(SnackBar(content: Text(s.saved)));
   }
 
+  /// Editor area: single pane, or split (right on wide screens,
+  /// stacked on phones) with a file picker + close in the second
+  /// pane's header. Extension toggles (snippets/highlight/theme
+  /// fallback) apply to both panes.
+  Widget _buildEditorArea(BuildContext context, AppState state) {
+    final settings = state.effectiveSettings;
+    Widget editorFor(
+      CodeEditingController controller,
+      EditorLanguage language,
+      String keyId, {
+      required bool secondary,
+    }) {
+      return CodeEditor(
+        key: ValueKey('editor-$keyId'),
+        controller: controller,
+        fontSize: settings.fontSize,
+        settings: settings,
+        onCommand: _onEditorCommand,
+        readOnly: false,
+        enableSnippets:
+            snippetsEnabled(state.disabledExtensions, language),
+        enableHighlight:
+            languageSupportEnabled(state.disabledExtensions, language),
+        syncExternalSelection: !secondary,
+        onFocusGained: secondary ? _activateSplitPane : null,
+        onChanged: (_) {
+          // Editing hides output/preview again; it reappears only
+          // when Run/Preview is pressed.
+          if (_hasRun && !_running && !_sqlRunning && mounted) {
+            setState(_hideOutput);
+          }
+        },
+      );
+    }
+
+    final primary = editorFor(
+      _controller,
+      _page,
+      _activeFile?.key ?? 'page-${_page.name}',
+      secondary: false,
+    );
+    final splitId = _splitTabId;
+    if (splitId == null) return primary;
+    final splitDoc = _tabDocument(splitId);
+    if (splitDoc == null) return primary;
+    final (splitController, splitLanguage, splitLabel) = splitDoc;
+    final s = state.s;
+    final scheme = Theme.of(context).colorScheme;
+    final secondaryPane = Column(
+      children: [
+        Container(
+          height: 36,
+          color: scheme.surfaceContainerHighest,
+          padding: const EdgeInsets.only(left: 10, right: 2),
+          child: Row(
+            children: [
+              const Icon(Icons.vertical_split_outlined, size: 16),
+              const SizedBox(width: 6),
+              Expanded(
+                child: DropdownButton<String>(
+                  value: _tabIds.contains(splitId) ? splitId : null,
+                  isExpanded: true,
+                  underline: const SizedBox.shrink(),
+                  hint: Text(splitLabel),
+                  items: [
+                    for (final id in _tabIds)
+                      if (_tabDocument(id) != null)
+                        DropdownMenuItem<String>(
+                          value: id,
+                          child: Text(
+                            _tabDocument(id)!.$3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                  ],
+                  onChanged: (id) {
+                    if (id != null) {
+                      setState(() => _splitTabId = id);
+                    }
+                  },
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 18),
+                tooltip: s.tr('Split ပိတ်မယ်', 'Close split'),
+                onPressed: () => setState(() => _splitTabId = null),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: editorFor(
+            splitController,
+            splitLanguage,
+            'split-$splitId',
+            secondary: true,
+          ),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 700) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: primary),
+              VerticalDivider(
+                  width: 1, color: scheme.outlineVariant),
+              Expanded(child: secondaryPane),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            Expanded(child: primary),
+            Divider(height: 1, color: scheme.outlineVariant),
+            Expanded(child: secondaryPane),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
@@ -1968,14 +2543,27 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.keyboard_command_key),
+            tooltip: s.tr(
+                'Command Palette (Ctrl+Shift+P)', 'Command Palette'),
+            onPressed: () => _openCommandPalette(),
+          ),
+          IconButton(
+            icon: Icon(_splitTabId == null
+                ? Icons.vertical_split_outlined
+                : Icons.vertical_split),
+            tooltip: s.tr('Split editor', 'Split editor'),
+            onPressed: _hasActiveTab ? _toggleSplit : null,
+          ),
+          IconButton(
+            icon: const Icon(Icons.account_tree_outlined),
+            tooltip: s.tr('Source Control (Git)', 'Source Control'),
+            onPressed: _openGitPanel,
+          ),
+          IconButton(
             icon: const Icon(Icons.terminal),
             tooltip: 'Terminal',
             onPressed: _openTerminal,
-          ),
-          IconButton(
-            icon: const Icon(Icons.folder_open_outlined),
-            tooltip: s.tr('File explorer', 'File explorer'),
-            onPressed: _openExplorer,
           ),
           IconButton(
             icon: const Icon(Icons.note_add_outlined),
@@ -2006,6 +2594,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
           // tab switches page — only that language's file, Run and
           // output are shown (Smith, 2026-12-24).
           _buildTabBar(context, busy),
+          if (_hasActiveTab) _buildBreadcrumbs(context),
           // No tab open (all closed): empty state with reopen
           // choices instead of a hidden document's editor.
           if (!_hasActiveTab)
@@ -2060,21 +2649,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
             flex: 3,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-              child: CodeEditor(
-                key: ValueKey(_activeFile?.key ?? 'page-${_page.name}'),
-                controller: _controller,
-                fontSize: state.editorSettings.fontSize,
-                settings: state.editorSettings,
-                onCommand: _onEditorCommand,
-                readOnly: false,
-                onChanged: (_) {
-                  // Editing hides output/preview again; it reappears
-                  // only when Run/Preview is pressed.
-                  if (_hasRun && !_running && !_sqlRunning && mounted) {
-                    setState(_hideOutput);
-                  }
-                },
-              ),
+              child: _buildEditorArea(context, state),
             ),
           ),
           SymbolRow(
@@ -2209,6 +2784,22 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
   // delete are applied here so the phone menu can use them too.
 
   void _onEditorCommand(EditorCommand command) {
+    switch (command) {
+      case EditorCommand.commandPalette:
+        _openCommandPalette();
+        break;
+      case EditorCommand.quickOpen:
+        _openCommandPalette(filesOnly: true);
+        break;
+      case EditorCommand.searchFiles:
+        _openSearchPanel();
+        break;
+      case EditorCommand.formatDocument:
+        _formatDocument();
+        break;
+      default:
+        break;
+    }
     if (!_hasActiveTab) return;
     switch (command) {
       case EditorCommand.save:
@@ -2232,27 +2823,36 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
       case EditorCommand.deleteLine:
         _deleteLine();
         break;
+      case EditorCommand.commandPalette:
+      case EditorCommand.quickOpen:
+      case EditorCommand.searchFiles:
+      case EditorCommand.formatDocument:
+        break; // handled above
       case EditorCommand.foldToggle:
-        // No folding engine yet; say so instead of doing nothing.
-        final s = AppScope.of(context).s;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(s.tr(
-            'Code folding မရသေးပါ',
-            'Code folding is not available yet',
-          )),
-        ));
+        // Handled inside CodeEditor (fold projection, v1.4.0);
+        // it never forwards this command.
         break;
     }
   }
 
   KeyEventResult _onScreenKey(FocusNode node, KeyEvent event) {
-    if (!_hasActiveTab) return KeyEventResult.ignored;
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final keys = HardwareKeyboard.instance.logicalKeysPressed;
     final mod = keys.contains(LogicalKeyboardKey.controlLeft) ||
         keys.contains(LogicalKeyboardKey.controlRight) ||
         keys.contains(LogicalKeyboardKey.metaLeft) ||
         keys.contains(LogicalKeyboardKey.metaRight);
+    final shift = keys.contains(LogicalKeyboardKey.shiftLeft) ||
+        keys.contains(LogicalKeyboardKey.shiftRight);
+    if (mod && event.logicalKey == LogicalKeyboardKey.keyP) {
+      _openCommandPalette(filesOnly: !shift);
+      return KeyEventResult.handled;
+    }
+    if (mod && shift && event.logicalKey == LogicalKeyboardKey.keyF) {
+      _openSearchPanel();
+      return KeyEventResult.handled;
+    }
+    if (!_hasActiveTab) return KeyEventResult.ignored;
     if (!mod) return KeyEventResult.ignored;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.keyS:
@@ -2322,6 +2922,34 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
           case 'deleteLine':
             _deleteLine();
             break;
+          case 'palette':
+            _openCommandPalette();
+            break;
+          case 'searchFiles':
+            _openSearchPanel();
+            break;
+          case 'outline':
+            _openOutlinePanel();
+            break;
+          case 'problems':
+            _openProblemsPanel();
+            break;
+          case 'format':
+            _formatDocument();
+            break;
+          case 'split':
+            _toggleSplit();
+            break;
+          case 'gitPanel':
+            _openGitPanel();
+            break;
+          case 'extensions':
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const ExtensionsScreen(),
+              ),
+            );
+            break;
           case 'export':
             _export();
             break;
@@ -2331,6 +2959,27 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
         }
       },
       itemBuilder: (ctx) => [
+        item('palette', Icons.keyboard_command_key,
+            s.tr('Command Palette', 'Command Palette')),
+        item('searchFiles', Icons.search,
+            s.tr('Search in Files', 'Search in Files')),
+        item('outline', Icons.account_tree_outlined,
+            s.tr('Outline', 'Outline')),
+        item('problems', Icons.error_outline,
+            s.tr('Problems (${_problems.length})',
+                'Problems (${_problems.length})')),
+        item('format', Icons.format_align_left,
+            s.tr('Format Document', 'Format Document')),
+        item(
+            'split',
+            Icons.vertical_split_outlined,
+            _splitTabId == null
+                ? s.tr('Split editor ဖွင့်မယ်', 'Split editor')
+                : s.tr('Split ပိတ်မယ်', 'Close split')),
+        item('gitPanel', Icons.account_tree_outlined,
+            s.tr('Source Control (Git)', 'Source Control')),
+        item('extensions', Icons.extension_outlined,
+            s.tr('Extensions', 'Extensions')),
         item('explorer', Icons.folder_open_outlined,
             s.tr('File explorer', 'File explorer')),
         item('find', Icons.search, s.tr('ရှာမယ် (Find)', 'Find')),
@@ -3654,9 +4303,48 @@ class _PlaygroundScreenState extends State<PlaygroundScreen>
             item(file != null
                 ? '${file.projectName} / ${file.fileName}'
                 : _page.fileName),
+            if (_githubLinkCache != null)
+              InkWell(
+                onTap: _openGitPanel,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.call_split,
+                          size: 12, color: scheme.primary),
+                      const SizedBox(width: 3),
+                      Text(_githubLinkCache!.branch, style: style),
+                    ],
+                  ),
+                ),
+              ),
             item(_page.label),
             item('Ln ${pos.line}, Col ${pos.column}'),
             item('UTF-8'),
+            InkWell(
+              onTap: _openProblemsPanel,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 14),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _problems.isEmpty
+                          ? Icons.check_circle_outline
+                          : Icons.error_outline,
+                      size: 13,
+                      color: _problems.isEmpty
+                          ? scheme.primary
+                          : scheme.error,
+                    ),
+                    const SizedBox(width: 4),
+                    Text('${_problems.length}',
+                        style: style),
+                  ],
+                ),
+              ),
+            ),
             if (state.editorSettings.autoSave)
               item(s.tr('Auto-save ဖွင့်ထား', 'Auto-save on')),
           ],
