@@ -44,6 +44,11 @@ class EditorSettings {
   /// settings object drives the whole playground.
   final bool autoSave;
 
+  /// Minimap visibility (v1.4.0): null = auto (on when the editor
+  /// is wide, i.e. desktop/tablet; off on a phone), true/false =
+  /// the user's explicit choice in Settings.
+  final bool? showMinimap;
+
   const EditorSettings({
     this.theme = EditorThemeId.tokyoNight,
     this.fontSize = 15,
@@ -51,7 +56,12 @@ class EditorSettings {
     this.showLineNumbers = true,
     this.tabSize = 4,
     this.autoSave = true,
+    this.showMinimap,
   });
+
+  /// Whether the minimap shows at [editorWidth] logical pixels.
+  bool minimapVisible(double editorWidth) =>
+      showMinimap ?? editorWidth >= 700;
 
   EditorSettings copyWith({
     EditorThemeId? theme,
@@ -60,6 +70,8 @@ class EditorSettings {
     bool? showLineNumbers,
     int? tabSize,
     bool? autoSave,
+    bool? showMinimap,
+    bool clearShowMinimap = false,
   }) {
     return EditorSettings(
       theme: theme ?? this.theme,
@@ -68,6 +80,8 @@ class EditorSettings {
       showLineNumbers: showLineNumbers ?? this.showLineNumbers,
       tabSize: tabSize ?? this.tabSize,
       autoSave: autoSave ?? this.autoSave,
+      showMinimap:
+          clearShowMinimap ? null : (showMinimap ?? this.showMinimap),
     );
   }
 
@@ -82,6 +96,7 @@ class EditorSettings {
       'showLineNumbers': showLineNumbers,
       'tabSize': tabSize,
       'autoSave': autoSave,
+      if (showMinimap != null) 'showMinimap': showMinimap,
     };
   }
 
@@ -133,6 +148,9 @@ class EditorSettings {
           readBool('showLineNumbers', defaults.showLineNumbers),
       tabSize: tabSize,
       autoSave: readBool('autoSave', defaults.autoSave),
+      showMinimap: map.containsKey('showMinimap')
+          ? readBool('showMinimap', false)
+          : null,
     );
   }
 
@@ -144,7 +162,8 @@ class EditorSettings {
         other.wordWrap == wordWrap &&
         other.showLineNumbers == showLineNumbers &&
         other.tabSize == tabSize &&
-        other.autoSave == autoSave;
+        other.autoSave == autoSave &&
+        other.showMinimap == showMinimap;
   }
 
   @override
@@ -155,13 +174,15 @@ class EditorSettings {
         showLineNumbers,
         tabSize,
         autoSave,
+        showMinimap,
       );
 
   @override
   String toString() {
     return 'EditorSettings(theme: ${theme.name}, fontSize: $fontSize, '
         'wordWrap: $wordWrap, showLineNumbers: $showLineNumbers, '
-        'tabSize: $tabSize, autoSave: $autoSave)';
+        'tabSize: $tabSize, autoSave: $autoSave, '
+        'showMinimap: $showMinimap)';
   }
 }
 
