@@ -1,7 +1,7 @@
 name: mm_code
 description: "Mm Code - offline coding playground (Python, JavaScript, HTML/CSS, SQL) with Burmese exercises."
 publish_to: 'none'
-version: 1.3.2+9
+version: 1.3.3+10
 
 environment:
   sdk: ^3.9.2

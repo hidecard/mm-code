@@ -15,6 +15,27 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
 
 ## Changelog
 
+- **v1.3.3** — Python worker fix (Smith phone v1.3.2: worker died
+  at worker-starting, messageless error, run timed out). **Root
+  cause proven**: the loopback server sent `pyworker.js` as Dart
+  `.codeUnits`, truncating its Burmese UTF-16 code units to garbage
+  bytes (NUL/control bytes → worker SyntaxError). Server now
+  UTF-8-encodes all runner bodies. Hardening on top: **classic
+  worker** (`importScripts(pyodide.js)`, no module worker / top-level
+  await), runner-page **CSP** (`worker-src 'self' blob:`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'`,
+  `connect-src 'self' https:` for pip), COEP **`credentialless`**
+  instead of `require-corp` (pip CDN fetches keep working; if a
+  WebView ignores it, SAB is lost and input uses queued re-run),
+  fetch-probe of `pyworker.js` + 8 s `worker-started` watchdog with
+  filename/lineno in stage log, and a **main-thread fallback**: if
+  the worker cannot start, the same `pyworker.js` loads as a page
+  script and Pyodide runs on the main thread (remembered in
+  sessionStorage; no SAB there — queued input, Stop/timeout reloads
+  the page). Ready message/diagnostics now report `mode`
+  (worker/main). MIME types were already correct
+  (.js text/javascript, .wasm application/wasm).
+
 - **v1.3.2** — Smith phone deep bugfixes. **Python never ready
   (60s timeout)**: root cause was a startup deadlock — Dart waited
   for the worker 'ready' message before calling `mmRun`, but the
@@ -58,6 +79,15 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
   API (text files, 1 MB/file push cap, deletions not pushed,
   never force-push).
 
+- **Content v5** — React/Vue/MySQL expansion (Smith: lessons still
+  few): lessons 284 -> 380 (React 50->80, Vue 50->80, SQL/MySQL
+  34->70 incl. AUTO_INCREMENT/ENGINE/SHOW-DESCRIBE/EXPLAIN/
+  transactions/users/mysqldump/stored programs, MySQL-only syntax
+  labelled with SQLite preview equivalents), exercises 915 -> 985
+  (React/Vue 30->50 each, SQL 160->190). First 30 lessons of each
+  category free, new lessons Pro. Chapter groups now sort by
+  chapter number (not exercise-pack position) so the free 30 are
+  the earliest chapters.
 - **Content v4** — React/Vue/Vite expansion: lessons 229 -> 284
   (React 30->50, Vue 30->50, Vite 15->30), exercises 860 -> 915
   (React/Vue 10->30 each, new Vite pack 15). First 30 lessons of
