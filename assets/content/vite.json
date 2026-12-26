@@ -3,8 +3,632 @@
  "language": "vite",
  "titleMm": "Vite အခြေခံနှင့် အဆင့်မြင့်",
  "titleEn": "Vite Basics and Beyond",
- "version": 1,
+ "version": 2,
  "chapters": [
+  {
+   "id": "vite-01-intro",
+   "titleMm": "Vite စတင်ခြင်း — Project ဆောက်ခြင်းနှင့် Structure",
+   "titleEn": "01-intro",
+   "exercises": [
+    {
+     "id": "vite-016",
+     "type": "predict",
+     "titleMm": "Dev server port ခန့်မှန်းပါ",
+     "titleEn": "Predict default dev port",
+     "promptMm": "vite.config မှာ port မသတ်မှတ်ထားရင် dev server က ဘယ် port နဲ့ ပွင့်မလဲ ဂဏန်းသက်သက် ရေးပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Type only the default Vite dev server port.",
+     "starterCode": "// vite.config.js\nimport { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  // server port မသတ်မှတ်ထားပါ\n});",
+     "solutionCode": "// vite.config.js\nimport { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  // server port မသတ်မှတ်ထားပါ\n});",
+     "expectedOutput": "5173",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Vite ရဲ့ မူလ port က ၅၁၇၃ ပါ။",
+      "Port ပြောင်းချင်ရင် server.port မှာ သတ်မှတ်ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "defineConfig({"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-017",
+     "type": "fill",
+     "titleMm": "package.json script ဖြည့်ပါ",
+     "titleEn": "Fill in package.json scripts",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ dev၊ build၊ preview script သုံးခု မှန်အောင် ရေးပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for dev/build/preview scripts.",
+     "starterCode": "{\n  \"name\": \"mm-shop\",\n  \"scripts\": {\n    \"dev\": \"____\",\n    \"build\": \"____\",\n    \"preview\": \"____\"\n  }\n}",
+     "solutionCode": "{\n  \"name\": \"mm-shop\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\",\n    \"preview\": \"vite preview\"\n  }\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "dev က vite သက်သက်၊ build/preview က နောက်မှာ စကားလုံး ပါပါတယ်။",
+      "npm run dev လို့ ခေါ်ရင် ဒီ script တွေ ပြေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "\"dev\": \"vite\"",
+      "\"build\": \"vite build\"",
+      "\"preview\": \"vite preview\""
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-018",
+     "type": "predict",
+     "titleMm": "Entry file ခန့်မှန်းပါ",
+     "titleEn": "Predict entry file",
+     "promptMm": "index.html ထဲက script tag က ဘယ် file ကို entry အဖြစ် တင်မလဲ လမ်းကြောင်း သက်သက် ရေးပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Type only the entry file path from index.html.",
+     "starterCode": "<!doctype html>\n<html lang=\"my\">\n  <head>\n    <title>ရွှေမိုး ဆိုင်</title>\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.jsx\"></script>\n  </body>\n</html>",
+     "solutionCode": "<!doctype html>\n<html lang=\"my\">\n  <head>\n    <title>ရွှေမိုး ဆိုင်</title>\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.jsx\"></script>\n  </body>\n</html>",
+     "expectedOutput": "/src/main.jsx",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "script src က entry file ပါ။",
+      "Vite မှာ index.html ကိုယ်တိုင်က entry ဖြစ်ပြီး main.jsx က app ကို စတင်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "src=\"/src/main.jsx\""
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-019",
+     "type": "fix",
+     "titleMm": "type=module မေ့နေတာ ပြင်ပါ",
+     "titleEn": "Fix missing type module",
+     "promptMm": "index.html က script မှာ type=\"module\" မပါလို့ import သုံးလို့ မရပါဘူး။ ပြင်ပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fix the script tag to load as a module.",
+     "starterCode": "<body>\n  <div id=\"root\"></div>\n  <script src=\"/src/main.jsx\"></script>\n</body>",
+     "solutionCode": "<body>\n  <div id=\"root\"></div>\n  <script type=\"module\" src=\"/src/main.jsx\"></script>\n</body>",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ES module import/export သုံးဖို့ type=\"module\" လိုပါတယ်။",
+      "Vite dev server က module တွေကို browser ကို တိုက်ရိုက် ပို့ပေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "<script type=\"module\" src=\"/src/main.jsx\">"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-020",
+     "type": "project",
+     "titleMm": "Project စတင် file များ ဆောက်ပါ",
+     "titleEn": "Build project starter files",
+     "promptMm": "React Vite project အတွက် package.json ကို ရေးပါ — name 'mm-tea-shop'၊ dev/build/preview script များ၊ react နဲ့ react-dom dependency များ ပါရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Write package.json for a React Vite project.",
+     "starterCode": "{\n  // TODO: name, scripts, dependencies ရေးပါ\n}",
+     "solutionCode": "{\n  \"name\": \"mm-tea-shop\",\n  \"private\": true,\n  \"version\": \"0.1.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\",\n    \"preview\": \"vite preview\"\n  },\n  \"dependencies\": {\n    \"react\": \"^19.0.0\",\n    \"react-dom\": \"^19.0.0\"\n  },\n  \"devDependencies\": {\n    \"@vitejs/plugin-react\": \"^4.0.0\",\n    \"vite\": \"^6.0.0\"\n  }\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "dependencies က app ပြေးဖို့၊ devDependencies က ဆောက်ဖို့ပါ။",
+      "npm create vite က ဒီပုံစံကို အလိုအလျောက် ဆောက်ပေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "\"name\": \"mm-tea-shop\"",
+      "\"dev\": \"vite\"",
+      "\"react-dom\"",
+      "\"vite\": \"^6.0.0\""
+     ],
+     "htmlForbidden": [
+      "TODO"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vite-02-config-env",
+   "titleMm": "Config နှင့် Environment — Env၊ Alias၊ Proxy၊ Plugins",
+   "titleEn": "02-config-env",
+   "exercises": [
+    {
+     "id": "vite-021",
+     "type": "fill",
+     "titleMm": "Env variable ဖတ်တာ ဖြည့်ပါ",
+     "titleEn": "Fill in reading env variable",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ .env ထဲက VITE_API_URL ကို import.meta.env ကနေ ဖတ်ပြီး fallback ထားရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks to read VITE_API_URL with a fallback.",
+     "starterCode": "// .env\n// VITE_API_URL=https://api.example.com\n\nconst apiUrl = import.meta.____.____ || \"http://localhost:8000\";\nconsole.log(apiUrl);",
+     "solutionCode": "// .env\n// VITE_API_URL=https://api.example.com\n\nconst apiUrl = import.meta.env.VITE_API_URL || \"http://localhost:8000\";\nconsole.log(apiUrl);",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Browser ကို ထုတ်ပြမယ့် env က VITE_ နဲ့ စရပါမယ်။",
+      "import.meta.env က Vite က ထည့်ပေးတဲ့ env object ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "import.meta.env.VITE_API_URL"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-022",
+     "type": "predict",
+     "titleMm": "MODE တန်ဖိုး ခန့်မှန်းပါ",
+     "titleEn": "Predict MODE in dev",
+     "promptMm": "npm run dev နဲ့ ပြေးနေချိန်မှာ import.meta.env.MODE က ဘာဖြစ်မလဲ စကားလုံးသက်သက် ရေးပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Type only the MODE value during dev.",
+     "starterCode": "console.log(import.meta.env.MODE);\n// npm run dev နဲ့ ပြေးနေသည်",
+     "solutionCode": "console.log(import.meta.env.MODE);\n// npm run dev နဲ့ ပြေးနေသည်",
+     "expectedOutput": "development",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Dev မှာ MODE က 'development' ပါ။",
+      "Build မှာတော့ 'production' ဖြစ်ပြီး .env.production ကို ဖတ်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "import.meta.env.MODE"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-023",
+     "type": "fill",
+     "titleMm": "Path alias ဖြည့်ပါ",
+     "titleEn": "Fill in path alias",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ '@' ကို src folder ဆီ ညွှန်တဲ့ alias သတ်မှတ်ရပါမယ်။ ဒါမှ import Button from '@/components/Button' လို့ ရေးနိုင်ပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for the @ alias to src.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport path from \"node:path\";\n\nexport default defineConfig({\n  resolve: {\n    ____: {\n      \"@\": path.resolve(__dirname, \"____\"),\n    },\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport path from \"node:path\";\n\nexport default defineConfig({\n  resolve: {\n    alias: {\n      \"@\": path.resolve(__dirname, \"src\"),\n    },\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "resolve.alias မှာ အတိုကောက်နဲ့ လမ်းကြောင်း တွဲပေးရပါတယ်။",
+      "Alias သုံးရင် ../../.. လမ်းကြောင်း ရှည်တွေ မရေးရတော့ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "alias: {",
+      "path.resolve(__dirname, \"src\")"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-024",
+     "type": "fill",
+     "titleMm": "Dev proxy ဖြည့်ပါ",
+     "titleEn": "Fill in dev proxy",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ '/api' နဲ့ စတဲ့ request တွေကို localhost:8000 backend ဆီ proxy ပို့ပြီး changeOrigin ဖွင့်ရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for the /api dev proxy.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  server: {\n    ____: {\n      \"/api\": {\n        target: ____,\n        changeOrigin: ____,\n      },\n    },\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  server: {\n    proxy: {\n      \"/api\": {\n        target: \"http://localhost:8000\",\n        changeOrigin: true,\n      },\n    },\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Proxy က dev မှာပဲ အလုပ်လုပ်ပြီး CORS ပြဿနာ ရှောင်ပေးပါတယ်။",
+      "Production မှာတော့ server ကိုယ်တိုင် /api ကို စီစဉ်ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "proxy: {",
+      "target: \"http://localhost:8000\"",
+      "changeOrigin: true"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-025",
+     "type": "fill",
+     "titleMm": "Vue plugin ဖြည့်ပါ",
+     "titleEn": "Fill in Vue plugin",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ Vue project အတွက် @vitejs/plugin-vue ကို import လုပ်ပြီး plugins ထဲ ထည့်ရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks to add the Vue plugin.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport vue from ____;\n\nexport default defineConfig({\n  plugins: [____],\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport vue from \"@vitejs/plugin-vue\";\n\nexport default defineConfig({\n  plugins: [vue()],\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Plugin ကို function အဖြစ် ခေါ်ပြီး plugins array ထဲ ထည့်ရပါတယ်။",
+      "Plugin တွေက .vue file လို အထူး file တွေကို Vite နားလည်အောင် လုပ်ပေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "from \"@vitejs/plugin-vue\"",
+      "plugins: [vue()]"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-026",
+     "type": "fill",
+     "titleMm": "ပုံ import ဖြည့်ပါ",
+     "titleEn": "Fill in asset import",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ logo.png ကို import လုပ်ပြီး img src မှာ သုံးရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks to import and use the logo image.",
+     "starterCode": "import logoUrl from ____;\n\nfunction App() {\n  return <img src={____} alt=\"ဆိုင် logo\" />;\n}",
+     "solutionCode": "import logoUrl from \"./assets/logo.png\";\n\nfunction App() {\n  return <img src={logoUrl} alt=\"ဆိုင် logo\" />;\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "ပုံကို import လုပ်ရင် Vite က URL ပြန်ပေးပါတယ်။",
+      "Build မှာ ပုံကို hash နာမည်နဲ့ dist ထဲ ကူးထည့်ပေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "import logoUrl from \"./assets/logo.png\"",
+      "src={logoUrl}"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-027",
+     "type": "fill",
+     "titleMm": "CSS Modules ဖြည့်ပါ",
+     "titleEn": "Fill in CSS Modules",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ Button.module.css ကို import လုပ်ပြီး styles.primary class ကို သုံးရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks to use a CSS Module class.",
+     "starterCode": "import styles from ____;\n\nfunction Button() {\n  return <button className={styles.____}>ဝယ်မည်</button>;\n}",
+     "solutionCode": "import styles from \"./Button.module.css\";\n\nfunction Button() {\n  return <button className={styles.primary}>ဝယ်မည်</button>;\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "File နာမည်မှာ .module.css ပါမှ CSS Modules ဖြစ်ပါတယ်။",
+      "Class နာမည်တွေ အလိုအလျောက် ထူးခြားအောင် ပြောင်းပေးလို့ မထပ်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "from \"./Button.module.css\"",
+      "className={styles.primary}"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-028",
+     "type": "fix",
+     "titleMm": "VITE_ prefix မေ့နေတာ ပြင်ပါ",
+     "titleEn": "Fix missing VITE_ prefix",
+     "promptMm": ".env ထဲက API_URL ကို browser က မမြင်ရပါဘူး။ VITE_ prefix ထည့်ပြီး code မှာလည်း ပြင်ပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fix the env name with the VITE_ prefix in both places.",
+     "starterCode": "// .env\n// API_URL=https://api.example.com\n\nconst apiUrl = import.meta.env.API_URL;\nconsole.log(apiUrl);",
+     "solutionCode": "// .env\n// VITE_API_URL=https://api.example.com\n\nconst apiUrl = import.meta.env.VITE_API_URL;\nconsole.log(apiUrl);",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "VITE_ မပါတဲ့ env ကို browser ဆီ မပို့ပါ — လုံခြုံရေးအတွက်ပါ။",
+      "လျှို့ဝှက်ချက်တွေကို VITE_ နဲ့ လုံးဝ မထားရပါ၊ browser မှာ မြင်ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "import.meta.env.VITE_API_URL"
+     ],
+     "htmlForbidden": [
+      "env.API_URL"
+     ]
+    },
+    {
+     "id": "vite-029",
+     "type": "project",
+     "titleMm": "Config အပြည့်အစုံ ဆောက်ပါ",
+     "titleEn": "Build full config with alias and proxy",
+     "promptMm": "React plugin၊ '@' alias (src)၊ '/api' proxy (localhost:8000) ပါတဲ့ vite.config.js အပြည့်အစုံ ရေးပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Write a full vite.config.js with react, alias and proxy.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\nimport path from \"node:path\";\n\n// TODO: defineConfig အပြည့်အစုံ ရေးပါ",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\nimport path from \"node:path\";\n\nexport default defineConfig({\n  plugins: [react()],\n  resolve: {\n    alias: {\n      \"@\": path.resolve(__dirname, \"src\"),\n    },\n  },\n  server: {\n    proxy: {\n      \"/api\": {\n        target: \"http://localhost:8000\",\n        changeOrigin: true,\n      },\n    },\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "အပိုင်းသုံးခုကို defineConfig object တစ်ခုထဲ ပေါင်းထည့်ပါ။",
+      "Config ကို စနစ်တကျ ခွဲထားရင် project ကြီးလာရင် ထိန်းရလွယ်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "project",
+     "htmlRequired": [
+      "plugins: [react()]",
+      "\"@\": path.resolve(__dirname, \"src\")",
+      "target: \"http://localhost:8000\""
+     ],
+     "htmlForbidden": [
+      "TODO"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vite-03-build-deploy",
+   "titleMm": "Build နှင့် Deploy — dist၊ Base၊ Code Splitting",
+   "titleEn": "03-build-deploy",
+   "exercises": [
+    {
+     "id": "vite-030",
+     "type": "fill",
+     "titleMm": "Build outDir ဖြည့်ပါ",
+     "titleEn": "Fill in build outDir",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ Build ရလဒ်ကို 'dist' folder ထဲ ထုတ်ပြီး အဟောင်းတွေ အရင် ရှင်းရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for outDir and emptyOutDir.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    ____: \"dist\",\n    ____: true,\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    outDir: \"dist\",\n    emptyOutDir: true,\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "outDir က build ရလဒ် ထည့်မယ့် folder ပါ။",
+      "emptyOutDir က hash အဟောင်း file တွေ မကျန်အောင် ရှင်းပေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "outDir: \"dist\"",
+      "emptyOutDir: true"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-031",
+     "type": "fill",
+     "titleMm": "Preview port ဖြည့်ပါ",
+     "titleEn": "Fill in preview port",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ vite preview ကို port 4173 မှာ strictPort နဲ့ ဖွင့်ရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for preview port 4173 strict.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  ____: {\n    port: ____,\n    strictPort: true,\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  preview: {\n    port: 4173,\n    strictPort: true,\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Preview က build ပြီးသား dist ကို စမ်းကြည့်ဖို့ပါ။",
+      "strictPort က port မအားရင် တခြား port မပြောင်းဘဲ error ပြပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "preview: {",
+      "port: 4173"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-032",
+     "type": "fill",
+     "titleMm": "Base path ဖြည့်ပါ",
+     "titleEn": "Fill in base path",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ Website ကို '/mm-shop/' subfolder အောက်မှာ တင်မှာမို့ base ကို သတ်မှတ်ရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blank for the base path.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  ____: \"/mm-shop/\",\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  base: \"/mm-shop/\",\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Base က asset လမ်းကြောင်းတွေရဲ့ အရှေ့မှာ ကပ်သွားပါတယ်။",
+      "Subfolder မှာ တင်ပြီး base မထားရင် CSS/JS မတွေ့တဲ့ ပြဿနာ ဖြစ်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "base: \"/mm-shop/\""
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-033",
+     "type": "fill",
+     "titleMm": "Lazy import ဖြည့်ပါ",
+     "titleEn": "Fill in dynamic import",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ ReportPage ကို လိုမှ တင်အောင် dynamic import နဲ့ React.lazy သုံးရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for lazy loading with dynamic import.",
+     "starterCode": "const ReportPage = React.____(() => ____(\"./pages/ReportPage\"));\n\nfunction App() {\n  return (\n    <React.Suspense fallback={<p>စောင့်ပါ…</p>}>\n      <ReportPage />\n    </React.Suspense>\n  );\n}",
+     "solutionCode": "const ReportPage = React.lazy(() => import(\"./pages/ReportPage\"));\n\nfunction App() {\n  return (\n    <React.Suspense fallback={<p>စောင့်ပါ…</p>}>\n      <ReportPage />\n    </React.Suspense>\n  );\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "import() က file ကို သီးခြား chunk ခွဲထုတ်ပေးပါတယ်။",
+      "ပထမ စာမျက်နှာ မြန်အောင် လေးတဲ့ page တွေကို lazy ထားပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "React.lazy(() => import(\"./pages/ReportPage\"))"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-034",
+     "type": "predict",
+     "titleMm": "Hash နာမည် အဓိပ္ပာယ်",
+     "titleEn": "Predict hashed file purpose",
+     "promptMm": "Build file နာမည်မှာ 'index-a1b2c3.js' လို hash ပါတာက ဘာအတွက်လဲ — 'cache အသစ်ရရန်' သို့မဟုတ် 'file သေးရန်' ရေးပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Predict why build files have a hash in the name.",
+     "starterCode": "dist/\n  index.html\n  assets/index-a1b2c3.js\n  assets/index-d4e5f6.css",
+     "solutionCode": "dist/\n  index.html\n  assets/index-a1b2c3.js\n  assets/index-d4e5f6.css",
+     "expectedOutput": "cache အသစ်ရရန်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Code ပြောင်းရင် hash ပြောင်းပြီး နာမည်အသစ် ဖြစ်ပါတယ်။",
+      "နာမည်အသစ်မို့ browser က cache အဟောင်း မသုံးဘဲ အသစ် ယူပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "assets/index-a1b2c3.js"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-035",
+     "type": "fix",
+     "titleMm": "Base slash မေ့နေတာ ပြင်ပါ",
+     "titleEn": "Fix base trailing slash",
+     "promptMm": "base ကို 'mm-shop' လို့ ရေးထားလို့ asset လမ်းကြောင်းတွေ ပျက်နေပါတယ်။ အရှေ့နဲ့ အနောက် slash ပါအောင် ပြင်ပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fix the base path slashes.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  base: \"mm-shop\",\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  base: \"/mm-shop/\",\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Base က '/' နဲ့ စပြီး '/' နဲ့ ဆုံးရပါမယ်။",
+      "Slash မှားရင် deploy ပြီးမှ CSS မပေါ်တဲ့ ပြဿနာ ဖြစ်တတ်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fix-bug",
+     "htmlRequired": [
+      "base: \"/mm-shop/\""
+     ],
+     "htmlForbidden": [
+      "base: \"mm-shop\""
+     ]
+    },
+    {
+     "id": "vite-036",
+     "type": "predict",
+     "titleMm": "Deploy လုပ်ရမယ့် folder",
+     "titleEn": "Predict deploy folder",
+     "promptMm": "Build ပြီးရင် hosting ပေါ် တင်ရမယ့် folder နာမည်ကို သက်သက် ရေးပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Type only the folder you deploy after build.",
+     "starterCode": "// npm run build ပြီးနောက်\nmm-shop/\n  src/\n  index.html\n  dist/\n    index.html\n    assets/",
+     "solutionCode": "// npm run build ပြီးနောက်\nmm-shop/\n  src/\n  index.html\n  dist/\n    index.html\n    assets/",
+     "expectedOutput": "dist",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "dist ထဲမှာပဲ build ပြီးသား file တွေ ရှိပါတယ်။",
+      "src ကို တင်စရာ မလိုပါ — dist ကိုပဲ hosting ကို ညွှန်ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "dist/"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-037",
+     "type": "fill",
+     "titleMm": "Chunk size သတိပေးချက် ဖြည့်ပါ",
+     "titleEn": "Fill in chunk size warning",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ Chunk က 800 kB ကျော်ရင် သတိပေးအောင် chunkSizeWarningLimit သတ်မှတ်ရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for the chunk size warning limit.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    ____: ____,\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    chunkSizeWarningLimit: 800,\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "တန်ဖိုးက kB နဲ့ ပေးရပါတယ်။",
+      "သတိပေးချက်က bundle ကြီးလာတာကို စောစော သိစေပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "chunkSizeWarningLimit: 800"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-038",
+     "type": "project",
+     "titleMm": "Deploy config ဆောက်ပါ",
+     "titleEn": "Build deploy config",
+     "promptMm": "Deploy အတွက် config ရေးပါ — base '/shop/'၊ sourcemap 'hidden'၊ outDir 'dist'၊ react plugin ပါရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Write a deploy-ready vite config.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\n// TODO: deploy config ရေးပါ",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  base: \"/shop/\",\n  build: {\n    outDir: \"dist\",\n    sourcemap: \"hidden\",\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Base နဲ့ sourcemap က deploy မှာ အရေးကြီးဆုံး နှစ်ခုပါ။",
+      "Hidden sourcemap က error ခြေရာခံဖို့ သုံးပြီး အသုံးပြုသူ မမြင်ရပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "project",
+     "htmlRequired": [
+      "base: \"/shop/\"",
+      "sourcemap: \"hidden\"",
+      "outDir: \"dist\""
+     ],
+     "htmlForbidden": [
+      "TODO"
+     ]
+    }
+   ]
+  },
   {
    "id": "vite-04-tooling",
    "titleMm": "Tooling — Code အရည်အသွေး စစ်ဆေးခြင်း",
@@ -144,6 +768,112 @@
       "environment: \"jsdom\""
      ],
      "htmlForbidden": []
+    },
+    {
+     "id": "vite-039",
+     "type": "fill",
+     "titleMm": "ESLint rule ဖြည့်ပါ",
+     "titleEn": "Fill in ESLint rule",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ မသုံးတဲ့ variable ရှိရင် error ပြအောင် no-unused-vars rule ကို 'error' ထားရပါမယ်။ ဒါက computer ပေါ်က eslint.config.js စာသားပါ။",
+     "promptEn": "Fill the blanks for the no-unused-vars rule.",
+     "starterCode": "export default [\n  {\n    rules: {\n      ____: ____,\n    },\n  },\n];",
+     "solutionCode": "export default [\n  {\n    rules: {\n      \"no-unused-vars\": \"error\",\n    },\n  },\n];",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Rule နာမည်မှာ hyphen ပါလို့ ကိုးကားချက် လိုပါတယ်။",
+      "ESLint က code အမှားကို run မလုပ်ခင် ဖမ်းပေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "\"no-unused-vars\": \"error\""
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-040",
+     "type": "fill",
+     "titleMm": "Prettier config ဖြည့်ပါ",
+     "titleEn": "Fill in Prettier config",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ Single quote သုံးပြီး semicolon ထည့်တဲ့ Prettier ပုံစံ သတ်မှတ်ရပါမယ်။ ဒါက computer ပေါ်က .prettierrc စာသားပါ။",
+     "promptEn": "Fill the blanks for Prettier singleQuote and semi.",
+     "starterCode": "{\n  \"singleQuote\": ____,\n  \"semi\": ____,\n  \"tabWidth\": 2\n}",
+     "solutionCode": "{\n  \"singleQuote\": true,\n  \"semi\": true,\n  \"tabWidth\": 2\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "နှစ်ခုလုံး boolean true ပါ။",
+      "Prettier က ပုံစံကို အလိုအလျောက် ညှိပေးလို့ အငြင်းပွားစရာ မလိုပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 1,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "\"singleQuote\": true",
+      "\"semi\": true"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-041",
+     "type": "fill",
+     "titleMm": "TypeScript strict ဖြည့်ပါ",
+     "titleEn": "Fill in TypeScript strict",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ tsconfig မှာ strict mode ဖွင့်ပြီး moduleResolution ကို 'bundler' ထားရပါမယ်။ ဒါက computer ပေါ်က tsconfig.json စာသားပါ။",
+     "promptEn": "Fill the blanks for strict TypeScript config.",
+     "starterCode": "{\n  \"compilerOptions\": {\n    \"strict\": ____,\n    \"moduleResolution\": ____,\n    \"jsx\": \"react-jsx\"\n  }\n}",
+     "solutionCode": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"bundler\",\n    \"jsx\": \"react-jsx\"\n  }\n}",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "strict က type စစ်ဆေးမှု အပြည့်အစုံ ဖွင့်ပါတယ်။",
+      "Vite က type မစစ်ပါ — tsc က သပ်သပ် စစ်ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "\"strict\": true",
+      "\"moduleResolution\": \"bundler\""
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-042",
+     "type": "fill",
+     "titleMm": "Vitest include ဖြည့်ပါ",
+     "titleEn": "Fill in Vitest include pattern",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ Test file တွေကို src အောက်က .test.js file တွေပဲ ရှာအောင် include pattern ရေးရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for the Vitest include pattern.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  test: {\n    ____: [\"src/**/*.test.____\"],\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  test: {\n    include: [\"src/**/*.test.js\"],\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "** က folder အဆင့်ဆင့်ကို ဆိုလိုပါတယ်။",
+      "Include pattern က test ရှာမယ့် နေရာကို ကန့်သတ်ပေးပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "include: [\"src/**/*.test.js\"]"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
     }
    ]
   },
@@ -286,6 +1016,111 @@
       "vendor:"
      ],
      "htmlForbidden": []
+    },
+    {
+     "id": "vite-043",
+     "type": "fill",
+     "titleMm": "manualChunks function ဖြည့်ပါ",
+     "titleEn": "Fill in manualChunks function",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ node_modules ထဲက code အားလုံးကို 'vendor' chunk ထဲ ထည့်တဲ့ function ရေးရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for the manualChunks vendor function.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    rollupOptions: {\n      output: {\n        manualChunks(id) {\n          if (id.includes(____)) {\n            return ____;\n          }\n        },\n      },\n    },\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    rollupOptions: {\n      output: {\n        manualChunks(id) {\n          if (id.includes(\"node_modules\")) {\n            return \"vendor\";\n          }\n        },\n      },\n    },\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "id က file လမ်းကြောင်းပါ — node_modules ပါရင် library code ပါ။",
+      "Vendor chunk သပ်သပ်ထားရင် app code ပြောင်းရင် library cache ကျန်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "id.includes(\"node_modules\")",
+      "return \"vendor\""
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-044",
+     "type": "predict",
+     "titleMm": "ပုံသေး inline ဖြစ်မလား",
+     "titleEn": "Predict small asset inline",
+     "promptMm": "assetsInlineLimit က 4096 ပါ။ 2 kB logo.png က build မှာ ဘယ်လို ဖြစ်မလဲ — 'inline ဖြစ်သည်' သို့မဟုတ် 'file သပ်သပ်' ရေးပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Predict whether a 2 kB logo is inlined at limit 4096.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    assetsInlineLimit: 4096,\n  },\n});\n// logo.png က 2 kB ဖြစ်သည်",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    assetsInlineLimit: 4096,\n  },\n});\n// logo.png က 2 kB ဖြစ်သည်",
+     "expectedOutput": "inline ဖြစ်သည်",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "2 kB က 4096 bytes အောက် နည်းပါတယ်။",
+      "Limit အောက် နည်းတဲ့ ပုံတွေကို base64 အဖြစ် code ထဲ မြှုပ်ထည့်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "assetsInlineLimit: 4096"
+     ],
+     "htmlForbidden": []
+    },
+    {
+     "id": "vite-045",
+     "type": "fill",
+     "titleMm": "Gzip compression ဖြည့်ပါ",
+     "titleEn": "Fill in gzip compression",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ vite-plugin-compression ကို gzip algorithm နဲ့ သုံးရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for gzip compression plugin.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport compression from ____;\n\nexport default defineConfig({\n  plugins: [\n    compression({ algorithm: ____ }),\n  ],\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport compression from \"vite-plugin-compression\";\n\nexport default defineConfig({\n  plugins: [\n    compression({ algorithm: \"gzip\" }),\n  ],\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Gzip က browser အားလုံး ထောက်ပံ့တဲ့ ချုံ့ပုံပါ။",
+      "Server က .gz file ကို ပို့ပေးမှ အကျိုး ရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "from \"vite-plugin-compression\"",
+      "algorithm: \"gzip\""
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
+    },
+    {
+     "id": "vite-046",
+     "type": "fill",
+     "titleMm": "Legacy plugin ဖြည့်ပါ",
+     "titleEn": "Fill in legacy plugin targets",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ Browser အဟောင်းတွေအတွက် legacy plugin ကို targets ['defaults', 'not IE 11'] နဲ့ သုံးရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for the legacy plugin.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport legacy from ____;\n\nexport default defineConfig({\n  plugins: [\n    legacy({ ____: [\"defaults\", \"not IE 11\"] }),\n  ],\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport legacy from \"@vitejs/plugin-legacy\";\n\nexport default defineConfig({\n  plugins: [\n    legacy({ targets: [\"defaults\", \"not IE 11\"] }),\n  ],\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Legacy plugin က အဟောင်း browser အတွက် code အပို ထုတ်ပေးပါတယ်။",
+      "လိုအပ်မှ သုံးပါ — bundle အရွယ် ကြီးသွားပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "from \"@vitejs/plugin-legacy\"",
+      "targets: [\"defaults\", \"not IE 11\"]"
+     ],
+     "htmlForbidden": [
+      "____"
+     ]
     }
    ]
   },
@@ -433,6 +1268,114 @@
       "vendor:"
      ],
      "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "vite-047",
+     "type": "predict",
+     "titleMm": "Monorepo workspace ခန့်မှန်းပါ",
+     "titleEn": "Predict monorepo workspace meaning",
+     "promptMm": "package.json မှာ workspaces: ['apps/*', 'packages/*'] ရေးထားရင် project က ဘယ်ပုံစံလဲ — 'monorepo' သို့မဟုတ် 'single app' ရေးပါ။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Predict the project layout from workspaces config.",
+     "starterCode": "{\n  \"name\": \"mm-ecosystem\",\n  \"private\": true,\n  \"workspaces\": [\"apps/*\", \"packages/*\"]\n}",
+     "solutionCode": "{\n  \"name\": \"mm-ecosystem\",\n  \"private\": true,\n  \"workspaces\": [\"apps/*\", \"packages/*\"]\n}",
+     "expectedOutput": "monorepo",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Workspaces က repo တစ်ခုထဲ project များစွာ ထားတာပါ။",
+      "Shared package တွေကို app များစွာ မျှသုံးနိုင်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "predict-output",
+     "htmlRequired": [
+      "\"workspaces\": [\"apps/*\", \"packages/*\"]"
+     ],
+     "htmlForbidden": [],
+     "pro": true
+    },
+    {
+     "id": "vite-048",
+     "type": "fill",
+     "titleMm": "Library entry ဖြည့်ပါ",
+     "titleEn": "Fill in library entry",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ Library mode မှာ entry ကို 'src/index.js'၊ name ကို 'MmTea' ထားရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for library mode entry and name.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    lib: {\n      ____: \"src/index.js\",\n      ____: \"MmTea\",\n    },\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    lib: {\n      entry: \"src/index.js\",\n      name: \"MmTea\",\n    },\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "Entry က library ရဲ့ စတင်ရာ file ပါ။",
+      "Name က browser global အဖြစ် ထုတ်ပေးမယ့် နာမည်ပါ။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "entry: \"src/index.js\"",
+      "name: \"MmTea\""
+     ],
+     "htmlForbidden": [
+      "____"
+     ],
+     "pro": true
+    },
+    {
+     "id": "vite-049",
+     "type": "fill",
+     "titleMm": "SSR entry ဖြည့်ပါ",
+     "titleEn": "Fill in SSR entry",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ SSR အတွက် server entry file ကို build.ssr မှာ သတ်မှတ်ရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blank for the SSR server entry.",
+     "starterCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    ____: \"src/entry-server.js\",\n  },\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\n\nexport default defineConfig({\n  build: {\n    ssr: \"src/entry-server.js\",\n  },\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "SSR က HTML ကို server ပေါ်မှာ ကြိုဆောက်ပေးတာပါ။",
+      "Client entry နဲ့ server entry နှစ်ခု ခွဲထားရပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 3,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "ssr: \"src/entry-server.js\""
+     ],
+     "htmlForbidden": [
+      "____"
+     ],
+     "pro": true
+    },
+    {
+     "id": "vite-050",
+     "type": "fill",
+     "titleMm": "PWA theme color ဖြည့်ပါ",
+     "titleEn": "Fill in PWA theme color",
+     "promptMm": "____ နေရာတွေ ဖြည့်ပါ။ PWA manifest မှာ theme_color ကို '#1a7f4b'၊ display ကို 'standalone' ထားရပါမယ်။ ဒါက computer ပေါ်က project file စာသားပါ — preview မနှိပ်ဘဲ code ဖြည့်/ပြင်ပြီး စစ်ပါ။",
+     "promptEn": "Fill the blanks for PWA manifest theme and display.",
+     "starterCode": "import { defineConfig } from \"vite\";\nimport { VitePWA } from \"vite-plugin-pwa\";\n\nexport default defineConfig({\n  plugins: [\n    VitePWA({\n      manifest: {\n        name: \"ရွှေမိုး ဆိုင်\",\n        ____: \"#1a7f4b\",\n        ____: \"standalone\",\n      },\n    }),\n  ],\n});",
+     "solutionCode": "import { defineConfig } from \"vite\";\nimport { VitePWA } from \"vite-plugin-pwa\";\n\nexport default defineConfig({\n  plugins: [\n    VitePWA({\n      manifest: {\n        name: \"ရွှေမိုး ဆိုင်\",\n        theme_color: \"#1a7f4b\",\n        display: \"standalone\",\n      },\n    }),\n  ],\n});",
+     "expectedOutput": "",
+     "stdin": [],
+     "tests": [],
+     "hintsMm": [
+      "theme_color က phone status bar အရောင်ကို သတ်မှတ်ပါတယ်။",
+      "standalone ဆိုရင် browser bar မပါဘဲ app လို ပွင့်ပါတယ်။"
+     ],
+     "lessonUrl": "",
+     "difficulty": 2,
+     "contentType": "fill-blank",
+     "htmlRequired": [
+      "theme_color: \"#1a7f4b\"",
+      "display: \"standalone\""
+     ],
+     "htmlForbidden": [
+      "____"
+     ],
      "pro": true
     }
    ]
