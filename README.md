@@ -9,18 +9,16 @@ no cloud, no API key. Android + Windows + macOS (Flutter).
 code ကို internet မလိုဘဲ အစစ်အမှန် run လို့ရတဲ့ app ပါ။ မြန်မာလို သင်ခန်းစာ
 ၃၈၀ ခုနှင့် လေ့ကျင့်ခန်း ၁,၁၂၀ ခု (auto-check ပါ), error ဖြစ်ရင် မြန်မာလို ရှင်းပြချက်, AtuThin
 သင်ခန်းစာ link တွေ ပါပါတယ်။ Editor + Run က Free ထာဝရ၊ Pro က Lifetime
-တစ်ခါဝယ် 19,000 MMK — Ed25519 device-bound key (1 device 1 key):
+တစ်ခါဝယ် 19,000 MMK (အဆိုပြုဈေး — Smith အတည်မပြုရသေး / proposed price, not yet confirmed) — Ed25519 device-bound key (1 device 1 key):
 Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 ကို ပို့ဝယ်ရပါတယ်။
 အဟောင်း format-only key တွေ အလုပ်မလုပ်တော့ပါ။
 
 ## Changelog
 
-- **Unreleased (on main, after v1.4.0)** — Content: React/Vue exercises
+- **v1.5.0** — Content: React/Vue exercises
   50 -> 100 each, Vite 15 -> 50; exercises 985 -> **1,120** total
   (Python 300, JavaScript 220, HTML/CSS 160, SQL/MySQL 190, React 100,
   Vue 100, Vite 50), lessons unchanged at 380. Checker fixes included.
-  Not in the v1.4.0 release assets yet — ships with the next version
-  Smith names.
 
 - **v1.4.0** — VS Code features A (Smith: "Vs code လို ဖြစ်ချင်တာပါ
   feature တေက အကုန်ပါ" + screenshot `git --version` /
