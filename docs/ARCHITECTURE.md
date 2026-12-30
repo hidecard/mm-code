@@ -28,7 +28,8 @@ lib/
                                  settings, diagnostics
   widgets/                       in-house code editor, symbol row, console, common
 assets/
-  content/{python,javascript,html,sql}.json   460 exercises (docs/CONTENT_SCHEMA.md)
+  content/*.json                              380 lessons + 1,120 exercises
+                                              (docs/CONTENT_SCHEMA.md)
   db/{shop,students}.sql                      exact sample DB seeds
   pyodide/                                    pinned Pyodide 314.0.8 core + MPL licence
   fonts/NotoSansMyanmar-Regular.ttf           OFL
@@ -145,7 +146,9 @@ Built in a VM with no Flutter/Dart: YAML/JSON/plist/XML parsed, Dart
 brace/paren/bracket balance checked with a string/interpolation-aware lexer,
 imports and cross-referenced members checked by script, sample DB seeds and
 app schema executed in sqlite3, content solutions executed by the content
-stream's validator (460/460, 0 errors), Pyodide behaviour proven by the M0
+stream's validator (460/460 at that time; packs have since grown to
+1,120 exercises, guarded by test/content_counts_test.dart), Pyodide
+behaviour proven by the M0
 spike in Node. **Not verified:** `flutter analyze`, `flutter test`, platform
 builds, and everything on a real phone (Pyodide cold/warm load, SAB in
 Android WebView, Stop latency, memory, offstage WebView liveness, editor

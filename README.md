@@ -6,14 +6,21 @@ exercises, Burmese error explanations and AtuThin lesson links. No account,
 no cloud, no API key. Android + Windows + macOS (Flutter).
 
 **မြန်မာလို အကျဉ်း:** ဖုန်း/ကွန်ပျူတာပေါ်မှာ Python, JavaScript, HTML/CSS, SQL
-code ကို internet မလိုဘဲ အစစ်အမှန် run လို့ရတဲ့ app ပါ။ မြန်မာလို လေ့ကျင့်ခန်း
-၄၆၀ ခု (auto-check ပါ), error ဖြစ်ရင် မြန်မာလို ရှင်းပြချက်, AtuThin
+code ကို internet မလိုဘဲ အစစ်အမှန် run လို့ရတဲ့ app ပါ။ မြန်မာလို သင်ခန်းစာ
+၃၈၀ ခုနှင့် လေ့ကျင့်ခန်း ၁,၁၂၀ ခု (auto-check ပါ), error ဖြစ်ရင် မြန်မာလို ရှင်းပြချက်, AtuThin
 သင်ခန်းစာ link တွေ ပါပါတယ်။ Editor + Run က Free ထာဝရ၊ Pro က Lifetime
 တစ်ခါဝယ် 19,000 MMK — Ed25519 device-bound key (1 device 1 key):
 Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 ကို ပို့ဝယ်ရပါတယ်။
 အဟောင်း format-only key တွေ အလုပ်မလုပ်တော့ပါ။
 
 ## Changelog
+
+- **Unreleased (on main, after v1.4.0)** — Content: React/Vue exercises
+  50 -> 100 each, Vite 15 -> 50; exercises 985 -> **1,120** total
+  (Python 300, JavaScript 220, HTML/CSS 160, SQL/MySQL 190, React 100,
+  Vue 100, Vite 50), lessons unchanged at 380. Checker fixes included.
+  Not in the v1.4.0 release assets yet — ships with the next version
+  Smith names.
 
 - **v1.4.0** — VS Code features A (Smith: "Vs code လို ဖြစ်ချင်တာပါ
   feature တေက အကုန်ပါ" + screenshot `git --version` /
@@ -316,10 +323,10 @@ Settings မှာ Device code ကြည့်ပြီး Telegram @hidecard1 �
   (network blocked by CSP + navigation allowlist); SQL on bundled SQLite
   sample databases (shop + students, Myanmar-context data, copy-on-reset
   sandbox).
-- **Burmese lessons + exercises** — chapter lessons (first per chapter
-  free, rest Pro) plus 460 exercises in the bundled packs (Python 180,
-  JavaScript 120, HTML/CSS 80,
-  SQL 80 across 38 chapters: predict-output, fix-the-bug, fill-the-blank,
+- **Burmese lessons + exercises** — 380 chapter lessons (first 30 per
+  category free, rest Pro) plus 1,120 exercises in the bundled packs
+  (Python 300, JavaScript 220, HTML/CSS 160, SQL/MySQL 190, React 100,
+  Vue 100, Vite 50): predict-output, fix-the-bug, fill-the-blank,
   write-a-function (hidden tests), project tasks, HTML fragment checks and
   SQL verify-query checks. Progressive Burmese hints, solution reveal,
   wrong-question book + spaced repetition, streak, chapter progress.
