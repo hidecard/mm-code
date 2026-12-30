@@ -14,7 +14,7 @@ jobs:
       - name: Download CI artifacts
         uses: actions/download-artifact@v7
         with:
-          run-id: 51739688657
+          run-id: 52735167672
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts
       - name: Zip each artifact folder
@@ -29,15 +29,15 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.0
-          name: Mm Code v1.4.0
+          tag_name: v1.5.0
+          name: Mm Code v1.5.0
           make_latest: true
           files: |
             mm-code-android-apk.zip
             mm-code-windows.zip
-            mm-code-macos.zip
+            mm-code-windows.zip
           body: |
-            Mm Code v1.4.0 — VS Code features.
+            Mm Code v1.5.0 — 1,120 exercises. Android and Windows first; macOS runner was unavailable for this run, macOS asset follows in a later release.
 
             ## New
             - Command Palette (Ctrl+Shift+P), Quick Open (Ctrl+P)
@@ -47,10 +47,10 @@ jobs:
             - Format document; terminal --version + mkdir/touch/rm/mv/cp/grep/tree/history
 
             ## Content
-            - 380 lessons (30 free per category), 985 exercises
+            - 380 lessons (30 free per category), 1,120 exercises
 
             ## Downloads
             - Android: mm-code-android-apk.zip (APK inside, debug-signed)
             - Windows: mm-code-windows.zip (WebView2 runtime required)
-            - macOS: mm-code-macos.zip (unsigned; right-click -> Open)
+            - macOS: follows in a later release (runner unavailable)
             - Admin app: see v1.3.0 release assets
